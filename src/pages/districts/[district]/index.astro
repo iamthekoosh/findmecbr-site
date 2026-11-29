@@ -1,11 +1,12 @@
 ---
-// A district: a short description, photos, Essential services, Services and Businesses as tiles, then its suburbs and its centres by type.
+// A district: a short description, photos, a section per Class (Essential services, Services, Businesses and so on)
+// with each category as a row that opens its listings, then its suburbs and its centres by type.
 import Base from '../../../layouts/Base.astro';
 import Icon from '../../../components/Icon.astro';
 import PhotoCarousel from '../../../components/PhotoCarousel.astro';
-import CategoryTiles from '../../../components/CategoryTiles.astro';
-import { loadSite, districtSections, STAGE } from '../../../lib/strapi.js';
-import { CENTRE_TYPES, titleCase } from '../../../lib/format.js';
+import CategoryRows from '../../../components/CategoryRows.astro';
+import { loadSite, districtSections, placesInDistrict, STAGE } from '../../../lib/strapi.js';
+import { CENTRE_TYPES, hideListedChildren, titleCase } from '../../../lib/format.js';
 
 export async function getStaticPaths() {
   const site = await loadSite();
@@ -20,7 +21,21 @@ const types = Object.entries(CENTRE_TYPES)
   .map(([kind, t]) => ({ ...t, count: centres.filter((c) => c.kind === kind).length }))
   .filter((t) => t.count > 0);
 const alpha = STAGE === 'alpha';
-const sections = districtSections(site, district);
+// Each category carries the same listings as its own category page. A category can be in more than one
+// section, so each row id starts with the section, such as #businesses-cafe.
+const sections = districtSections(site, district).map((sec) => ({
+  ...sec,
+  list: sec.list.map((c) => {
+    const places = hideListedChildren(placesInDistrict(site, district, c, sec.placeClass));
+    return {
+      ...c,
+      places,
+      count: places.length,
+      rowId: `${sec.key}-${c.slug}`,
+      note: sec.placeClass === 'service' ? `Each of these confirmed they serve at least one suburb in ${district.name}.` : '',
+    };
+  }).filter((c) => c.count > 0),
+}));
 ---
 <Base title={district.name} description={district.intro || `Suburbs, local shops and centres in ${district.name}, Canberra.`} noindex={suburbs.length === 0}>
   <p class="kicker">District</p>
@@ -33,7 +48,7 @@ const sections = districtSections(site, district);
     <section class="section">
       <h2>{titleCase(sec.title)}</h2>
       {sec.list.length > 0 ? (
-        <CategoryTiles list={sec.list} grouped href={(c) => `/districts/${district.slug}/${sec.key}/${c.slug}/`} />
+        <CategoryRows list={sec.list} />
       ) : (
         <p class="empty">{sec.title} in {district.name} appear here once they've been checked.</p>
       )}
