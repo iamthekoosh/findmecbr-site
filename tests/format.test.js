@@ -14,11 +14,17 @@ test('times read plainly', () => {
   assert.equal(clock('12:00'), 'noon');
 });
 
-test('missing days are not confirmed, never closed', () => {
+test('with only Closed days and no open hours, the other days stay not confirmed', () => {
+  const week = Object.fromEntries(weekHours([], [0]).map((d) => [d.day, d.text]));
+  assert.equal(week.Sunday, 'Closed');
+  assert.equal(week.Monday, 'Hours not confirmed');
+});
+
+test('missing days show Closed when a place has some open hours', () => {
   const rows = weekHours([{ day: 1, opens: '07:00', closes: '15:00' }]);
   assert.equal(rows[0].day, 'Monday');
   assert.equal(rows[0].text, '7am to 3pm');
-  assert.equal(rows[1].text, 'Hours not confirmed');
+  assert.equal(rows[1].text, 'Closed');
   assert.deepEqual(weekHours([]), []);
 });
 
@@ -250,7 +256,7 @@ test('a day switched to Closed shows as Closed, and has no sessions', () => {
   assert.deepEqual(p.closedDays, [0]);
   const week = Object.fromEntries(weekHours(p.hours, p.closedDays).map((d) => [d.day, d.text]));
   assert.equal(week.Sunday, 'Closed');
-  assert.equal(week.Tuesday, 'Hours not confirmed');
+  assert.equal(week.Tuesday, 'Closed');
   assert.match(week.Monday, /9/);
 });
 
