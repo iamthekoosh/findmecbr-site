@@ -239,7 +239,7 @@ The one gradient is a dark scrim over photos on district tiles, so white text st
 
 Every block (tile, button, card, input, chip, notice) has gently squared corners (4px). Round pills (999px) are kept for small labels: status tags, live-open tags, count badges, "valid as of" and photo credits. Carousel arrows and dots are circles.
 
-Borders do the shaping: 1px Fence on tiles and chips, 2px Eucalypt on inputs and utility buttons, a 4px left rule on description boxes and information groups. Dashed borders mean "empty" or "sample": a slot waiting for a photo or logo.
+Borders do the shaping: 1px Fence on tiles and chips, 2px Eucalypt on inputs and utility buttons, a 4px left rule on suburb description boxes. Information groups and the Loaded caution line use a full 1px border in their kind's colour over a light tint of it, never a bar down one side. Dashed borders mean "empty" or "sample": a slot waiting for a photo or logo.
 
 The one signature silhouette is the **street blade**: a pointed sign (`clip-path` with a 20px point) used for the suburb name, echoing the logo's marker.
 
@@ -280,11 +280,14 @@ Sturdy and thumb-sized. Plain, solid tap targets that never float or glow.
 ### Grid and Row Tiles
 The main way around the site.
 - **Grid tile:** Card with a 1px Fence border, a 24px Eucalypt icon beside a 600 label, 64px tall, 2 across on a phone. The **stacked** version puts the icon above and is 96px; the **big** version is 112px with a Familjen label.
-- **Row tile:** a full-width Card row, 60px, with a chevron at the end. For lists that need more words or one next step.
+- **Row tile:** a full-width Card row, 60px, with a right chevron at the end. A subtitle sentence sits under the label in Atkinson 14px Stone (not Mono). For lists that need more words or one next step.
 - **Category dropdown:** a row tile that opens (chevron turns 180°) into a tinted panel of 2-across tiles, with a Mono count pill or badge for the number of places.
+- **Chevrons:** right means "goes to another page"; down (turning 180° when open) means "opens here". Hours, information groups and "Show N more" all use down.
 
 ### Status Tag (signature)
 A small pill under a place's name showing how well it's been checked: Loaded (Warning), Online Capture (Info), Visited (Confirmed outline) and Complete (solid Confirmed with Paper text). Each outlined tag uses its colour for border and text over a 12% tint of the same colour. These come off the site at beta.
+
+On a place page the tag leads the **status line**: the tag, then how and when it was checked in Mono Stone ("Checked online 24 Nov 2026"; no date for Loaded), then the tag's meaning in plain 15px Stone with a bold Eucalypt "How we check ›". The status line is the one place a check date appears on a place page.
 
 ### Live Tiles and Fact Tiles
 - **Live open status:** a dropdown whose pill reads Open now, Closing soon, Opening soon or Closed, in the matching status colour. It opens to show the week's hours with today in bold.

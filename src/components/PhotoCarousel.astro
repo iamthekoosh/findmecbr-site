@@ -1,16 +1,25 @@
 ---
 // A place's photos as a swipeable carousel. The main photo comes first.
 // Works without JavaScript (swipe or scroll); the script adds the arrow buttons, the counter and the dots.
+// One photo is a plain figure, not a carousel. `short` makes the frame 16:9 on a phone (for places with
+// action tiles, so Book stays near the top); otherwise it's 4:3.
 import Icon from './Icon.astro';
-const { photos = [], name = '', placeholder = false } = Astro.props;
+const { photos = [], name = '', placeholder = false, short = false } = Astro.props;
 const list = [...photos].sort((a, b) => Number(!!b.primary) - Number(!!a.primary));
+// The page column is at most 560px wide with a 16px gutter each side.
+const SIZES = '(min-width: 560px) 528px, calc(100vw - 32px)';
 ---
-{list.length > 0 ? (
-  <section class="carousel" aria-roledescription="carousel" aria-label={`Photos of ${name}`} data-carousel>
+{list.length === 1 ? (
+  <figure class={`car-single${short ? ' short' : ''}`}>
+    <img src={list[0].src} srcset={list[0].srcset} sizes={list[0].srcset ? SIZES : undefined} alt={list[0].alt} width={list[0].width} height={list[0].height} loading="eager" decoding="async" />
+    {list[0].credit && <figcaption class="car-credit">Photo: {list[0].credit}</figcaption>}
+  </figure>
+) : list.length > 1 ? (
+  <section class={`carousel${short ? ' short' : ''}`} aria-roledescription="carousel" aria-label={`Photos of ${name}`} data-carousel>
     <ul class="car-track" tabindex="0">
       {list.map((p, i) => (
         <li class="car-slide" aria-roledescription="slide" aria-label={`${i + 1} of ${list.length}`}>
-          <img src={p.src} alt={p.alt} width={p.width} height={p.height} loading={i === 0 ? 'eager' : 'lazy'} decoding="async" />
+          <img src={p.src} srcset={p.srcset} sizes={p.srcset ? SIZES : undefined} alt={p.alt} width={p.width} height={p.height} loading={i === 0 ? 'eager' : 'lazy'} decoding="async" />
           {p.credit && <small class="car-credit">Photo: {p.credit}</small>}
         </li>
       ))}
@@ -25,7 +34,7 @@ const list = [...photos].sort((a, b) => Number(!!b.primary) - Number(!!a.primary
     )}
   </section>
 ) : placeholder ? (
-  <div class="photo tall car-empty"><Icon name="images" />Photos coming soon</div>
+  <div class="photo car-empty"><Icon name="images" />Photos coming soon</div>
 ) : null}
 
 <script>

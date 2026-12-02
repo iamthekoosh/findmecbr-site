@@ -51,13 +51,27 @@ async function getAll(collection, params = {}) {
 // Images are copied into the site at build time (see src/pages/media/[file].js), because Strapi itself
 // isn't reachable from the public internet. Pages point at /media/<file name>.
 export const mediaFiles = new Map(); // file name → Strapi URL
-const image = (img) => {
-  if (!img?.file?.url) return null;
-  if (img.file.url.startsWith('/sample/')) return { src: img.file.url, alt: img.alt_text ?? '', credit: img.credit ?? null, width: img.file.width, height: img.file.height };
-  const source = img.file.url.startsWith('http') ? img.file.url : BASE + img.file.url;
+const mediaSrc = (url) => {
+  const source = url.startsWith('http') ? url : BASE + url;
   const name = source.split('/').pop().split('?')[0];
   mediaFiles.set(name, source);
-  return { src: `/media/${name}`, alt: img.alt_text ?? '', credit: img.credit ?? null, width: img.file.width, height: img.file.height };
+  return `/media/${name}`;
+};
+// Strapi also saves smaller copies of each upload (small 500, medium 750, large 1000 px wide). Pages get those
+// as a srcset, so a phone downloads a copy near its own width instead of the full-size photo.
+// The original only joins the set when it isn't much bigger than the large copy. src stays the original,
+// so "open full size" links (menu pages) still give the full photo.
+const image = (img) => {
+  if (!img?.file?.url) return null;
+  const base = { alt: img.alt_text ?? '', credit: img.credit ?? null, width: img.file.width, height: img.file.height };
+  if (img.file.url.startsWith('/sample/')) return { src: img.file.url, ...base };
+  const sizes = Object.entries(img.file.formats ?? {})
+    .filter(([key, f]) => key !== 'thumbnail' && f?.url && f.width)
+    .map(([, f]) => ({ url: f.url, width: f.width }));
+  if (!sizes.length || img.file.width <= 1600) sizes.push({ url: img.file.url, width: img.file.width });
+  sizes.sort((a, b) => a.width - b.width);
+  const set = sizes.map((s) => `${mediaSrc(s.url)} ${s.width}w`);
+  return { src: mediaSrc(img.file.url), srcset: sizes.length > 1 ? set.join(', ') : undefined, ...base };
 };
 
 // "alpha" while testing on the server's IP address: every page is noindex and labelled as a test.

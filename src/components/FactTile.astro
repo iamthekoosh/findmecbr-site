@@ -2,9 +2,11 @@
 // A fact about a place as a compact tile: icon, the fact and an optional subtitle.
 import Icon from './Icon.astro';
 import { hasIcon } from '../lib/icon-set.js';
-import { factTile } from '../lib/format.js';
+import { factTile, titleCase } from '../lib/format.js';
 const { fact } = Astro.props;
 const b = factTile(fact, hasIcon);
+// Tile titles are in Title Case (owner's rule), whatever casing the tag was saved with. Short forms stay as written.
+b.label = titleCase(b.label);
 ---
 <li class="fact-tile">
   <Icon name={b.icon} />

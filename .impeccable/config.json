@@ -1,0 +1,10 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [
+      "dist-sample/**",
+      "dist-check/**"
+    ],
+    "ignoreValues": []
+  }
+}

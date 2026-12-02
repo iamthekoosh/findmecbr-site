@@ -29,6 +29,9 @@ html:not(.js) .menu-btn{display:none}
 :root[data-theme="dark"] .logo-light{display:none!important}:root[data-theme="dark"] .logo-dark{display:block!important}
 
 h1{font:700 27px/30px var(--font-display);text-wrap:balance}
+/* No single word left alone on a paragraph's last line. */
+p{text-wrap:pretty}
+::selection{background:color-mix(in srgb,var(--color-brand) 28%,transparent);color:var(--color-text)}
 h2{font:700 19px/24px var(--font-display)}
 .lede{font-size:16px}
 .muted{color:var(--color-text-muted);font-size:15px;line-height:22px}
@@ -63,10 +66,11 @@ label{display:grid;gap:4px;font-weight:600}
 .btn:active{background:var(--color-line)}
 .socials{margin-top:12px}
 .socials-head{margin:0 0 6px;font:700 14px/18px var(--font-body);color:var(--color-text-muted)}
-.social-grid .handle{font-weight:400;font-size:12px;line-height:15px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.btn .handle{font-weight:400;font-size:12px;line-height:15px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .btn-row{flex-direction:row;gap:8px;min-height:var(--tap-field);width:100%;font-size:15px}
 .rowtile{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:var(--tap-row);padding:8px 12px;background:var(--color-surface);color:var(--color-text);border:1px solid var(--color-border);border-radius:var(--radius);font-weight:600;line-height:20px;text-decoration:none}
-.rowtile small{display:block;font:400 12px/18px var(--font-mono);color:var(--color-text)}
+/* Subtitles are sentences, so body type: mono is kept for dates, counts and checked facts. */
+.rowtile small{display:block;font:400 14px/19px var(--font-body);color:var(--color-text-muted)}
 .rowtile:active{background:var(--color-line)}
 /* District page: Businesses and Services sorted into dropdowns by category group. The summary is a full-width row button. */
 .cat-group{background:var(--color-surface);border:1px solid var(--color-border);border-radius:var(--radius)}
@@ -219,6 +223,7 @@ label{display:grid;gap:4px;font-weight:600}
 .trap{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}[hidden]{display:none!important}
 /* Footer links: plain links by request, the one place text links are used for navigation */
 .foot-links{display:flex;flex-wrap:wrap;gap:4px 16px}
+@media (min-width:640px){.foot-links{display:grid;grid-template-columns:repeat(3,max-content);gap:0 24px}}
 .foot-links a{display:inline-flex;align-items:center;min-height:var(--tap-chip);color:var(--color-brand);font-weight:600;text-decoration:underline;text-underline-offset:3px}
 .copyright{font:400 12px/18px var(--font-mono);color:var(--color-text-muted)}
 
@@ -233,14 +238,15 @@ label{display:grid;gap:4px;font-weight:600}
 .fact-tile .fact-dot{font:700 15px/20px var(--font-body);color:var(--color-text)}
 /* Information on a place: one tile per kind, opened to show its entries. Entries read "Title · details". */
 .info-tiles{display:grid;grid-template-columns:minmax(0,1fr);gap:6px}
-.info-group{border-left:4px solid currentColor;border-radius:var(--radius);background:var(--color-surface)}
+/* Full border in the kind's colour, with a light tint of it. */
+.info-group{border:1px solid color-mix(in srgb,currentColor 55%,transparent);border-radius:var(--radius);background:color-mix(in srgb,currentColor 6%,var(--color-surface))}
 .info-group summary{display:flex;align-items:center;gap:8px;min-height:var(--tap-chip);padding:8px 12px;cursor:pointer;list-style:none}
 .info-group summary::-webkit-details-marker{display:none}
 .info-group .ic{width:22px;height:22px}
 .info-kind{font:700 15px/20px var(--font-body)}
 .info-count{min-width:22px;padding:0 6px;border-radius:999px;background:color-mix(in srgb,currentColor 14%,transparent);font:700 13px/20px var(--font-body);text-align:center}
 .info-group .info-chev{margin-left:auto;width:20px;height:20px;color:var(--color-text-muted);transition:transform var(--motion-base) var(--motion-ease)}
-.info-group[open] .info-chev{transform:rotate(90deg)}
+.info-group[open] .info-chev{transform:rotate(180deg)}
 .info-list{display:grid;gap:8px;margin:0;padding:0 12px 12px 42px;list-style:none;font:400 15px/21px var(--font-body);color:var(--color-text-muted);overflow-wrap:break-word}
 .info-title{font-weight:700;color:var(--color-text)}
 .info-information{color:var(--color-info)}
@@ -265,7 +271,7 @@ label{display:grid;gap:4px;font-weight:600}
 .car-dot::after{content:"";position:absolute;inset:8px;border-radius:50%;background:var(--color-border)}
 .car-dot[aria-current="true"]::after{background:var(--color-brand);inset:6px}
 .car-count{font:400 12px/16px var(--font-mono);color:var(--color-text-muted);min-width:40px;text-align:center}
-.car-empty{aspect-ratio:4/3}
+.car-empty{aspect-ratio:16/7}
 .car-empty .ic{width:28px;height:28px}
 
 /* Menu images, one per page, full width. Tap a page to open it full size. */
@@ -323,10 +329,14 @@ html:not(.js) .theme{display:none}
 .status-online_capture{color:var(--color-info)}
 .status-visited{color:var(--color-confirmed)}
 .status-complete{color:var(--color-on-brand);background:var(--color-confirmed);border-color:var(--color-confirmed)}
-.status-line{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;margin:0}
+/* Status under a place's name: the tag and how it was checked, then what the tag means in plain words. */
+.status-line{display:grid;gap:4px;margin:0}
+.status-row{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px}
+.status-note{font-size:15px;line-height:22px;color:var(--color-text-muted)}
+.status-how{display:inline-flex;align-items:center;gap:2px;min-height:var(--tap-chip);margin-block:-11px;font-weight:700;color:var(--color-brand);text-decoration:none;white-space:nowrap}
+.status-how .ic{width:16px;height:16px}
 .status-line .status{margin-top:0}
-.status-label{font-weight:700}
-.status-date{font-size:14px;color:var(--color-text-muted);white-space:nowrap}
+.status-date{font:400 13px/18px var(--font-mono);color:var(--color-text-muted)}
 
 /* Live open status under the photos: a dropdown that shows the week's hours. Colour plus words. */
 .live{margin:12px 0 0;border:1px solid var(--color-line);border-radius:var(--radius);background:var(--color-surface)}
@@ -339,7 +349,7 @@ html:not(.js) .theme{display:none}
 .live[data-state="closing"] .live-tag,.live[data-state="opening"] .live-tag{color:var(--color-warning)}
 .live[data-state="closed"] .live-tag{color:var(--color-error)}
 .live-chev{flex:none;transition:transform var(--motion-base) var(--motion-ease)}
-.live[open] .live-chev{transform:rotate(90deg)}
+.live[open] .live-chev{transform:rotate(180deg)}
 .live-hours{margin:0;padding:4px 12px 12px;border-top:1px solid var(--color-line);padding-top:12px}
 .live-hours .today{font-weight:700;color:var(--color-text)}
 .live-hours dd.today::after{content:" · today";font-weight:400;color:var(--color-text-muted)}
@@ -357,6 +367,8 @@ html:not(.js) .theme{display:none}
 .inline-label{font-weight:700}
 .where{display:grid;gap:6px}
 .where p{margin:0}
+.where-line{display:flex;align-items:flex-start;gap:8px}
+.where-line .ic{margin-top:2px;color:var(--color-brand)}
 
 /* List cards: status tag and breadcrumb (category, centre, suburb) on one line. */
 .card-meta{display:block;margin-top:4px;line-height:24px}
@@ -364,3 +376,26 @@ html:not(.js) .theme{display:none}
 .card-meta .status{margin-top:0}
 /* Category · where, on its own line under the logo, name and status, above the short description. */
 .card-sub{font-size:15px;line-height:22px;font-weight:700}
+
+/* Hours not known: a quiet row in the slot where the open status would be. */
+.live-unknown{display:flex;align-items:center;gap:10px;min-height:var(--tap-row);padding:8px 12px;color:var(--color-text-muted);font-size:15px;line-height:22px}
+.live-unknown .ic{color:var(--color-warning)}
+
+/* Loaded listings: one line above the facts, since none of them has been checked yet. Full border, warning tint. */
+.caution{display:flex;align-items:flex-start;gap:10px;padding:12px 14px;border:1px solid var(--color-warning);border-radius:var(--radius);background:color-mix(in srgb,var(--color-warning) 9%,var(--color-surface));font-size:15px;line-height:22px}
+.caution .ic{margin-top:1px;color:var(--color-warning)}
+
+/* Long fact sets: the first tiles, then a full-width row that opens the rest. */
+.more{display:grid;gap:6px}
+.more summary{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:var(--tap-chip);padding:8px 12px;border:1px solid var(--color-border);border-radius:var(--radius);font-weight:600;line-height:20px;cursor:pointer;list-style:none}
+.more summary::-webkit-details-marker{display:none}
+.more summary:active{background:var(--color-line)}
+.more-shut,.more[open] .more-open{display:none}
+.more[open] .more-shut{display:inline}
+.more-chev{flex:none;transition:transform var(--motion-base) var(--motion-ease)}
+.more[open] .more-chev{transform:rotate(180deg)}
+
+/* A single photo: a plain figure. With action tiles, the frame is 16:9 on a phone so Book stays near the top. */
+.car-single{position:relative;margin:0}
+.car-single img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;border-radius:var(--radius);background:var(--color-line)}
+@media (max-width:639px){.car-single.short img,.carousel.short .car-slide{aspect-ratio:16/9}}

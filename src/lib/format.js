@@ -78,6 +78,31 @@ export function directionsUrl(place) {
 
 export const telUrl = (phone) => (phone ? `tel:${phone.replace(/[^\d+]/g, '')}` : '');
 
+// A phone number written the Australian way: "02 6288 9778", "0412 345 678", "1300 123 456".
+// Anything it doesn't recognise is shown as entered.
+export function displayPhone(phone) {
+  if (!phone) return '';
+  let d = phone.replace(/[^\d+]/g, '');
+  if (d.startsWith('+61')) d = '0' + d.slice(3);
+  if (/^0[2378]\d{8}$/.test(d)) return `${d.slice(0, 2)} ${d.slice(2, 6)} ${d.slice(6)}`;
+  if (/^04\d{8}$/.test(d)) return `${d.slice(0, 4)} ${d.slice(4, 7)} ${d.slice(7)}`;
+  if (/^1[38]00\d{6}$/.test(d)) return `${d.slice(0, 4)} ${d.slice(4, 7)} ${d.slice(7)}`;
+  if (/^13\d{4}$/.test(d)) return `${d.slice(0, 2)} ${d.slice(2, 4)} ${d.slice(4)}`;
+  return phone.trim();
+}
+
+// A website as its bare domain, for the line under the Website button: "holderfamilypractice.com.au".
+export function displayDomain(url) {
+  try { return new URL(url).hostname.replace(/^www\./, ''); } catch { return ''; }
+}
+
+// The check line beside a place's status tag. It says how the listing was checked, so a place found online
+// never reads as checked by hand. A Loaded place has no check to date: its tag already says "Not checked yet".
+export function checkStamp(status, checkedAt) {
+  if (!checkedAt || status === 'loaded') return '';
+  return status === 'online_capture' ? `Checked online ${shortDate(checkedAt)}` : `Checked in person ${shortDate(checkedAt)}`;
+}
+
 export const ACTION_WORDS = { book: 'Book', order: 'Order', reserve: 'Reserve', buy: 'Buy', enquire: 'Enquire' };
 
 // Centre types: the label shown in breadcrumbs, the web address of the type page, and its heading.

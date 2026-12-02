@@ -11,7 +11,7 @@ const k = INFO_KINDS[kind];
     <Icon name={k.icon} />
     <span class="info-kind">{k.label}</span>
     <span class="info-count">{notes.length}</span>
-    <Icon name="chevron-right" class="info-chev" />
+    <Icon name="chevron-down" class="info-chev" />
   </summary>
   <ul class="info-list">
     {notes.map((n) => <li><span class="info-title">{n.title}</span>{n.details && <> · <span class="info-details">{n.details}</span></>}</li>)}

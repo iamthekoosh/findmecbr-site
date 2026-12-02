@@ -1,23 +1,37 @@
 ---
 import Base from '../../../layouts/Base.astro';
 import Icon from '../../../components/Icon.astro';
+import Crumbs from '../../../components/Crumbs.astro';
 import StatusTag from '../../../components/StatusTag.astro';
 import InfoTile from '../../../components/InfoTile.astro';
-import FactTile from '../../../components/FactTile.astro';
+import FactSet from '../../../components/FactSet.astro';
 import PlaceCard from '../../../components/PlaceCard.astro';
 import PhotoCarousel from '../../../components/PhotoCarousel.astro';
 import LiveStatus from '../../../components/LiveStatus.astro';
 import FuelCredit from '../../../components/FuelCredit.astro';
 import LiveTile from '../../../components/LiveTile.astro';
-import { loadSite, STAGE, INFO_KINDS } from '../../../lib/strapi.js';
-import { shortDate, weekHours, directionsUrl, telUrl, ACTION_WORDS, orderFacts, splitInherited, splitLive, titleCase } from '../../../lib/format.js';
+import { loadSite, placesFor, STAGE, POST_STATUSES } from '../../../lib/strapi.js';
+import { shortDate, weekHours, directionsUrl, telUrl, ACTION_WORDS, orderFacts, splitInherited, splitLive, titleCase, hideListedChildren, checkStamp, displayPhone, displayDomain } from '../../../lib/format.js';
 
 export async function getStaticPaths() {
   const site = await loadSite();
-  return site.places.map((place) => ({ params: { slug: place.slug }, props: { place } }));
+  return site.places.map((place) => {
+    // Breadcrumb: Home › district › suburb › category. Each link only when that page is built.
+    const suburb = place.suburb ? site.suburbs.find((s) => s.slug === place.suburb.slug) : null;
+    const district = suburb?.district && site.pagedDistricts?.has(suburb.district.slug) ? suburb.district : null;
+    const category = place.category ? site.categories.find((c) => c.slug === place.category.slug && c.active) : null;
+    const catPage = suburb && category && site.pagedSuburbs.has(suburb.slug) && hideListedChildren(placesFor(site, suburb, category)).length > 0;
+    const crumbs = [
+      { label: 'Home', href: '/' },
+      ...(district ? [{ label: district.name, href: `/districts/${district.slug}/` }] : []),
+      ...(place.suburb ? [{ label: place.suburb.name, href: `/suburbs/${place.suburb.slug}/` }] : []),
+      ...(catPage ? [{ label: titleCase(category.plural || category.label), href: `/suburbs/${suburb.slug}/${category.slug}/` }] : []),
+    ];
+    return { params: { slug: place.slug }, props: { place, crumbs } };
+  });
 }
 
-const { place } = Astro.props;
+const { place, crumbs } = Astro.props;
 // A parent place (one with places inside) keeps its own website, social media, photos and hours when it has
 // them, such as a church or school that others meet in. Only what's missing is left out: no empty photo frame
 // and no "hours not confirmed" note, since a pure container (a medical hub) has none of its own.
@@ -25,9 +39,12 @@ const isContainer = place.children.length > 0;
 const hours = weekHours(place.hours, place.closedDays);
 const website = place.website;
 const directions = place.locationType === 'physical' ? directionsUrl(place) : '';
-const initials = place.name.split(/\s+/).filter((w) => /^[A-Za-z]/.test(w)).slice(0, 2).map((w) => w[0].toUpperCase()).join('');
 const where = [place.suburb?.name, place.state || 'ACT'].filter(Boolean).join(', ');
 const desc = place.short || `${place.name}, ${place.category?.label ?? 'local business'} in ${where}.`;
+const stamp = checkStamp(place.postStatus, place.checkedAt);
+// What the status means, in plain words under the tag (a tooltip never shows on a phone).
+const statusNote = (POST_STATUSES[place.postStatus] ?? POST_STATUSES.loaded).note;
+const loaded = place.postStatus === 'loaded';
 
 // Structured data for search engines. Only facts we show on the page.
 const ld = {
@@ -50,33 +67,65 @@ const inSets = new Set(tileSets.flatMap((s) => s.tiles.map((t) => t.slug)));
 const features = ownFacts.filter((f) => f.group !== "occasion" && !inSets.has(f.slug));
 // Live Information (fuel prices) shows near the top as full-size tiles; other tile sets stay lower down.
 const [liveSets, otherSets] = splitLive(tileSets);
+// Priced fuel first. When nothing has a price, the tiles give way to one line.
+const liveShown = liveSets.map((set) => ({ ...set, tiles: [...set.tiles].sort((a, b) => Number(!!(b.price || !b.fuel)) - Number(!!(a.price || !a.fuel))) }));
+const liveEmpty = liveSets.length > 0 && liveSets.every((s) => s.tiles.every((f) => f.fuel && !f.price));
+// Take note and Warning information sits just above the action tiles, so a condition such as
+// "existing patients only" is seen before Book. Plain Information stays further down.
+const cautions = ['take_note', 'warning'].filter((kind) => place.information.some((n) => n.kind === kind));
+const hasInfo = place.information.some((n) => n.kind === 'information');
+// Anything listed below the hours, for the "not checked yet" line on Loaded listings.
+const hasFacts = goodFor.length + otherSets.length + features.length + inherited.length > 0;
 ---
 <Base title={`${place.name}, ${place.suburb?.name ?? 'Canberra'}`} description={desc}>
   <script slot="head" type="application/ld+json" set:html={JSON.stringify(ld)} />
-  <nav class="crumbs" aria-label="Breadcrumb">
-    <a class="chip" href="/"><Icon name="arrow-left" />Home</a>
-    {place.suburb && <a class="chip" href={`/suburbs/${place.suburb.slug}/`}>{place.suburb.name}</a>}
-  </nav>
+  <Crumbs items={crumbs} current={false} />
 
   <div class="place-head">
-    <span class="logo-slot lg">{place.logo ? <img src={place.logo.src} alt={place.logo.alt} /> : initials}</span>
-    <div>
-      <h1>{place.name}</h1>
-    </div>
+    {place.logo && <span class="logo-slot lg"><img src={place.logo.src} alt={place.logo.alt} /></span>}
+    <h1>{place.name}</h1>
   </div>
-  <p class="status-line">
-    <span class="status-label">Status:</span>
-    <StatusTag status={place.postStatus} />
-    {place.updatedAt && <span class="status-date">Updated {shortDate(place.updatedAt)}</span>}
-  </p>
+  <div class="status-line">
+    <p class="status-row"><StatusTag status={place.postStatus} />{stamp && <span class="status-date">{stamp}</span>}</p>
+    <p class="status-note">{statusNote} <a class="status-how" href="/how-we-check/">How we check<Icon name="chevron-right" /></a></p>
+  </div>
 
-  {(!isContainer || place.photos.length > 0) && <PhotoCarousel photos={place.photos} name={place.name} placeholder={STAGE === 'alpha'} />}
-  {place.short && <p class="lede"><b class="inline-label">About:</b> {place.short}</p>}
+  {(!isContainer || place.photos.length > 0) && <PhotoCarousel photos={place.photos} name={place.name} placeholder={STAGE === 'alpha'} short={place.actions.length > 0} />}
+  {place.short && <p class="lede">{place.short}</p>}
   {place.ourTake && (
     <p class="take"><Icon name="message-square" /><span><b>Our take:</b> {place.ourTake}</span></p>
   )}
+  {(!isContainer || hours.length > 0) && (
+    hours.length > 0
+      ? <LiveStatus hours={place.hours} exceptions={place.exceptions} closedDays={place.closedDays} />
+      : <p class="live live-unknown"><Icon name="clock" /><span>Hours not confirmed yet. Check with the business before you go.</span></p>
+  )}
+
+  {cautions.length > 0 && (
+    <div class="info-tiles">{cautions.map((kind) => <InfoTile kind={kind} notes={place.information.filter((n) => n.kind === kind)} />)}</div>
+  )}
+
+  {place.actions.length > 0 && (
+    <div class="stack">
+      {place.actions.map((a) => (
+        <a class="tile" href={a.url} rel="noopener">
+          <span><b>{a.label || ACTION_WORDS[a.action]}</b><small>on {a.provider}</small></span>
+          <Icon name="arrow-up-right" class="go-arrow" />
+        </a>
+      ))}
+    </div>
+  )}
+
+  {(directions || place.phone || website || place.menu) && (
+    <div class="utils">
+      {directions && <a class="btn" href={directions} rel="noopener"><Icon name="navigation" />Directions</a>}
+      {place.phone && <a class="btn" href={telUrl(place.phone)}><Icon name="phone" />Call<small class="handle">{displayPhone(place.phone)}</small></a>}
+      {website && <a class="btn" href={website} rel="noopener"><Icon name="globe" />Website<small class="handle">{displayDomain(website)}</small></a>}
+      {place.menu?.kind === 'link' && <a class="btn" href={place.menu.url} rel="noopener"><Icon name="book-open" />Menu</a>}
+      {place.menu?.kind === 'images' && <a class="btn" href={`/places/${place.slug}/menu/`}><Icon name="book-open" />Menu</a>}
+    </div>
+  )}
   {place.isHealth && <p class="muted health">We don't give opinions on health services. Check with the practice about your needs.</p>}
-  {(!isContainer || hours.length > 0) && <LiveStatus hours={place.hours} exceptions={place.exceptions} closedDays={place.closedDays} />}
 
   {place.parent && (
     <a class="rowtile" href={`/places/${place.parent.slug}/`}>
@@ -94,12 +143,12 @@ const [liveSets, otherSets] = splitLive(tileSets);
 
   {(place.address || place.serviceAreas.length > 0 || place.basedIn) && (
     <section class="where" aria-label="Where">
-      <p><b class="inline-label">Where:</b> {
+      <p class="where-line"><Icon name="map-pin" /><span>{
         place.address ? `${place.address}, ${[place.suburb?.name, place.state || 'ACT', place.postcode].filter(Boolean).join(' ')}`
         : place.basedIn ? `Based in ${place.basedIn}.`
         : place.locationType === 'physical' && place.suburb ? `${place.suburb.name}. The street address isn't shown.`
         : 'Serves the suburbs below.'
-      }</p>
+      }</span></p>
       {place.address && place.basedIn && <p class="muted">Based in {place.basedIn}.</p>}
       {place.serviceAreas.length > 0 && (
         <>
@@ -110,26 +159,6 @@ const [liveSets, otherSets] = splitLive(tileSets);
     </section>
   )}
 
-  {place.actions.length > 0 && (
-    <div class="stack">
-      {place.actions.map((a) => (
-        <a class="tile" href={a.url} rel="noopener">
-          <span><b>{a.label || ACTION_WORDS[a.action]}</b><small>on {a.provider}</small></span>
-          <Icon name="arrow-up-right" class="go-arrow" />
-        </a>
-      ))}
-    </div>
-  )}
-
-  {(directions || place.phone || website || place.menu) && (
-    <div class="utils">
-      {directions && <a class="btn" href={directions} rel="noopener"><Icon name="navigation" />Directions</a>}
-      {place.phone && <a class="btn" href={telUrl(place.phone)}><Icon name="phone" />Call</a>}
-      {website && <a class="btn" href={website} rel="noopener"><Icon name="globe" />Website</a>}
-      {place.menu?.kind === 'link' && <a class="btn" href={place.menu.url} rel="noopener"><Icon name="book-open" />Menu</a>}
-      {place.menu?.kind === 'images' && <a class="btn" href={`/places/${place.slug}/menu/`}><Icon name="book-open" />Menu</a>}
-    </div>
-  )}
   {place.socials.length > 0 && (
     <section class="socials" aria-label="Social media">
       <h2 class="socials-head">Social Media</h2>
@@ -145,13 +174,14 @@ const [liveSets, otherSets] = splitLive(tileSets);
   )}
   {place.menu?.kind === 'link' && place.menu.validAsOf && <p class="valid-as-of"><Icon name="calendar" />Menu valid as of: <b>{shortDate(place.menu.validAsOf)}</b></p>}
 
-
-  {liveSets.length > 0 && (
+  {liveShown.length > 0 && (
     <section class="section live-info">
-      <h2>Live Information</h2>
-      {liveSets.map((set) => (
+      {liveShown.length === 1 ? <h2>{titleCase(liveShown[0].heading)}</h2> : <h2>Live Information</h2>}
+      {liveEmpty ? (
+        <p class="empty">No current prices. Check the board at the station.</p>
+      ) : liveShown.map((set) => (
         <div class="live-set">
-          <h3>{titleCase(set.heading)}</h3>
+          {liveShown.length > 1 && <h3>{titleCase(set.heading)}</h3>}
           <ul class="live-tiles">{set.tiles.map((f) => <LiveTile fact={f} />)}</ul>
         </div>
       ))}
@@ -159,19 +189,18 @@ const [liveSets, otherSets] = splitLive(tileSets);
     </section>
   )}
 
-  {place.information.length > 0 && (
+  {hasInfo && (
     <section class="section">
       <h2>Information</h2>
-      <div class="info-tiles">{Object.keys(INFO_KINDS).filter((kind) => place.information.some((n) => n.kind === kind)).map((kind) => <InfoTile kind={kind} notes={place.information.filter((n) => n.kind === kind)} />)}</div>
+      <div class="info-tiles"><InfoTile kind="information" notes={place.information.filter((n) => n.kind === 'information')} /></div>
     </section>
   )}
 
-  {goodFor.length > 0 && (
-    <section class="section">
-      <h2>Good For</h2>
-      <ul class="fact-tiles">{goodFor.map((f) => <FactTile fact={f} />)}</ul>
-    </section>
+  {loaded && hasFacts && (
+    <p class="caution"><Icon name="triangle-alert" /><span>These details come from a directory listing and haven't been checked yet. Check with the business before you go.</span></p>
   )}
+
+  {goodFor.length > 0 && <FactSet heading="Good For" facts={goodFor} />}
 
   {place.children.length > 0 && (
     <section class="section">
@@ -181,34 +210,15 @@ const [liveSets, otherSets] = splitLive(tileSets);
     </section>
   )}
 
-  {otherSets.map((set) => (
-    <section class="section">
-      <h2>{titleCase(set.heading)}</h2>
-      <ul class="fact-tiles">{set.tiles.map((f) => <FactTile fact={f} />)}</ul>
-    </section>
-  ))}
+  {otherSets.map((set) => <FactSet heading={titleCase(set.heading)} facts={set.tiles} />)}
 
   {features.length > 0 && (
-    <section class="section">
-      <h2>What We Know</h2>
-      <ul class="fact-tiles">{orderFacts(features).map((f) => <FactTile fact={f} />)}</ul>
+    <FactSet heading="What We Know" facts={orderFacts(features)}>
       {place.fuel && features.some((f) => f.fuel) && <FuelCredit checked={place.fuel.checked} />}
-    </section>
+    </FactSet>
   )}
 
-  {inherited.map((set) => (
-    <section class="section">
-      <h2>{titleCase(set.heading)}</h2>
-      <ul class="fact-tiles">{set.tiles.map((f) => <FactTile fact={f} />)}</ul>
-    </section>
-  ))}
-
-  {hours.length === 0 && !isContainer && (
-    <section class="section">
-      <h2>Opening Hours</h2>
-      <p class="muted">Hours not confirmed yet. Check with the business before you go.</p>
-    </section>
-  )}
+  {inherited.map((set) => <FactSet heading={titleCase(set.heading)} facts={set.tiles} />)}
 
   {place.full && (
     <section class="section prose">
@@ -216,8 +226,6 @@ const [liveSets, otherSets] = splitLive(tileSets);
       <Fragment set:html={place.full.split(/\n{2,}/).map((para) => `<p>${para.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c])}</p>`).join('')} />
     </section>
   )}
-
-  {place.checkedAt && <p class="stamp">Checked by hand on {shortDate(place.checkedAt)}.</p>}
 
   <div class="stack">
     <a class="rowtile" href={`/report/?place=${place.slug}`}><span><Icon name="flag" class="lead" /><span>Something wrong?<small>Tell us and we'll check it</small></span></span><Icon name="chevron-right" /></a>

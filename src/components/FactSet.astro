@@ -1,0 +1,23 @@
+---
+// A heading and its fact tiles. A long set shows its first four tiles, and the rest open from a
+// full-width "Show N more" row, so a page with many facts stays easy to scan on a phone.
+// Anything passed in (such as the fuel credit) shows under the tiles.
+import FactTile from './FactTile.astro';
+import Icon from './Icon.astro';
+const { heading, facts = [] } = Astro.props;
+const FOLD_AFTER = 4;
+const fold = facts.length > FOLD_AFTER + 2;
+const first = fold ? facts.slice(0, FOLD_AFTER) : facts;
+const rest = fold ? facts.slice(FOLD_AFTER) : [];
+---
+<section class="section">
+  <h2>{heading}</h2>
+  <ul class="fact-tiles">{first.map((f) => <FactTile fact={f} />)}</ul>
+  {fold && (
+    <details class="more">
+      <summary><span class="more-open">Show {rest.length} more</span><span class="more-shut">Show fewer</span><Icon name="chevron-down" class="more-chev" /></summary>
+      <ul class="fact-tiles">{rest.map((f) => <FactTile fact={f} />)}</ul>
+    </details>
+  )}
+  <slot />
+</section>
