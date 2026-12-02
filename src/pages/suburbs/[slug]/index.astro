@@ -4,8 +4,9 @@ import Base from '../../../layouts/Base.astro';
 import Icon from '../../../components/Icon.astro';
 import Crumbs from '../../../components/Crumbs.astro';
 import CategoryRows from '../../../components/CategoryRows.astro';
-import { loadSite, placesFor, STAGE } from '../../../lib/strapi.js';
-import { hideListedChildren } from '../../../lib/format.js';
+import PageSection from '../../../components/PageSection.astro';
+import { loadSite, placesFor, STAGE, CLASSES } from '../../../lib/strapi.js';
+import { hideListedChildren, titleCase } from '../../../lib/format.js';
 
 export async function getStaticPaths() {
   const site = await loadSite();
@@ -27,6 +28,26 @@ const onPage = allTabs.flatMap((t) => t.places);
 const tabs = allTabs.map((t) => ({ ...t, places: hideListedChildren(t.places, onPage) })).filter((t) => t.places.length > 0)
   .sort((x, y) => x.c.plural.localeCompare(y.c.plural));
 // The description as plain paragraphs: a blank line starts a new one. Markdown marks are shown as typed, and HTML is escaped.
+// One section per class, as on district pages (Essential Services, Services, Businesses and so on).
+// A category in two sections keeps its plain id (#cafe) in the first and takes the section's key in the next.
+const seen = new Set();
+const sections = Object.entries(CLASSES).map(([placeClass, sec]) => ({
+  ...sec,
+  list: tabs.map((t) => ({ t, places: t.places.filter((p) => p.placeClass === placeClass) }))
+    .filter((x) => x.places.length > 0)
+    .map(({ t, places }) => {
+      const rowId = seen.has(t.c.slug) ? `${sec.key}-${t.c.slug}` : t.c.slug;
+      seen.add(t.c.slug);
+      return {
+        ...t.c,
+        rowId,
+        count: places.length,
+        places,
+        note: t.c.kind === 'service' && places.some((p) => p.suburb?.slug !== suburb.slug) ? `Each of these is based here, or confirmed they serve ${suburb.name}.` : '',
+      };
+    }),
+})).filter((sec) => sec.list.length > 0);
+const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 const paragraphs = (text) => text.trim().split(/\n{2,}/).map((p) => `<p>${p.replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c]).replace(/\n/g, "<br>")}</p>`).join("");
 const desc = suburb.intro || `Local places in ${suburb.name}, ${suburb.district?.name ?? 'Canberra'}, each marked with how confident we are in it.`;
 // Thin pages stay out of search until the page is live and has something useful on it.
@@ -38,56 +59,52 @@ const noindex = !suburb.live || here.length + servicing.length === 0;
   {suburb.image && <img class="photo tall" src={suburb.image.src} alt={suburb.image.alt} />}
   {suburb.intro && <p class="lede">{suburb.intro}</p>}
 
-  {suburb.stats?.length > 0 && (
-    <section class="section">
-      <h2>{suburb.name} at a Glance</h2>
-      <ul class="stat-tiles">{suburb.stats.map((x) => <StatTile stat={x} />)}</ul>
-    </section>
-  )}
+  <div class="page-secs">
+    {suburb.stats?.length > 0 && (
+      <PageSection icon="chart-column" title={`${suburb.name} at a Glance`}>
+        <ul class="stat-tiles">{suburb.stats.map((x) => <StatTile stat={x} />)}</ul>
+      </PageSection>
+    )}
 
-  {suburb.body.trim() ? (
-    <section class="section desc-box">
-      <h2>About {suburb.name}</h2>
-      <div class="prose" set:html={paragraphs(suburb.body)} />
-    </section>
-  ) : STAGE === "alpha" && <div class="desc-box empty-box">Description of {suburb.name} coming soon</div>}
+    {suburb.body.trim() ? (
+      <PageSection icon="info" title={`About ${suburb.name}`}>
+        <div class="prose" set:html={paragraphs(suburb.body)} />
+      </PageSection>
+    ) : STAGE === "alpha" && <div class="desc-box empty-box">Description of {suburb.name} coming soon</div>}
 
-  {centres.length > 0 && (
-    <section class="section">
-      <h2>Shopping Centres and Local Shops</h2>
-      <div class="stack">
-        {centres.map((c) => (
-          <a class="rowtile" href={`/centres/${c.slug}/`}>
-            <span><Icon name="store" class="lead" /><span>{c.name}<small>See every place inside</small></span></span>
-            <Icon name="chevron-right" />
-          </a>
-        ))}
-      </div>
-    </section>
-  )}
+    {sections.map((sec) => {
+      // A place in two categories is counted once.
+      const total = new Set(sec.list.flatMap((c) => c.places.map((p) => p.slug))).size;
+      return (
+        <PageSection icon={sec.icon} title={titleCase(sec.title)} count={`${plural(sec.list.length, 'category', 'categories')} · ${plural(total, 'place', 'places')}`}>
+          <CategoryRows list={sec.list} flat />
+        </PageSection>
+      );
+    })}
 
-  {tabs.length > 0 && (
-    <section class="section">
-      <h2>Find in {suburb.name}</h2>
-      <CategoryRows list={tabs.map((t) => ({
-        ...t.c,
-        count: t.places.length,
-        places: t.places,
-        note: t.c.kind === 'service' && t.places.some((p) => p.suburb?.slug !== suburb.slug) ? `Each of these is based here, or confirmed they serve ${suburb.name}.` : '',
-      }))} />
-    </section>
-  )}
+    {here.length + servicing.length === 0 && (
+      <p class="empty">We haven't checked any places in {suburb.name} yet. Listings appear here once they've been checked.</p>
+    )}
 
-  {here.length + servicing.length === 0 && (
-    <p class="empty">We haven't checked any places in {suburb.name} yet. Listings appear here once they've been checked.</p>
-  )}
+    {centres.length > 0 && (
+      <PageSection icon="shopping-bag" title="Shopping Centres and Local Shops" count={plural(centres.length, 'centre', 'centres')}>
+        <div class="stack">
+          {centres.map((c) => (
+            <a class="rowtile" href={`/centres/${c.slug}/`}>
+              <span><Icon name="store" class="lead" /><span>{c.name}<small>See every place inside</small></span></span>
+              <Icon name="chevron-right" />
+            </a>
+          ))}
+        </div>
+      </PageSection>
+    )}
 
-  {suburb.neighbours.length > 0 && (
-    <section class="section">
-      <h2>Nearby Suburbs</h2>
-      <div class="grid">
-        {suburb.neighbours.map((n) => <a class="gt" href={`/suburbs/${n.slug}/`}><Icon name="map" /><span>{n.name}</span></a>)}
-      </div>
-    </section>
-  )}
+    {suburb.neighbours.length > 0 && (
+      <PageSection icon="map" title="Nearby Suburbs" count={plural(suburb.neighbours.length, 'suburb', 'suburbs')}>
+        <div class="grid">
+          {suburb.neighbours.map((n) => <a class="gt" href={`/suburbs/${n.slug}/`}><Icon name="map" /><span>{n.name}</span></a>)}
+        </div>
+      </PageSection>
+    )}
+  </div>
 </Base>

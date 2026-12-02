@@ -109,15 +109,15 @@ label{display:grid;gap:4px;font-weight:600}
 .cat-row-name{font:700 16px/22px var(--font-body);overflow-wrap:break-word}
 .cat-row .count-badge{position:static;transform:none}
 .cat-row-body{display:grid;gap:8px;padding:8px 0 4px}
-/* District pages (CategoryRows flat): no dropdowns. Each group is a heading with its rows underneath,
-   in larger, bordered rows, so nothing is hidden and every row is an easy tap. */
-/* District page sections: an icon, a larger heading and a count line, with clear space between sections. */
-.district-secs{display:grid;gap:32px}
-.district-secs .section{row-gap:18px}
+/* District and suburb pages: every section (PageSection.astro) has an icon, the heading, a count line and a line under them, with clear space between sections. */
+.page-secs{display:grid;gap:32px}
+.page-sec{row-gap:18px}
 .sec-head{display:flex;align-items:center;gap:12px;padding-bottom:14px;border-bottom:2px solid var(--color-border)}
 .sec-head .ic{width:28px;height:28px;color:var(--color-brand)}
 .sec-head h2{font:700 22px/26px var(--font-display)}
 .sec-count{margin:2px 0 0;font:400 16px/22px var(--font-mono);color:var(--color-text)}
+/* District and suburb pages (CategoryRows flat): no dropdowns. Each group is a heading with its rows underneath,
+   in larger, bordered rows, so nothing is hidden and every row is an easy tap. */
 .cat-flat{gap:16px}
 .cat-flat-group{display:grid;gap:8px}
 /* Group headings: Familjen 19px in full text colour, a step below the 22px section heading. */
@@ -341,13 +341,21 @@ html:not(.js) .theme{display:none}
 
 
 /* Post status tag under a place's name. Colour plus words, never colour alone. */
-.status{display:inline-block;margin-top:4px;padding:2px 8px;border:1px solid currentColor;border-radius:999px;font:700 14px/20px var(--font-body);white-space:nowrap;background:color-mix(in srgb,currentColor 12%,transparent)}
+/* Confidence: four pips filled one to four (low, medium, high, full) in the level's colour, then the words.
+   Empty pips are an outline, so the count reads without colour. */
+.status{display:inline-flex;align-items:center;gap:8px;margin-top:4px;font:700 14px/20px var(--font-body);white-space:nowrap}
+.pips{display:inline-flex;gap:4px}
+/* How we check: the list of levels drops its bullets, so a bullet never reads as a fifth pip. */
+.prose ul.levels{list-style:none;padding-left:0;display:grid;gap:12px}
+.pips i{width:10px;height:10px;border-radius:50%;border:2px solid currentColor;box-sizing:border-box;opacity:.45}
+.status[data-level="1"] .pips i:nth-child(-n+1),.status[data-level="2"] .pips i:nth-child(-n+2),
+.status[data-level="3"] .pips i:nth-child(-n+3),.status[data-level="4"] .pips i{background:currentColor;opacity:1}
 /* On the smallest phones the card logo box steps down from 88 to 72px, so "Medium confidence" fits on one line beside it. */
 @media (max-width:359px){.card-head .logo-slot{width:72px;height:72px;font-size:19px;line-height:22px}}
 .status-loaded{color:var(--color-warning)}
 .status-online_capture{color:var(--color-info)}
 .status-visited{color:var(--color-confirmed)}
-.status-complete{color:var(--color-on-brand);background:var(--color-confirmed);border-color:var(--color-confirmed)}
+.status-complete{color:var(--color-confirmed)}
 /* Status under a place's name: the tag and how it was checked, then what the tag means in plain words. */
 .status-line{display:grid;gap:4px;margin:0}
 .status-row{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px}
@@ -428,3 +436,9 @@ html:not(.js) .theme{display:none}
 /* Information laid out like a tile but not a link: no border, so it doesn't look tappable. Sentences use body type. */
 .gt.static{border-color:transparent}
 .gt.stacked small{font:400 14px/20px var(--font-body);color:var(--color-text)}
+/* Breadcrumbs: a full-width sand band under the menu, with plain text links. The box-shadow and clip-path
+   stretch the band to the window edges without making the page scroll sideways. */
+.crumbs{margin-top:-16px;padding:4px 0;background:var(--color-line);box-shadow:0 0 0 100vmax var(--color-line);clip-path:inset(0 -100vmax)}
+.crumbs a,.crumbs .chip{display:inline-flex;align-items:center;gap:6px;min-height:var(--tap-chip);padding:0;border:0;background:none;color:var(--color-text);font:600 16px/22px var(--font-body);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
+.crumbs a:hover{text-decoration-thickness:2px}
+.crumbs .ic{color:var(--color-text)}

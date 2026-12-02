@@ -1,0 +1,17 @@
+---
+// One section of a district or suburb page: an icon, the heading, an optional count line ("5 categories ·
+// 11 places"), a line under them, then the content. Both page types use it, so they look the same.
+// Props: icon (Lucide name), title (Title Case), count (optional line), id (optional anchor).
+import Icon from './Icon.astro';
+const { icon = 'map', title, count, id } = Astro.props;
+---
+<section class="section page-sec" id={id}>
+  <div class="sec-head">
+    <Icon name={icon} />
+    <div>
+      <h2>{title}</h2>
+      {count && <p class="sec-count">{count}</p>}
+    </div>
+  </div>
+  <slot />
+</section>

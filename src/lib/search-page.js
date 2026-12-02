@@ -52,6 +52,12 @@ function describe(c, site) {
 
 // Same labels as POST_STATUSES in strapi.js (that file isn't loaded in the browser).
 const STATUS = { loaded: 'Low confidence', online_capture: 'Medium confidence', visited: 'High confidence', complete: 'Full confidence' };
+// The confidence tag, as StatusTag.astro draws it: four pips, filled one to four, then the words.
+const statusTag = (status) => {
+  const key = STATUS[status] ? status : 'loaded';
+  const level = Object.keys(STATUS).indexOf(key) + 1;
+  return `<span class="status status-${key}" data-level="${level}"><span class="pips" aria-hidden="true"><i></i><i></i><i></i><i></i></span>${STATUS[key]}</span>`;
+};
 
 function card(p, site, km) {
   const cat = site.categories.find((c) => c.slug === p.cat);
@@ -61,7 +67,7 @@ function card(p, site, km) {
   // No action buttons or checked date in results, so the list stays short. Both are on the place page.
   return `<article class="card">
     <a class="card-head" href="/places/${esc(p.slug)}/"><span class="card-main"><span class="logo-slot">${p.logo ? `<img src="${esc(p.logo)}" alt="" loading="lazy">` : esc(initials)}</span>
-      <span><span class="name">${esc(p.name)}</span><span class="card-meta"><span class="status status-${STATUS[p.status] ? p.status : 'loaded'}">${STATUS[p.status] ?? STATUS.loaded}</span></span></span></span>${ic('chevron-right')}</a>
+      <span><span class="name">${esc(p.name)}</span><span class="card-meta">${statusTag(p.status)}</span></span></span>${ic('chevron-right')}</a>
     ${sub ? `<p class="card-sub">${esc(sub)}</p>` : ''}
     ${p.short ? `<p>${esc(p.short)}</p>` : ''}
   </article>`;

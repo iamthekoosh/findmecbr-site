@@ -1,7 +1,7 @@
 ---
 // Breadcrumb as tappable chips, with › between them. Pass [{ label, href }].
-// The last chip is marked as the current page, unless current={false} (a place page, whose own name isn't in the trail).
-const { items = [], current = true } = Astro.props;
+// Every trail lists only the pages above this one, so no chip is the current page unless current={true}.
+const { items = [], current = false } = Astro.props;
 ---
 <nav class="crumbs" aria-label="Breadcrumb">
   <ol>

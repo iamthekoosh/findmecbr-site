@@ -90,13 +90,14 @@ export const STAGE = process.env.SITE_STAGE || 'live';
 
 const WEEKDAYS = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
 
-// A place's class decides which section of a district page it shows in, in this order.
+// A place's class decides which section of a district or suburb page it shows in, in this order.
+// `icon` sits beside the section heading.
 export const CLASSES = {
-  essential_service: { key: 'essential-services', title: 'Essential Services', note: 'Schools, health and public services.' },
-  service: { key: 'services', title: 'Services', note: 'Someone does something for you.' },
-  business: { key: 'businesses', title: 'Businesses', note: 'Shops, cafes and places that sell things.' },
-  community: { key: 'community', title: 'Community', note: 'Parks, community groups, places of worship and non-profits.' },
-  attraction: { key: 'attractions', title: 'Attractions', note: 'Museums, galleries and places to visit.' },
+  essential_service: { key: 'essential-services', icon: 'heart-pulse', title: 'Essential Services', note: 'Schools, health and public services.' },
+  service: { key: 'services', icon: 'wrench', title: 'Services', note: 'Someone does something for you.' },
+  business: { key: 'businesses', icon: 'store', title: 'Businesses', note: 'Shops, cafes and places that sell things.' },
+  community: { key: 'community', icon: 'users', title: 'Community', note: 'Parks, community groups, places of worship and non-profits.' },
+  attraction: { key: 'attractions', icon: 'landmark', title: 'Attractions', note: 'Museums, galleries and places to visit.' },
 };
 
 // How far a listing has been checked, shown as a coloured tag under the name. Since 2 December 2026 the tags read as
