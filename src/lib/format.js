@@ -103,7 +103,7 @@ export function checkStamp(status, checkedAt) {
   return status === 'online_capture' ? `Checked online ${shortDate(checkedAt)}` : `Checked in person ${shortDate(checkedAt)}`;
 }
 
-export const ACTION_WORDS = { book: 'Book', order: 'Order', reserve: 'Reserve', buy: 'Buy', enquire: 'Enquire' };
+export const ACTION_WORDS = { book: 'Book', order: 'Order', reserve: 'Reserve', buy: 'Buy', enquire: 'Enquire', link: 'Link' };
 
 // Centre types: the label shown in breadcrumbs, the web address of the type page, and its heading.
 export const CENTRE_TYPES = {

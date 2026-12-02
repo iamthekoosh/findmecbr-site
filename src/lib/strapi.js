@@ -18,6 +18,9 @@ function token() {
 }
 
 // Turns { populate: { location: { populate: ['suburb'] } } } into Strapi's bracket query string.
+// A place whose classes or sessions change: the owner turned on Limited open times. Works with or without a website.
+const limitedHours = (p) => Boolean(p.hours_see_website);
+
 export function toQuery(obj, prefix = '') {
   const parts = [];
   for (const [k, v] of Object.entries(obj)) {
@@ -199,15 +202,18 @@ export function shapePlace(p) {
     information: shapeInformation(p.information),
     // Open sessions only. A row switched to Closed (open: false) marks that day closed instead.
     // Rows saved before the switch existed have no value and count as open.
-    hours: (p.opening_hours ?? [])
+    // Limited open times (see below) replaces the hours, so none are kept: no "Open now" anywhere.
+    hours: (limitedHours(p) ? [] : p.opening_hours ?? [])
       .filter((h) => h.open !== false && (h.all_day || (h.opens_at && h.closes_at)))
       // A 24 hours day is one session from midnight to midnight.
       .map((h) => (h.all_day
         ? { day: WEEKDAYS.indexOf(h.weekday), opens: '00:00', closes: '24:00', label: h.label?.trim() || '' }
         : { day: WEEKDAYS.indexOf(h.weekday), opens: String(h.opens_at).slice(0, 5), closes: String(h.closes_at).slice(0, 5), label: h.label?.trim() || '' }))
       .sort((a, b) => a.day - b.day || a.opens.localeCompare(b.opens)),
-    closedDays: [...new Set((p.opening_hours ?? []).filter((h) => h.open === false).map((h) => WEEKDAYS.indexOf(h.weekday)))].sort(),
-    exceptions: (p.hours_exceptions ?? []).map((x) => ({ date: x.on_date, closed: x.closed, opens: x.opens_at?.slice(0, 5), closes: x.closes_at?.slice(0, 5), note: x.note ?? '' })),
+    closedDays: [...new Set((limitedHours(p) ? [] : p.opening_hours ?? []).filter((h) => h.open === false).map((h) => WEEKDAYS.indexOf(h.weekday)))].sort(),
+    // Limited open times: "See website for class/session details" in place of the hours.
+    hoursSeeWebsite: limitedHours(p),
+    exceptions: (limitedHours(p) ? [] : p.hours_exceptions ?? []).map((x) => ({ date: x.on_date, closed: x.closed, opens: x.opens_at?.slice(0, 5), closes: x.closes_at?.slice(0, 5), note: x.note ?? '' })),
     actions: (p.action_tiles ?? []).filter((t) => t.active && t.checked_at && /^https:\/\//.test(t.url ?? ''))
       .map((t) => ({ action: t.action, label: t.label, provider: t.provider, url: t.url })),
     // The logo is a plain image: no alt text or permission to fill in.

@@ -95,7 +95,12 @@ const hasFacts = goodFor.length + otherSets.length + features.length + inherited
   {place.ourTake && (
     <p class="take"><Icon name="message-square" /><span><b>Our take:</b> {place.ourTake}</span></p>
   )}
-  {(!isContainer || hours.length > 0) && (
+  {place.hoursSeeWebsite ? (
+    // Limited open times: in place of the hours, a plain row (not a link) pointing people to the website.
+    <p class="live live-limited">
+      <span class="live-now"><span class="live-tag">Limited Open Times</span><span class="live-detail">See website for class/session details</span></span>
+    </p>
+  ) : (!isContainer || hours.length > 0) && (
     hours.length > 0
       ? <LiveStatus hours={place.hours} exceptions={place.exceptions} closedDays={place.closedDays} />
       : <p class="live live-unknown"><Icon name="clock" /><span>Hours not confirmed yet. Check with the business before you go.</span></p>

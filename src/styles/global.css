@@ -442,3 +442,6 @@ html:not(.js) .theme{display:none}
 .crumbs a,.crumbs .chip{display:inline-flex;align-items:center;gap:6px;min-height:var(--tap-chip);padding:0;border:0;background:none;color:var(--color-text);font:600 16px/22px var(--font-body);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
 .crumbs a:hover{text-decoration-thickness:2px}
 .crumbs .ic{color:var(--color-text)}
+/* Limited open times: the hours row as plain text, like "Hours not confirmed yet". Blue (information) tag, words beside it. */
+.live-limited{display:flex;align-items:center;min-height:var(--tap-row);padding:8px 12px;color:var(--color-text)}
+.live-limited .live-tag{color:var(--color-info)}
