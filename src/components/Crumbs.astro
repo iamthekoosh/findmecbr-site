@@ -1,14 +1,16 @@
 ---
-// Breadcrumb as tappable chips, with › between them. Pass [{ label, href }].
-// Every trail lists only the pages above this one, so no chip is the current page unless current={true}.
+// Breadcrumb as text links in a full-width band, with › between them. Pass [{ label, href }], top level first.
+// Only the last two show (on a place page: suburb › category), so the trail stays one short line on a phone.
+// Every trail lists only the pages above this one, so no link is the current page unless current={true}.
 const { items = [], current = false } = Astro.props;
+const shown = items.slice(-2);
 ---
 <nav class="crumbs" aria-label="Breadcrumb">
   <ol>
-    {items.map((item, i) => (
+    {shown.map((item, i) => (
       <li>
         {i > 0 && <span class="sep" aria-hidden="true">›</span>}
-        <a class="chip" href={item.href} aria-current={current && i === items.length - 1 ? 'page' : undefined}>{item.label}</a>
+        <a class="chip" href={item.href} aria-current={current && i === shown.length - 1 ? 'page' : undefined}>{item.label}</a>
       </li>
     ))}
   </ol>
