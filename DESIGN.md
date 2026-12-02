@@ -25,12 +25,36 @@ colors:
   warning-dark: "#E7B75A"
   error-dark: "#F09A8C"
   info-dark: "#8CC4E6"
+  on-photo: "#FFFFFF"
+  photo-scrim-strong: "rgb(0 0 0 / .78)"
+  photo-scrim-soft: "rgb(0 0 0 / .15)"
+  photo-credit: "rgb(0 0 0 / .6)"
 typography:
   display:
     fontFamily: "Familjen Grotesk, system-ui, -apple-system, Segoe UI, Roboto, sans-serif"
     fontSize: "27px"
     fontWeight: 700
     lineHeight: "30px"
+  display-wide:
+    fontFamily: "Familjen Grotesk, system-ui, -apple-system, Segoe UI, Roboto, sans-serif"
+    fontSize: "40px"
+    fontWeight: 700
+    lineHeight: "44px"
+  initials:
+    fontFamily: "Familjen Grotesk, system-ui, sans-serif"
+    fontSize: "22px"
+    fontWeight: 700
+    lineHeight: "26px"
+  label-sm:
+    fontFamily: "Atkinson Hyperlegible Next, system-ui, sans-serif"
+    fontSize: "14px"
+    fontWeight: 400
+    lineHeight: "18px"
+  separator:
+    fontFamily: "Atkinson Hyperlegible Next, system-ui, sans-serif"
+    fontSize: "18px"
+    fontWeight: 400
+    lineHeight: "18px"
   blade:
     fontFamily: "Familjen Grotesk, system-ui, sans-serif"
     fontSize: "26px"
@@ -185,6 +209,10 @@ A muted, outdoorsy palette: eucalyptus green on warm paper, with dry-grass neutr
 - **Info** (`info` / `info-dark`): the Online Capture tag, neutral notices and "valid as of" pills.
 - **Wattle** (`wattle`): the Sponsored label only, always with Ink text, in both modes.
 
+### Photo Overlays
+- **On Photo** (`on-photo`), with **Photo Scrims** (`photo-scrim-strong` fading to `photo-scrim-soft`): white text over a bottom-up dark scrim on district photo tiles. Only over photos.
+- **Photo Credit** (`photo-credit`): the small dark pill behind "Photo: …" credits.
+
 ### Named Rules
 **The One Green Rule.** Eucalypt is the only colour for actions and navigation. Status colours never appear on a button or tile background (Complete's solid tag is the one exception), so colour always means the same thing.
 
@@ -201,14 +229,17 @@ A muted, outdoorsy palette: eucalyptus green on warm paper, with dry-grass neutr
 **Character:** Familjen gives names and headings a friendly, slightly quirky sign-painter feel that stops the site looking official. Atkinson Hyperlegible, made for low-vision readers, carries everything you read or use. Its mono cut gives checked facts and dates a recognisable stamp-like look.
 
 ### Hierarchy
-- **Display** (700, 27/30px, 40/44px from 640px): page titles (h1), balanced wrapping.
+- **Display** (700, 27/30px; **Display wide** 40/44px from 640px): page titles (h1), balanced wrapping.
+- **Initials** (Familjen 700, 22/26px): a place's initials in the logo box on cards when it has no logo.
 - **Blade** (700, 26/26px): the suburb name on its street-blade sign.
 - **Card title** (700, 21/25px): place names on cards and place pages.
 - **Headline** (700, 19/24px): section headings (h2) and action-tile labels.
 - **Body** (400, 16/25px): default text, inputs and buttons.
 - **Body small** (400, 15/22px): supporting text, fact tiles, hours, notices. The smallest size for sentences.
-- **Label** (Mono 400, 13/23px): facts on cards and kickers.
-- **Stamp** (Mono 400, 12/17px): checked dates, counts, photo placeholders and the Sponsored label. Short labels only.
+- **Label small** (Atkinson 400, 14/18px): the line under a tile or button label (provider on action tiles, phone number, row-tile subtitles, footer extras).
+- **Label** (Mono 400, 13/23px): facts on cards.
+- **Stamp** (Mono 400, 12/17px): checked dates, counts and the Sponsored label. Short labels only.
+- **Separator** (18px): the "›" between breadcrumb chips.
 
 ### Named Rules
 **The Familjen Floor Rule.** Familjen is only for names and headings, at 19px and above. The exceptions are short labels: dropdown group names (17px) and live-tile set headings (15px, weight 600). Never for paragraphs.
@@ -239,7 +270,7 @@ The one gradient is a dark scrim over photos on district tiles, so white text st
 
 Every block (tile, button, card, input, chip, notice) has gently squared corners (4px). Round pills (999px) are kept for small labels: status tags, live-open tags, count badges, "valid as of" and photo credits. Carousel arrows and dots are circles.
 
-Borders do the shaping: 1px Fence on tiles and chips, 2px Eucalypt on inputs and utility buttons, a 4px left rule on suburb description boxes. Information groups and the Loaded caution line use a full 1px border in their kind's colour over a light tint of it, never a bar down one side. Dashed borders mean "empty" or "sample": a slot waiting for a photo or logo.
+Borders do the shaping: 1px Fence on tiles and chips, 2px Eucalypt on inputs and utility buttons. Suburb description boxes, information groups and the Loaded caution line use a full 1px border in their colour over a light tint of it, never a bar down one side. A border says "you can tap this": information laid out like a tile but not a link (fact tiles, advertising prices) has no border. Dashed borders mean "empty" or "sample": a slot waiting for a photo or logo.
 
 The one signature silhouette is the **street blade**: a pointed sign (`clip-path` with a 20px point) used for the suburb name, echoing the logo's marker.
 
@@ -306,6 +337,8 @@ On a place page the tag leads the **status line**: the tag, then how and when it
 - **Do** use Mono for dates, counts and checked facts, so evidence is easy to spot.
 
 ### Don't:
+- **Don't** put a small label above a heading ("District", a suburb name). The heading stands alone; put context in the breadcrumb or a line under it.
+- **Don't** show a row of empty boxes for sections with nothing in them. Name them in one line instead.
 - **Don't** add a second brand or accent colour, or put status colours on buttons.
 - **Don't** use Wattle for anything except the Sponsored label.
 - **Don't** use Familjen below 19px (except the short labels named under Typography) or for paragraphs.

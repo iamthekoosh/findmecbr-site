@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-02T05:05:24.521Z",
+  "generatedAt": "2026-12-02T05:18:48.824Z",
   "title": "Design System: Find Me CBR",
   "extensions": {
     "colorMeta": {
@@ -617,6 +617,8 @@
       "**Do** use Mono for dates, counts and checked facts, so evidence is easy to spot."
     ],
     "donts": [
+      "**Don't** put a small label above a heading (\"District\", a suburb name). The heading stands alone; put context in the breadcrumb or a line under it.",
+      "**Don't** show a row of empty boxes for sections with nothing in them. Name them in one line instead.",
       "**Don't** add a second brand or accent colour, or put status colours on buttons.",
       "**Don't** use Wattle for anything except the Sponsored label.",
       "**Don't** use Familjen below 19px (except the short labels named under Typography) or for paragraphs.",

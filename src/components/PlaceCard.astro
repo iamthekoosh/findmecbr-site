@@ -26,7 +26,7 @@ const initials = place.name.split(/\s+/).filter((w) => /^[A-Za-z]/.test(w)).slic
   {place.short && <p>{place.short}</p>}
   {kids.length > 0 && (
     <div class="card-kids">
-      <p class="kicker">{kids.length} {kids.length === 1 ? 'place' : 'places'} inside</p>
+      <p class="card-kids-head">{kids.length} {kids.length === 1 ? 'place' : 'places'} inside</p>
       <ul>
         {kids.map((c) => (
           <li><a class="kid" href={`/places/${c.slug}/`}><span><b>{c.name}</b>{c.category && <small>{c.category.label}</small>}</span><Icon name="chevron-right" /></a></li>

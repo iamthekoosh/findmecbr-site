@@ -36,24 +36,25 @@ const sections = districtSections(site, district).map((sec) => ({
     };
   }).filter((c) => c.count > 0),
 }));
+// Sections with nothing checked yet. On the alpha they're named in one line, not shown as empty boxes.
+const emptySections = sections.filter((sec) => sec.list.length === 0);
+const listWords = (w) => (w.length > 1 ? `${w.slice(0, -1).join(', ')} and ${w.at(-1)}` : w[0]);
 ---
 <Base title={district.name} description={district.intro || `Suburbs, local shops and centres in ${district.name}, Canberra.`} noindex={suburbs.length === 0}>
-  <p class="kicker">District</p>
   <h1>{district.name}</h1>
   {district.intro && <p class="lede">{district.intro}</p>}
 
   <PhotoCarousel photos={district.photos ?? []} name={district.name} placeholder={alpha} />
 
-  {sections.map((sec) => (sec.list.length > 0 || alpha) && (
+  {sections.filter((sec) => sec.list.length > 0).map((sec) => (
     <section class="section">
       <h2>{titleCase(sec.title)}</h2>
-      {sec.list.length > 0 ? (
-        <CategoryRows list={sec.list} />
-      ) : (
-        <p class="empty">{sec.title} in {district.name} appear here once they've been checked.</p>
-      )}
+      <CategoryRows list={sec.list} />
     </section>
   ))}
+  {alpha && emptySections.length > 0 && (
+    <p class="empty">Still being checked: {listWords(emptySections.map((sec) => sec.title))}. They appear here once places in them have been checked.</p>
+  )}
 
   {suburbs.length > 0 && (
     <section class="section">

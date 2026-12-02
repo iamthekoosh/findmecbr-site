@@ -8,7 +8,7 @@ const items = [['Quick Boost', '$30', '7 days', 'Search placement'], ['Extended 
   <p>Your basic listing is free. Promotions are one-off payments that don't renew, and they're always labelled Sponsored.</p>
   <p>We'll show you impressions and clicks, but we can't promise sales.</p>
   <div class="grid two">
-    {items.map(([n, price, d, what]) => <span class="gt stacked"><Icon name="megaphone" /><span>{n}, {price}<small>{d}. {what}</small></span></span>)}
+    {items.map(([n, price, d, what]) => <span class="gt stacked static"><Icon name="megaphone" /><span>{n}, {price}<small>{d}. {what}</small></span></span>)}
   </div>
   <p class="muted">Prices are draft, and GST and refund terms are still to be decided. Promotions aren't on sale yet.</p>
 </Base>

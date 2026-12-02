@@ -31,8 +31,8 @@ const directions = directionsUrl({ address: centre.address || centre.name, subur
 ---
 <Base title={centre.name} description={desc} noindex={!centre.live || inside.length === 0}>
   <Crumbs items={crumbs} />
-  {centre.suburb && <p class="kicker">{centre.suburb.name}</p>}
   <h1>{centre.name}</h1>
+  {centre.suburb && <p class="where-line"><Icon name="map-pin" /><span>{centre.suburb.name}</span></p>}
   {centre.image && <img class="photo tall" src={centre.image.src} alt={centre.image.alt} />}
   {centre.intro && <p class="lede">{centre.intro}</p>}
   <div class="utils">
@@ -57,7 +57,7 @@ const directions = directionsUrl({ address: centre.address || centre.name, subur
     <h2>Directory</h2>
     {inside.length === 0
       ? <p class="empty">We haven't checked any places in {centre.name} yet. They'll appear here, grouped by type, once they have been.</p>
-      : <p class="muted">{inside.length} checked {inside.length === 1 ? 'place' : 'places'} in {centre.name}.</p>}
+      : <p class="muted">{inside.length} {inside.length === 1 ? 'place' : 'places'} in {centre.name}.</p>}
   </section>
 
   {groups.map((g) => (
