@@ -7,7 +7,7 @@
   --color-bg: #F7F3E8;
   --color-surface: #FFFDF7;
   --color-text: #1B2420;
-  --color-text-muted: #5C6259;
+  --color-text-muted: var(--color-text); /* no grey text: kept only so older rules still resolve */
   --color-border: #8A8C7E;
   --color-line: #D8D2C1;
   --color-sponsored-bg: #F2C94C;
@@ -51,7 +51,7 @@
     --color-bg: #111916;
     --color-surface: #1A2420;
     --color-text: #EFEBDD;
-    --color-text-muted: #B3B5A8;
+    --color-text-muted: var(--color-text); /* no grey text: kept only so older rules still resolve */
     --color-border: #6F7A72;
     --color-line: #39443E;
     --color-confirmed: #8FCBAA;
@@ -70,7 +70,7 @@
   --color-bg: #111916;
   --color-surface: #1A2420;
   --color-text: #EFEBDD;
-  --color-text-muted: #B3B5A8;
+  --color-text-muted: var(--color-text); /* no grey text: kept only so older rules still resolve */
   --color-border: #6F7A72;
   --color-line: #39443E;
   --color-confirmed: #8FCBAA;

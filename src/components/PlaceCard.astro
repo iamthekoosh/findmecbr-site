@@ -1,5 +1,6 @@
 ---
-// A place in a list. The whole head is a tile to the place page. Under it: category · where, then the short description.
+// A place in a list. The whole head is a tile to the place page: the logo on the left, and beside it the
+// name, category · where, and the confidence tag. Under it: the short description.
 // Lists stay short: no action buttons or checked date here. Both are on the place page.
 import Icon from './Icon.astro';
 import StatusTag from './StatusTag.astro';
@@ -10,19 +11,15 @@ const sub = [place.category?.label, where].filter(Boolean).join(' · ');
 const initials = place.name.split(/\s+/).filter((w) => /^[A-Za-z]/.test(w)).slice(0, 2).map((w) => w[0].toUpperCase()).join('');
 ---
 <article class="card">
-  <a class="card-head" href={`/places/${place.slug}/`}>
-    <span class="card-main">
-      <span class="logo-slot">
-        {place.logo ? <img src={place.logo.src} alt="" loading="lazy" /> : initials}
-      </span>
-      <span>
-        <span class="name">{place.name}</span>
-        <span class="card-meta"><StatusTag status={place.postStatus} /></span>
-      </span>
+  <a class="card-head card-side" href={`/places/${place.slug}/`}>
+    <span class="logo-slot">{place.logo ? <img src={place.logo.src} alt="" loading="lazy" /> : initials}</span>
+    <span class="card-text">
+      <span class="name">{place.name}</span>
+      {sub && <span class="card-sub">{sub}</span>}
+      <span class="card-meta"><StatusTag status={place.postStatus} /></span>
     </span>
     <Icon name="chevron-right" />
   </a>
-  {sub && <p class="card-sub">{sub}</p>}
   {place.short && <p>{place.short}</p>}
   {kids.length > 0 && (
     <div class="card-kids">

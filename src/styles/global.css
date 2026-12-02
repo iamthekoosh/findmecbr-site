@@ -8,33 +8,27 @@ main{display:grid;gap:20px;max-width:560px;margin:0 auto;padding:16px max(16px,e
 a,button,input,select,textarea{touch-action:manipulation}
 :focus-visible{outline:3px solid var(--color-brand);outline-offset:2px}
 
-.top{display:flex;justify-content:center;border-bottom:2px solid var(--color-brand)}
+/* The header stays at the top while the page scrolls: the lockup, then the three main menu buttons, always showing. */
+.top{position:sticky;top:0;z-index:20;display:flex;flex-direction:column;align-items:center;background:var(--color-bg);border-bottom:2px solid var(--color-brand)}
+/* Anchored rows (#businesses-cafe) and Skip to content land below the sticky header, not under it. */
+html{scroll-padding-top:136px}
 .top-in{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;max-width:560px;padding:0 16px}
-.logo{display:flex;align-items:center;min-height:56px}
-.menu-btn{display:inline-flex;align-items:center;gap:6px;min-height:var(--tap-chip);padding:6px 12px;border:1px solid var(--color-border);border-radius:var(--radius);background:transparent;color:var(--color-text);font:600 15px/20px var(--font-body);cursor:pointer}
-.menu-btn .ic{color:var(--color-brand)}
-.menu-btn[aria-expanded="true"]{background:var(--color-brand);border-color:var(--color-brand);color:var(--color-on-brand)}
-.menu-btn[aria-expanded="true"] .ic{color:var(--color-on-brand)}
-.menu-btn .when-open,.menu-btn[aria-expanded="true"] .when-shut{display:none}
-.menu-btn[aria-expanded="true"] .when-open{display:block}
-html:not(.js) .menu-btn{display:none}
-.js .menu-wrap{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:0fr;transition:grid-template-rows .25s ease}
-.js .menu-wrap.open{grid-template-rows:1fr}
-.js .menu-wrap>.menu{width:100%;box-sizing:border-box;overflow:hidden;min-height:0;padding-bottom:0;transition:padding .25s ease}
-.js .menu-wrap:not(.open)>.menu{padding-top:0}
-@media (prefers-reduced-motion:reduce){.js .menu-wrap,.js .menu-wrap>.menu{transition:none}}
+.logo{display:flex;align-items:center;min-height:52px}
 .logo img{display:block;height:24px;width:auto}
 .logo-dark{display:none!important}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .logo-light{display:none!important}:root:not([data-theme="light"]) .logo-dark{display:block!important}}
 :root[data-theme="dark"] .logo-light{display:none!important}:root[data-theme="dark"] .logo-dark{display:block!important}
 
-h1{font:700 27px/30px var(--font-display);text-wrap:balance}
+h1{font:700 28px/32px var(--font-display);text-wrap:balance}
 /* No single word left alone on a paragraph's last line. */
 p{text-wrap:pretty}
 ::selection{background:color-mix(in srgb,var(--color-brand) 28%,transparent);color:var(--color-text)}
-h2{font:700 19px/24px var(--font-display)}
+h2{font:700 22px/26px var(--font-display)}
+h3{font:700 19px/24px var(--font-display)}
+/* Every paragraph is 16px. Smaller text (14px) is only for labels, tags, badges and buttons. */
+p{font-size:16px}
 .lede{font-size:16px}
-.muted{color:var(--color-text-muted);font-size:15px;line-height:22px}
+.muted{color:var(--color-text);font-size:16px;line-height:22px}
 .section,.stack{display:grid;gap:8px}
 .section{gap:10px}
 .ic{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -43,10 +37,10 @@ h2{font:700 19px/24px var(--font-display)}
 .searchform{display:flex;gap:8px}
 .searchform input{flex:1;min-width:0}
 input,select,textarea{width:100%;min-height:var(--tap-field);padding:8px 12px;border:2px solid var(--color-brand);border-radius:var(--radius);background:var(--color-surface);color:var(--color-text);font:16px/24px var(--font-body)}
-input::placeholder,textarea::placeholder{color:var(--color-text-muted)}
+input::placeholder,textarea::placeholder{color:var(--color-text)}
 textarea{min-height:110px}
 label{display:grid;gap:4px;font-weight:600}
-.err{color:var(--color-error);font-size:15px;font-weight:600}
+.err{color:var(--color-error);font-size:16px;font-weight:600}
 
 .locrow{display:flex;gap:6px;align-items:stretch}
 .locrow.wrap{flex-wrap:wrap}
@@ -62,15 +56,15 @@ label{display:grid;gap:4px;font-weight:600}
 .tile:active{opacity:.9}
 /* Action buttons are always half the row, however many there are, so they match everywhere. */
 .utils,.social-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.btn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:var(--tap-button);padding:6px 4px;border:2px solid var(--color-brand);border-radius:var(--radius);background:transparent;color:var(--color-brand);font:700 14px/17px var(--font-body);text-align:center;text-decoration:none;cursor:pointer}
+.btn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:var(--tap-button);padding:6px 4px;border:2px solid var(--color-brand);border-radius:var(--radius);background:transparent;color:var(--color-brand);font:700 14px/20px var(--font-body);text-align:center;text-decoration:none;cursor:pointer}
 .btn:active{background:var(--color-line)}
 .socials{margin-top:12px}
-.socials-head{margin:0 0 6px;font:700 14px/18px var(--font-body);color:var(--color-text-muted)}
-.btn .handle{font-weight:400;font-size:12px;line-height:15px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.btn-row{flex-direction:row;gap:8px;min-height:var(--tap-field);width:100%;font-size:15px}
+.socials-head{margin:0 0 6px;font:700 16px/22px var(--font-body);color:var(--color-text)}
+.btn .handle{font-weight:400;font-size:14px;line-height:20px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.btn-row{flex-direction:row;gap:8px;min-height:var(--tap-field);width:100%;font-size:16px}
 .rowtile{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:var(--tap-row);padding:8px 12px;background:var(--color-surface);color:var(--color-text);border:1px solid var(--color-border);border-radius:var(--radius);font-weight:600;line-height:20px;text-decoration:none}
 /* Subtitles are sentences, so body type: mono is kept for dates, counts and checked facts. */
-.rowtile small{display:block;font:400 14px/19px var(--font-body);color:var(--color-text-muted)}
+.rowtile small{display:block;font:400 14px/20px var(--font-body);color:var(--color-text)}
 .rowtile:active{background:var(--color-line)}
 /* District page: Businesses and Services sorted into dropdowns by category group. The summary is a full-width row button. */
 .cat-group{background:var(--color-surface);border:1px solid var(--color-border);border-radius:var(--radius)}
@@ -78,18 +72,18 @@ label{display:grid;gap:4px;font-weight:600}
 .cat-group summary::-webkit-details-marker{display:none}
 /* The name wraps, but its icons stay beside it, so a long group name never leaves an icon on a line of its own. */
 .cat-group-main{display:flex;flex-direction:row;flex-wrap:nowrap;align-items:center;gap:4px 10px;min-width:0;flex:1}
-.cat-group-name{min-width:0;font:700 17px/22px var(--font-display)}
+.cat-group-name{min-width:0;font:700 19px/24px var(--font-display)}
 .cat-group-icons{flex:none}
 .cat-group-icons{display:flex;align-items:center;gap:6px;color:var(--color-brand)}
 .cat-group-icons .ic{width:20px;height:20px}
-.cat-group-more{font:700 12px/18px var(--font-mono);color:var(--color-text-muted)}
+.cat-group-more{font:700 14px/20px var(--font-mono);color:var(--color-text)}
 /* Number of places: a pill on dropdown rows, a round badge on category tiles. */
 .count-pill{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;width:64px;padding:4px 0;border-radius:var(--radius);background:color-mix(in srgb,var(--color-brand) 16%,transparent);color:var(--color-text);line-height:1}
-.count-pill b{font:700 20px/22px var(--font-mono)}
-.count-pill span{font:400 11px/14px var(--font-mono)}
+.count-pill b{font:700 22px/26px var(--font-mono)}
+.count-pill span{font:400 14px/20px var(--font-mono)}
 .gt.counted{position:relative;padding-right:52px}
 .gt.counted .gt-name{overflow-wrap:normal;hyphens:auto}
-.count-badge{position:absolute;top:50%;right:8px;transform:translateY(-50%);width:36px;height:24px;padding:0;display:inline-flex;align-items:center;justify-content:center;border-radius:999px;background:color-mix(in srgb,var(--color-brand) 16%,transparent);color:var(--color-text);font:700 13px/1 var(--font-mono)}
+.count-badge{position:absolute;top:50%;right:8px;transform:translateY(-50%);width:36px;height:24px;padding:0;display:inline-flex;align-items:center;justify-content:center;border-radius:999px;background:color-mix(in srgb,var(--color-brand) 16%,transparent);color:var(--color-text);font:700 14px/1 var(--font-mono)}
 .cat-group summary:active{background:var(--color-line)}
 .cat-group-chev{flex:none;transition:transform var(--motion-base) var(--motion-ease)}
 .cat-group[open] .cat-group-chev{transform:rotate(180deg)}
@@ -112,43 +106,61 @@ label{display:grid;gap:4px;font-weight:600}
 .cat-row>summary .ic{width:22px;height:22px;color:var(--color-brand)}
 .cat-row>summary .cat-row-chev{width:20px;height:20px;color:var(--color-text);transition:transform var(--motion-base) var(--motion-ease)}
 .cat-row[open]>summary .cat-row-chev{transform:rotate(180deg)}
-.cat-row-name{font:700 15px/20px var(--font-body);overflow-wrap:break-word}
+.cat-row-name{font:700 16px/22px var(--font-body);overflow-wrap:break-word}
 .cat-row .count-badge{position:static;transform:none}
 .cat-row-body{display:grid;gap:8px;padding:8px 0 4px}
+/* District pages (CategoryRows flat): no dropdowns. Each group is a heading with its rows underneath,
+   in larger, bordered rows, so nothing is hidden and every row is an easy tap. */
+/* District page sections: an icon, a larger heading and a count line, with clear space between sections. */
+.district-secs{display:grid;gap:32px}
+.district-secs .section{row-gap:18px}
+.sec-head{display:flex;align-items:center;gap:12px;padding-bottom:14px;border-bottom:2px solid var(--color-border)}
+.sec-head .ic{width:28px;height:28px;color:var(--color-brand)}
+.sec-head h2{font:700 22px/26px var(--font-display)}
+.sec-count{margin:2px 0 0;font:400 16px/22px var(--font-mono);color:var(--color-text)}
+.cat-flat{gap:16px}
+.cat-flat-group{display:grid;gap:8px}
+/* Group headings: Familjen 19px in full text colour, a step below the 22px section heading. */
+.cat-flat-group h3{margin:0;font:700 19px/24px var(--font-display);color:var(--color-text)}
+.cat-flat .cat-rows{gap:8px}
+.cat-flat .cat-row>summary{min-height:var(--tap-row);padding:10px 12px;gap:12px;border:1px solid var(--color-border)}
+.cat-flat .cat-row-name{font:700 16px/22px var(--font-body)}
+.cat-flat .cat-row>summary .ic{width:26px;height:26px}
+.cat-flat .cat-row>summary .cat-row-chev{width:24px;height:24px}
 .cat-row-body .muted{margin:0}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
-.chip{display:inline-flex;align-items:center;gap:6px;min-height:var(--tap-chip);padding:6px 12px;border:1px solid var(--color-border);border-radius:var(--radius);background:transparent;color:var(--color-text);font:600 15px/20px var(--font-body);text-decoration:none;cursor:pointer}
+.chip{display:inline-flex;align-items:center;gap:6px;min-height:var(--tap-chip);padding:6px 12px;border:1px solid var(--color-border);border-radius:var(--radius);background:transparent;color:var(--color-text);font:600 16px/22px var(--font-body);text-decoration:none;cursor:pointer}
 .chip[aria-pressed="true"]{background:var(--color-brand);border-color:var(--color-brand);color:var(--color-on-brand)}
-.blade{justify-self:start;padding:12px 38px 10px 14px;background:var(--color-brand);color:var(--color-on-brand);font:700 26px/26px var(--font-display);clip-path:polygon(0 0,calc(100% - 20px) 0,100% 50%,calc(100% - 20px) 100%,0 100%)}
+.blade{justify-self:start;padding:12px 38px 10px 14px;background:var(--color-brand);color:var(--color-on-brand);font:700 28px/32px var(--font-display);clip-path:polygon(0 0,calc(100% - 20px) 0,100% 50%,calc(100% - 20px) 100%,0 100%)}
 
 /* Cards */
 .card{display:grid;gap:10px;padding:14px;background:var(--color-surface);border:1px solid var(--color-line);border-radius:var(--radius)}
 .card-head{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:var(--tap-chip);color:inherit;text-decoration:none}
-.name{display:block;font:700 21px/25px var(--font-display)}
-.sub{display:block;font-size:15px;line-height:22px;color:var(--color-text);font-weight:400}
-.sp{justify-self:start;padding:5px 8px;background:var(--color-sponsored-bg);color:var(--color-sponsored-text);border-radius:var(--radius);font:700 12px/12px var(--font-mono)}
-.facts{list-style:none;padding:0;font:400 13px/23px var(--font-mono);overflow-wrap:anywhere}
+.name{display:block;font:700 19px/24px var(--font-display)}
+.sub{display:block;font-size:16px;line-height:22px;color:var(--color-text);font-weight:400}
+.sp{justify-self:start;padding:5px 8px;background:var(--color-sponsored-bg);color:var(--color-sponsored-text);border-radius:var(--radius);font:700 14px/20px var(--font-mono)}
+.facts{list-style:none;padding:0;font:400 14px/23px var(--font-mono);overflow-wrap:anywhere}
 .yes{color:var(--color-confirmed)}
 .biz{color:var(--color-text)}
-.unk{color:var(--color-text-muted)}
-.take{font-size:15px;line-height:22px}
+.unk{color:var(--color-text)}
+.take{font-size:16px;line-height:22px}
 .take b{font-weight:700}
-.stamp{padding-top:8px;border-top:1px solid var(--color-line);font:400 12px/17px var(--font-mono);color:var(--color-text-muted)}
-.fuel-credit{margin-top:8px;font:400 12px/17px var(--font-body);color:var(--color-text-muted)}
+.stamp{padding-top:8px;border-top:1px solid var(--color-line);font:400 16px/22px var(--font-mono);color:var(--color-text)}
+.fuel-credit{margin-top:8px;font:400 16px/22px var(--font-body);color:var(--color-text)}
 .fuel-credit a{color:inherit}
 .live-set{display:grid;gap:8px}
 .live-set+.live-set{margin-top:12px}
-.live-set h3{margin:0;font:600 15px/20px var(--font-display)}
+.live-set h3{margin:0;font:600 16px/22px var(--font-display)}
 .live-tiles{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .live-tile{display:flex;flex-direction:column;justify-content:space-between;gap:4px;min-height:96px;padding:12px;background:var(--color-surface);border:1px solid var(--color-border);border-radius:var(--radius)}
 .live-name{display:flex;align-items:center;gap:8px;font-weight:600;line-height:20px}
 .live-name .ic{width:24px;height:24px;color:var(--color-brand)}
-.live-value{font:700 24px/28px var(--font-display)}
-.live-tile small{font:400 12px/18px var(--font-mono);color:var(--color-text)}
-.live-tile.none .live-value{font:400 15px/20px var(--font-body);color:var(--color-text-muted)}
+.live-value{font:700 28px/32px var(--font-display)}
+.live-tile small{font:400 14px/20px var(--font-mono);color:var(--color-text)}
+.live-tile.none .live-value{font:400 16px/22px var(--font-body);color:var(--color-text)}
 @media (min-width:640px){.live-tiles{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .notice{padding:14px;background:var(--color-surface);border:2px solid var(--color-border);border-radius:var(--radius);display:grid;gap:10px}
-.health{font-size:15px;line-height:22px}
+.health{font-size:16px;line-height:22px}
 
 /* Tile grids: two columns on a phone, for moving around the site */
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
@@ -158,11 +170,11 @@ label{display:grid;gap:4px;font-weight:600}
 .gt:active,.rowtile:active{background:var(--color-line)}
 .gt .ic{width:24px;height:24px;color:var(--color-brand)}
 .gt.big .ic,.gt.stacked .ic{width:28px;height:28px}
-.gt small{display:block;font:400 12px/18px var(--font-mono);color:var(--color-text)}
+.gt small{display:block;font:400 14px/20px var(--font-mono);color:var(--color-text)}
 .gt.wide{grid-column:1/-1;flex-direction:row;align-items:center;justify-content:flex-start;gap:12px;min-height:var(--tap-row)}
 .gt.big{min-height:112px;font:700 19px/22px var(--font-display)}
 .gt.big.wide{flex-direction:row;align-items:center;justify-content:flex-start;min-height:var(--tap-tile)}
-.gt.big small{font:400 14px/18px var(--font-body)}
+.gt.big small{font:400 14px/20px var(--font-body)}
 .gt.pic{flex-direction:column;align-items:stretch;padding:0;overflow:hidden;gap:0;justify-content:flex-start}
 .gt.pic .photo{border:0;border-bottom:1px solid var(--color-line);border-radius:0}
 .gt.pic>span{padding:10px 12px}
@@ -172,8 +184,8 @@ label{display:grid;gap:4px;font-weight:600}
 /* Image and logo slots. Space is reserved so the page doesn't jump when an image loads. */
 .photo{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;aspect-ratio:16/7;width:100%;background:var(--color-line);color:var(--color-text);border:1px dashed var(--color-border);border-radius:var(--radius);font:400 14px/20px var(--font-body);object-fit:cover;text-align:center}
 .photo.tall{aspect-ratio:16/9}
-.photo.thumb{aspect-ratio:16/9;font-size:12px}
-.logo-slot{display:flex;align-items:center;justify-content:center;flex:none;width:56px;height:56px;background:var(--color-bg);color:var(--color-brand);border:1px solid var(--color-border);border-radius:var(--radius);font:700 17px/20px var(--font-display);overflow:hidden}
+.photo.thumb{aspect-ratio:16/9;font-size:14px}
+.logo-slot{display:flex;align-items:center;justify-content:center;flex:none;width:56px;height:56px;background:var(--color-bg);color:var(--color-brand);border:1px solid var(--color-border);border-radius:var(--radius);font:700 19px/24px var(--font-display);overflow:hidden}
 .logo-slot.sample{border-style:dashed}
 .logo-slot img{width:100%;height:100%;object-fit:contain}
 .logo-slot .ic{width:28px;height:28px}
@@ -196,7 +208,7 @@ label{display:grid;gap:4px;font-weight:600}
 .chip .ic{width:18px;height:18px}
 @media (max-width:639px){.grid>.gt:last-child:nth-child(odd){grid-column:1/-1}}
 @media (min-width:640px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}.grid.two{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.coffee{display:flex;align-items:center;min-height:var(--tap-chip);color:var(--color-text-muted);font-size:14px;line-height:20px;text-decoration:none;text-align:center;justify-content:center}
+.coffee{display:flex;align-items:center;min-height:var(--tap-chip);color:var(--color-text);font-size:14px;line-height:20px;text-decoration:none;text-align:center;justify-content:center}
 
 @media (min-width:640px){h1{font-size:40px;line-height:44px}}
 @media (prefers-reduced-motion:no-preference){.fade{animation:fade var(--motion-base) var(--motion-ease)}@keyframes fade{from{opacity:.4}to{opacity:1}}}
@@ -206,8 +218,8 @@ label{display:grid;gap:4px;font-weight:600}
 .skip:focus{left:8px;top:8px}
 .crumbs{display:flex;flex-wrap:wrap;gap:8px}
 /* The count above a card's list of places inside. */
-.card-kids-head{font:600 14px/20px var(--font-body);color:var(--color-text-muted)}
-.hours{display:grid;grid-template-columns:auto 1fr;gap:4px 16px;font-size:15px;line-height:22px}
+.card-kids-head{font:600 16px/22px var(--font-body);color:var(--color-text)}
+.hours{display:grid;grid-template-columns:auto 1fr;gap:4px 16px;font-size:16px;line-height:22px}
 .hours dt{font-weight:700}
 .hours dd{margin:0}
 /* A day of named sessions (church services) shows one session a line. The last stays inline so " · today" follows it. */
@@ -215,21 +227,21 @@ label{display:grid;gap:4px;font-weight:600}
 .hours-line:last-child{display:inline}
 .prose{display:grid;gap:12px}
 .prose p{margin:0}
-.empty{padding:14px;border:1px dashed var(--color-border);border-radius:var(--radius);color:var(--color-text-muted);font-size:15px;line-height:22px}
+.empty{padding:14px;border:1px dashed var(--color-border);border-radius:var(--radius);color:var(--color-text);font-size:16px;line-height:22px}
 .tile .go-arrow{flex:none}
-.badge{justify-self:start;display:inline-flex;align-items:center;gap:6px;padding:4px 8px;border:1px solid var(--color-border);border-radius:var(--radius);font:400 14px/18px var(--font-body);color:var(--color-text-muted)}
-.proto{background:var(--color-sponsored-bg);color:var(--color-sponsored-text);font:700 12px/17px var(--font-mono);padding:6px 16px;text-align:center;margin:0}
+.badge{justify-self:start;display:inline-flex;align-items:center;gap:6px;padding:4px 8px;border:1px solid var(--color-border);border-radius:var(--radius);font:400 14px/20px var(--font-body);color:var(--color-text)}
+.proto{background:var(--color-sponsored-bg);color:var(--color-sponsored-text);font:700 16px/22px var(--font-mono);padding:6px 16px;text-align:center;margin:0}
 .proto-build{display:block;font-weight:400}
-.crumbs ol{display:flex;flex-wrap:wrap;align-items:center;gap:8px;list-style:none;margin:0;padding:0}.crumbs li{display:flex;align-items:center;gap:8px}.crumbs .sep{color:var(--color-text-muted);font-size:18px}
+.crumbs ol{display:flex;flex-wrap:wrap;align-items:center;gap:8px;list-style:none;margin:0;padding:0}.crumbs li{display:flex;align-items:center;gap:8px}.crumbs .sep{color:var(--color-text);font-size:19px}
 .prose ul{display:grid;gap:8px;padding-left:20px}.prose ul.facts{padding-left:0}
-.menu{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;max-width:560px;margin:0 auto;padding:8px max(16px,env(safe-area-inset-left)) 0}.menu a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:var(--tap-button);border:1px solid var(--color-border);border-radius:var(--radius);background:var(--color-surface);color:var(--color-text);font:600 14px/18px var(--font-body);text-decoration:none}.menu a .ic{color:var(--color-brand)}.menu a:active{background:var(--color-line)}.menu a[aria-current=page]{background:var(--color-brand);color:var(--color-on-brand);border-color:var(--color-brand)}.menu a[aria-current=page] .ic{color:var(--color-on-brand)}
+.menu{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:100%;max-width:560px;box-sizing:border-box;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left)) 10px}.menu a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:var(--tap-button);border:1px solid var(--color-border);border-radius:var(--radius);background:var(--color-surface);color:var(--color-text);font:600 14px/20px var(--font-body);text-decoration:none}.menu a .ic{color:var(--color-brand)}.menu a:active{background:var(--color-line)}.menu a[aria-current=page]{background:var(--color-brand);color:var(--color-on-brand);border-color:var(--color-brand)}.menu a[aria-current=page] .ic{color:var(--color-on-brand)}
 .trap{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}[hidden]{display:none!important}
 /* Footer links: plain links by request, the one place text links are used for navigation */
 /* Two even columns on a phone, three from 640px, so the links never wrap raggedly. */
 .foot-links{display:grid;grid-template-columns:repeat(2,max-content);gap:0 24px}
 @media (min-width:640px){.foot-links{grid-template-columns:repeat(3,max-content)}}
 .foot-links a{display:inline-flex;align-items:center;min-height:var(--tap-chip);color:var(--color-brand);font-weight:600;text-decoration:underline;text-underline-offset:3px}
-.copyright{font:400 13px/18px var(--font-body);color:var(--color-text-muted)}
+.copyright{font:400 16px/22px var(--font-body);color:var(--color-text)}
 
 /* Facts as full-width tiles, one per row: icon, then the label with any subtitle on the same line. */
 .fact-tiles{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;list-style:none;margin:0;padding:0}
@@ -237,9 +249,9 @@ label{display:grid;gap:4px;font-weight:600}
 .fact-tile .ic{width:22px;height:22px;color:var(--color-brand)}
 /* Title and subtitle on one line, separated by a middot: "Off-street parking · 2 spaces behind the shop". */
 .fact-tile .fact-text{display:block;line-height:20px}
-.fact-tile .fact-label{font:700 15px/20px var(--font-body);color:var(--color-text)}
-.fact-tile .fact-sub{font:400 15px/20px var(--font-body);color:var(--color-text)}
-.fact-tile .fact-dot{font:700 15px/20px var(--font-body);color:var(--color-text)}
+.fact-tile .fact-label{font:700 16px/22px var(--font-body);color:var(--color-text)}
+.fact-tile .fact-sub{font:400 16px/22px var(--font-body);color:var(--color-text)}
+.fact-tile .fact-dot{font:700 16px/22px var(--font-body);color:var(--color-text)}
 /* Information on a place: one tile per kind, opened to show its entries. Entries read "Title · details". */
 .info-tiles{display:grid;grid-template-columns:minmax(0,1fr);gap:6px}
 /* Full border in the kind's colour, with a light tint of it. */
@@ -247,11 +259,11 @@ label{display:grid;gap:4px;font-weight:600}
 .info-group summary{display:flex;align-items:center;gap:8px;min-height:var(--tap-chip);padding:8px 12px;cursor:pointer;list-style:none}
 .info-group summary::-webkit-details-marker{display:none}
 .info-group .ic{width:22px;height:22px}
-.info-kind{font:700 15px/20px var(--font-body)}
-.info-count{min-width:22px;padding:0 6px;border-radius:999px;background:color-mix(in srgb,currentColor 14%,transparent);font:700 13px/20px var(--font-body);text-align:center}
-.info-group .info-chev{margin-left:auto;width:20px;height:20px;color:var(--color-text-muted);transition:transform var(--motion-base) var(--motion-ease)}
+.info-kind{font:700 16px/22px var(--font-body)}
+.info-count{min-width:22px;padding:0 6px;border-radius:999px;background:color-mix(in srgb,currentColor 14%,transparent);font:700 14px/20px var(--font-body);text-align:center}
+.info-group .info-chev{margin-left:auto;width:20px;height:20px;color:var(--color-text);transition:transform var(--motion-base) var(--motion-ease)}
 .info-group[open] .info-chev{transform:rotate(180deg)}
-.info-list{display:grid;gap:8px;margin:0;padding:0 12px 12px 42px;list-style:none;font:400 15px/21px var(--font-body);color:var(--color-text-muted);overflow-wrap:break-word}
+.info-list{display:grid;gap:8px;margin:0;padding:0 12px 12px 42px;list-style:none;font:400 16px/22px var(--font-body);color:var(--color-text);overflow-wrap:break-word}
 .info-title{font-weight:700;color:var(--color-text)}
 .info-information{color:var(--color-info)}
 .info-take_note{color:var(--color-warning)}
@@ -265,7 +277,7 @@ label{display:grid;gap:4px;font-weight:600}
 .car-track:focus-visible{outline:3px solid var(--color-brand);outline-offset:2px}
 .car-slide{position:relative;flex:0 0 100%;scroll-snap-align:start;aspect-ratio:4/3}
 .car-slide img{display:block;width:100%;height:100%;object-fit:cover}
-.car-credit{position:absolute;right:8px;bottom:8px;padding:2px 8px;border-radius:999px;background:rgb(0 0 0 / .6);color:#fff;font:400 12px/18px var(--font-body)}
+.car-credit{position:absolute;right:8px;bottom:8px;padding:2px 8px;border-radius:999px;background:rgb(0 0 0 / .6);color:#fff;font:400 14px/20px var(--font-body)}
 .car-bar{display:flex;align-items:center;gap:8px}
 .car-bar[hidden]{display:none}
 .car-btn{display:inline-flex;align-items:center;justify-content:center;width:var(--tap-chip);height:var(--tap-chip);min-width:44px;min-height:44px;border:1px solid var(--color-border);border-radius:999px;background:var(--color-surface);color:var(--color-text);cursor:pointer}
@@ -274,16 +286,16 @@ label{display:grid;gap:4px;font-weight:600}
 .car-dot{width:24px;height:24px;padding:0;border:0;background:none;cursor:pointer;position:relative}
 .car-dot::after{content:"";position:absolute;inset:8px;border-radius:50%;background:var(--color-border)}
 .car-dot[aria-current="true"]::after{background:var(--color-brand);inset:6px}
-.car-count{font:400 12px/16px var(--font-mono);color:var(--color-text-muted);min-width:40px;text-align:center}
+.car-count{font:400 14px/20px var(--font-mono);color:var(--color-text);min-width:40px;text-align:center}
 .car-empty{aspect-ratio:16/7}
 .car-empty .ic{width:28px;height:28px}
 
 /* Menu images, one per page, full width. Tap a page to open it full size. */
 /* Light / dark switch at the foot of the menu. Auto follows the device. */
-.theme{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;min-width:0}
-.theme-label{font:600 14px/18px var(--font-body);color:var(--color-text-muted)}
+.theme{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;min-width:0}
+.theme-label{font:600 14px/20px var(--font-body);color:var(--color-text)}
 .theme-opts{display:flex;gap:4px;padding:3px;border:1px solid var(--color-border);border-radius:var(--radius);background:var(--color-surface)}
-.theme-opts button{display:inline-flex;align-items:center;gap:6px;min-height:calc(var(--tap-chip) - 8px);padding:4px 12px;border:0;border-radius:calc(var(--radius) - 2px);background:transparent;color:var(--color-text);font:600 14px/18px var(--font-body);cursor:pointer}
+.theme-opts button{display:inline-flex;align-items:center;gap:6px;min-height:calc(var(--tap-chip) - 8px);padding:4px 12px;border:0;border-radius:calc(var(--radius) - 2px);background:transparent;color:var(--color-text);font:600 14px/20px var(--font-body);cursor:pointer}
 .theme-opts button .ic{color:var(--color-brand)}
 .theme-opts button[aria-pressed="true"]{background:var(--color-brand);color:var(--color-on-brand)}
 .theme-opts button[aria-pressed="true"] .ic{color:var(--color-on-brand)}
@@ -292,8 +304,8 @@ html:not(.js) .theme{display:none}
 .menu-pages li{display:grid;gap:4px}
 .menu-pages a{display:block;border:1px solid var(--color-line);border-radius:var(--radius);overflow:hidden;background:var(--color-surface)}
 .menu-pages img{display:block;width:100%;height:auto}
-.menu-pages small{font:400 12px/16px var(--font-mono);color:var(--color-text);text-align:center}
-.valid-as-of{display:inline-flex;align-items:center;gap:6px;justify-self:start;margin:0;padding:4px 12px;border:1px solid var(--color-info);border-radius:999px;color:var(--color-info);background:color-mix(in srgb,var(--color-info) 12%,transparent);font:400 14px/20px var(--font-body)}
+.menu-pages small{font:400 14px/20px var(--font-mono);color:var(--color-text);text-align:center}
+.valid-as-of{display:inline-flex;align-items:center;gap:6px;justify-self:start;margin:0;padding:4px 12px;border:1px solid var(--color-info);border-radius:999px;color:var(--color-info);background:color-mix(in srgb,var(--color-info) 12%,transparent);font:400 16px/22px var(--font-body)}
 .valid-as-of .ic{width:16px;height:16px}
 
 /* Home page district tiles: two per row, tall enough for a background photo. The name sits at the bottom. */
@@ -301,8 +313,8 @@ html:not(.js) .theme{display:none}
 .district-tile{position:relative;isolation:isolate;display:flex;flex-direction:column;justify-content:space-between;gap:8px;aspect-ratio:4/5;min-height:180px;padding:14px;overflow:hidden;border:1px solid var(--color-border);border-radius:var(--radius);background:var(--color-surface);color:var(--color-text);text-decoration:none;overflow-wrap:break-word}
 @media (min-width:640px){.district-tile{aspect-ratio:4/3}}
 .district-tile .ic{width:28px;height:28px;color:var(--color-brand)}
-.district-tile>span{font:700 20px/24px var(--font-display)}
-.district-tile small{display:block;margin-top:4px;font:400 13px/18px var(--font-body);color:var(--color-text)}
+.district-tile>span{font:700 22px/26px var(--font-display)}
+.district-tile small{display:block;margin-top:4px;font:400 14px/20px var(--font-body);color:var(--color-text)}
 .district-tile:active{background:var(--color-line)}
 .district-tile img{position:absolute;inset:0;z-index:-2;width:100%;height:100%;object-fit:cover}
 .district-tile.has-img::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(to top,rgb(0 0 0 / .78),rgb(0 0 0 / .15) 60%,rgb(0 0 0 / .05))}
@@ -315,8 +327,8 @@ html:not(.js) .theme{display:none}
 .stat-tile{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-height:120px;padding:12px;border:1px solid var(--color-border);border-radius:var(--radius);background:var(--color-surface);overflow-wrap:anywhere}
 .stat-tile .ic{width:24px;height:24px;color:var(--color-brand);margin-bottom:6px}
 .stat-value{font:700 28px/32px var(--font-display);color:var(--color-text)}
-.stat-label{font:600 14px/18px var(--font-body);color:var(--color-text)}
-.stat-tile small{margin-top:auto;padding-top:6px;font:400 12px/16px var(--font-mono);color:var(--color-text-muted)}
+.stat-label{font:600 14px/20px var(--font-body);color:var(--color-text)}
+.stat-tile small{margin-top:auto;padding-top:6px;font:400 14px/20px var(--font-mono);color:var(--color-text)}
 .stat-tile small a{color:inherit;text-decoration:underline;text-underline-offset:2px}
 
 /* Suburb description in a box */
@@ -325,11 +337,11 @@ html:not(.js) .theme{display:none}
 .desc-box h2{margin-top:0}
 .desc-box .prose p{margin:0 0 12px}
 .desc-box .prose p:last-child{margin-bottom:0}
-.empty-box{border-style:dashed;border-color:var(--color-border);background:transparent;color:var(--color-text-muted);font:400 14px/20px var(--font-body);text-align:center}
+.empty-box{border-style:dashed;border-color:var(--color-border);background:transparent;color:var(--color-text);font:400 16px/22px var(--font-body);text-align:center}
 
 
 /* Post status tag under a place's name. Colour plus words, never colour alone. */
-.status{display:inline-block;margin-top:4px;padding:2px 8px;border:1px solid currentColor;border-radius:999px;font:700 13px/18px var(--font-body);white-space:nowrap;background:color-mix(in srgb,currentColor 12%,transparent)}
+.status{display:inline-block;margin-top:4px;padding:2px 8px;border:1px solid currentColor;border-radius:999px;font:700 14px/20px var(--font-body);white-space:nowrap;background:color-mix(in srgb,currentColor 12%,transparent)}
 /* On the smallest phones the card logo box steps down from 88 to 72px, so "Medium confidence" fits on one line beside it. */
 @media (max-width:359px){.card-head .logo-slot{width:72px;height:72px;font-size:19px;line-height:22px}}
 .status-loaded{color:var(--color-warning)}
@@ -339,19 +351,19 @@ html:not(.js) .theme{display:none}
 /* Status under a place's name: the tag and how it was checked, then what the tag means in plain words. */
 .status-line{display:grid;gap:4px;margin:0}
 .status-row{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px}
-.status-note{font-size:15px;line-height:22px;color:var(--color-text-muted)}
+.status-note{font-size:16px;line-height:22px;color:var(--color-text)}
 .status-how{display:inline-flex;align-items:center;gap:2px;min-height:var(--tap-chip);margin-block:-11px;font-weight:700;color:var(--color-brand);text-decoration:none;white-space:nowrap}
 .status-how .ic{width:16px;height:16px}
 .status-line .status{margin-top:0}
-.status-date{font:400 13px/18px var(--font-mono);color:var(--color-text-muted)}
+.status-date{font:400 14px/20px var(--font-mono);color:var(--color-text)}
 
 /* Live open status under the photos: a dropdown that shows the week's hours. Colour plus words. */
 .live{margin:12px 0 0;border:1px solid var(--color-line);border-radius:var(--radius);background:var(--color-surface)}
 .live summary{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:var(--tap-row);padding:8px 12px;cursor:pointer;list-style:none}
 .live summary::-webkit-details-marker{display:none}
 .live-now{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
-.live-tag{display:inline-block;padding:4px 10px;border:1px solid currentColor;border-radius:999px;font:700 15px/20px var(--font-body);background:color-mix(in srgb,currentColor 12%,transparent)}
-.live-detail{font-size:15px;color:var(--color-text-muted)}
+.live-tag{display:inline-block;padding:4px 10px;border:1px solid currentColor;border-radius:999px;font:700 16px/22px var(--font-body);background:color-mix(in srgb,currentColor 12%,transparent)}
+.live-detail{font-size:16px;color:var(--color-text)}
 .live[data-state="open"] .live-tag{color:var(--color-confirmed)}
 .live[data-state="closing"] .live-tag,.live[data-state="opening"] .live-tag{color:var(--color-warning)}
 .live[data-state="closed"] .live-tag{color:var(--color-error)}
@@ -359,7 +371,7 @@ html:not(.js) .theme{display:none}
 .live[open] .live-chev{transform:rotate(180deg)}
 .live-hours{margin:0;padding:4px 12px 12px;border-top:1px solid var(--color-line);padding-top:12px}
 .live-hours .today{font-weight:700;color:var(--color-text)}
-.live-hours dd.today::after{content:" · today";font-weight:400;color:var(--color-text-muted)}
+.live-hours dd.today::after{content:" · today";font-weight:400;color:var(--color-text)}
 .live-exceptions{margin:0;padding:0 12px 12px 32px}
 
 /* Places inside a parent, listed on the parent's card. Each is a button to the child's page. */
@@ -368,7 +380,7 @@ html:not(.js) .theme{display:none}
 .card-kids ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}
 .kid{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:var(--tap-chip);padding:8px 12px;border:1px solid var(--color-line);border-radius:var(--radius);color:inherit;text-decoration:none}
 .kid b{display:block;font-weight:700}
-.kid small{display:block;font-size:13px;line-height:18px;color:var(--color-text)}
+.kid small{display:block;font-size:14px;line-height:20px;color:var(--color-text)}
 
 /* Inline labels at the start of a line: "About:", "Where:". */
 .inline-label{font-weight:700}
@@ -382,14 +394,20 @@ html:not(.js) .theme{display:none}
 .card-meta .status{margin-right:6px;vertical-align:1px}
 .card-meta .status{margin-top:0}
 /* Category · where, on its own line under the logo, name and status, above the short description. */
-.card-sub{font-size:15px;line-height:22px;font-weight:700}
+.card-sub{font-size:16px;line-height:22px;font-weight:700}
+/* List cards: logo on the left, name, category · where and the confidence tag stacked beside it. */
+.card-side{align-items:flex-start;justify-content:flex-start;gap:14px}
+.card-side>.ic{align-self:center;margin-left:auto}
+.card-text{display:grid;gap:4px;min-width:0}
+.card-side .card-sub{display:block;font:400 16px/22px var(--font-body);color:var(--color-text)}
+.card-side .card-meta{margin-top:0}
 
 /* Hours not known: a quiet row in the slot where the open status would be. */
-.live-unknown{display:flex;align-items:center;gap:10px;min-height:var(--tap-row);padding:8px 12px;color:var(--color-text-muted);font-size:15px;line-height:22px}
+.live-unknown{display:flex;align-items:center;gap:10px;min-height:var(--tap-row);padding:8px 12px;color:var(--color-text);font-size:16px;line-height:22px}
 .live-unknown .ic{color:var(--color-warning)}
 
 /* Loaded listings: one line above the facts, since none of them has been checked yet. Full border, warning tint. */
-.caution{display:flex;align-items:flex-start;gap:10px;padding:12px 14px;border:1px solid var(--color-warning);border-radius:var(--radius);background:color-mix(in srgb,var(--color-warning) 9%,var(--color-surface));font-size:15px;line-height:22px}
+.caution{display:flex;align-items:flex-start;gap:10px;padding:12px 14px;border:1px solid var(--color-warning);border-radius:var(--radius);background:color-mix(in srgb,var(--color-warning) 9%,var(--color-surface));font-size:16px;line-height:22px}
 .caution .ic{margin-top:1px;color:var(--color-warning)}
 
 /* Long fact sets: the first tiles, then a full-width row that opens the rest. */
@@ -409,4 +427,4 @@ html:not(.js) .theme{display:none}
 
 /* Information laid out like a tile but not a link: no border, so it doesn't look tappable. Sentences use body type. */
 .gt.static{border-color:transparent}
-.gt.stacked small{font:400 14px/19px var(--font-body);color:var(--color-text-muted)}
+.gt.stacked small{font:400 14px/20px var(--font-body);color:var(--color-text)}

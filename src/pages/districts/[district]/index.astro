@@ -38,7 +38,9 @@ const sections = districtSections(site, district).map((sec) => ({
 }));
 // Sections with nothing checked yet. On the alpha they're named in one line, not shown as empty boxes.
 const emptySections = sections.filter((sec) => sec.list.length === 0);
-const listWords = (w) => (w.length > 1 ? `${w.slice(0, -1).join(', ')} and ${w.at(-1)}` : w[0]);
+// The icon beside each section heading.
+const SECTION_ICONS = { 'essential-services': 'heart-pulse', services: 'wrench', businesses: 'store', community: 'users', attractions: 'landmark' };
+const listWords =(w) => (w.length > 1 ? `${w.slice(0, -1).join(', ')} and ${w.at(-1)}` : w[0]);
 ---
 <Base title={district.name} description={district.intro || `Suburbs, local shops and centres in ${district.name}, Canberra.`} noindex={suburbs.length === 0}>
   <h1>{district.name}</h1>
@@ -46,12 +48,24 @@ const listWords = (w) => (w.length > 1 ? `${w.slice(0, -1).join(', ')} and ${w.a
 
   <PhotoCarousel photos={district.photos ?? []} name={district.name} placeholder={alpha} />
 
-  {sections.filter((sec) => sec.list.length > 0).map((sec) => (
-    <section class="section">
-      <h2>{titleCase(sec.title)}</h2>
-      <CategoryRows list={sec.list} />
-    </section>
-  ))}
+  <div class="district-secs">
+    {sections.filter((sec) => sec.list.length > 0).map((sec) => {
+      // A place in two categories is counted once.
+      const total = new Set(sec.list.flatMap((c) => c.places.map((p) => p.slug))).size;
+      return (
+        <section class="section">
+          <div class="sec-head">
+            <Icon name={SECTION_ICONS[sec.key] || 'map'} />
+            <div>
+              <h2>{titleCase(sec.title)}</h2>
+              <p class="sec-count">{sec.list.length} {sec.list.length === 1 ? 'category' : 'categories'} · {total} {total === 1 ? 'place' : 'places'}</p>
+            </div>
+          </div>
+          <CategoryRows list={sec.list} flat />
+        </section>
+      );
+    })}
+  </div>
   {alpha && emptySections.length > 0 && (
     <p class="empty">Still being checked: {listWords(emptySections.map((sec) => sec.title))}. They appear here once places in them have been checked.</p>
   )}
