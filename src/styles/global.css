@@ -445,3 +445,5 @@ html:not(.js) .theme{display:none}
 /* Limited open times: the hours row as plain text, like "Hours not confirmed yet". Blue (information) tag, words beside it. */
 .live-limited{display:flex;align-items:center;min-height:var(--tap-row);padding:8px 12px;color:var(--color-text)}
 .live-limited .live-tag{color:var(--color-info)}
+/* Information details typed over several lines: under the title, line breaks kept. */
+.info-lines{display:block;margin-top:4px;white-space:pre-line}

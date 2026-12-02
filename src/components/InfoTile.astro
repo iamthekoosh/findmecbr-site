@@ -1,6 +1,7 @@
 ---
 // One kind of information on a place (Information, Take note or Warning): a tile with the kind's coloured
 // icon, word and count, which opens to show its entries. Each entry is its title, then " · " and any details.
+// Details typed over more than one line show under the title instead, with their line breaks kept.
 import Icon from './Icon.astro';
 import { INFO_KINDS } from '../lib/strapi.js';
 const { kind, notes } = Astro.props;
@@ -14,6 +15,8 @@ const k = INFO_KINDS[kind];
     <Icon name="chevron-down" class="info-chev" />
   </summary>
   <ul class="info-list">
-    {notes.map((n) => <li><span class="info-title">{n.title}</span>{n.details && <> · <span class="info-details">{n.details}</span></>}</li>)}
+    {notes.map((n) => <li><span class="info-title">{n.title}</span>{n.details && (n.details.includes('\n')
+      ? <span class="info-details info-lines">{n.details}</span>
+      : <> · <span class="info-details">{n.details}</span></>)}</li>)}
   </ul>
 </details>

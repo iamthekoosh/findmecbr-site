@@ -128,7 +128,8 @@ export const INFO_KINDS = {
   warning: { label: 'Warning', icon: 'triangle-alert' },
 };
 export function shapeInformation(rows) {
-  return (rows ?? []).filter((n) => n.title && INFO_KINDS[n.kind]).map((n) => ({ kind: n.kind, title: n.title, details: n.details ?? '' }));
+  // Line breaks typed in Details are kept (Windows returns become plain ones, and blank lines shrink to one).
+  return (rows ?? []).filter((n) => n.title && INFO_KINDS[n.kind]).map((n) => ({ kind: n.kind, title: n.title, details: (n.details ?? '').replace(/\r\n?/g, '\n').replace(/\n{3,}/g, '\n\n').trim() }));
 }
 
 // Tiles (facts) on a place or centre: each one's tag and how we know it.
