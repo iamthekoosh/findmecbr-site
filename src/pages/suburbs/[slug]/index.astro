@@ -28,7 +28,7 @@ const tabs = allTabs.map((t) => ({ ...t, places: hideListedChildren(t.places, on
   .sort((x, y) => x.c.plural.localeCompare(y.c.plural));
 // The description as plain paragraphs: a blank line starts a new one. Markdown marks are shown as typed, and HTML is escaped.
 const paragraphs = (text) => text.trim().split(/\n{2,}/).map((p) => `<p>${p.replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c]).replace(/\n/g, "<br>")}</p>`).join("");
-const desc = suburb.intro || `Local places in ${suburb.name}, ${suburb.district?.name ?? 'Canberra'}, checked by hand.`;
+const desc = suburb.intro || `Local places in ${suburb.name}, ${suburb.district?.name ?? 'Canberra'}, each marked with how confident we are in it.`;
 // Thin pages stay out of search until the page is live and has something useful on it.
 const noindex = !suburb.live || here.length + servicing.length === 0;
 ---
@@ -79,7 +79,7 @@ const noindex = !suburb.live || here.length + servicing.length === 0;
   )}
 
   {here.length + servicing.length === 0 && (
-    <p class="empty">We haven't checked any places in {suburb.name} yet. Listings appear here once they've been checked by hand.</p>
+    <p class="empty">We haven't checked any places in {suburb.name} yet. Listings appear here once they've been checked.</p>
   )}
 
   {suburb.neighbours.length > 0 && (

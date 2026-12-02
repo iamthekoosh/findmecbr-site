@@ -22,7 +22,7 @@ export async function getStaticPaths() {
 const { suburb, category, places } = Astro.props;
 const title = category.kind === 'service' ? `${category.plural} who service ${suburb.name}` : `${category.plural} in ${suburb.name}`;
 ---
-<Base title={title} description={`${title}, Canberra. Checked by hand, with the date we last checked.`} noindex={!suburb.live}>
+<Base title={title} description={`${title}, Canberra. Each place shows how confident we are in its details.`} noindex={!suburb.live}>
   <Crumbs items={[
     ...(suburb.district ? [{ label: suburb.district.name, href: `/districts/${suburb.district.slug}/` }] : []),
     { label: suburb.name, href: `/suburbs/${suburb.slug}/` },

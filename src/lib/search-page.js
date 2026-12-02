@@ -51,7 +51,7 @@ function describe(c, site) {
 }
 
 // Same labels as POST_STATUSES in strapi.js (that file isn't loaded in the browser).
-const STATUS = { loaded: 'Loaded', online_capture: 'Online Capture', visited: 'Visited', complete: 'Complete' };
+const STATUS = { loaded: 'Low confidence', online_capture: 'Medium confidence', visited: 'High confidence', complete: 'Full confidence' };
 
 function card(p, site, km) {
   const cat = site.categories.find((c) => c.slug === p.cat);

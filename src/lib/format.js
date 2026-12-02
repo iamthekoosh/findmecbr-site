@@ -97,7 +97,7 @@ export function displayDomain(url) {
 }
 
 // The check line beside a place's status tag. It says how the listing was checked, so a place found online
-// never reads as checked by hand. A Loaded place has no check to date: its tag already says "Not checked yet".
+// never reads as checked by hand. A Loaded (low confidence) place has no check to date: its note already says "Not checked yet".
 export function checkStamp(status, checkedAt) {
   if (!checkedAt || status === 'loaded') return '';
   return status === 'online_capture' ? `Checked online ${shortDate(checkedAt)}` : `Checked in person ${shortDate(checkedAt)}`;

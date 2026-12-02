@@ -316,7 +316,7 @@ The main way around the site.
 - **Chevrons:** right means "goes to another page"; down (turning 180° when open) means "opens here". Hours, information groups and "Show N more" all use down.
 
 ### Status Tag (signature)
-A small pill under a place's name showing how well it's been checked: Loaded (Warning), Online Capture (Info), Visited (Confirmed outline) and Complete (solid Confirmed with Paper text). Each outlined tag uses its colour for border and text over a 12% tint of the same colour. These come off the site at beta.
+A small pill under a place's name showing how confident we are in its details: Low confidence (Warning), Medium confidence (Info), High confidence (Confirmed outline) and Full confidence (solid Confirmed with Paper text). The pill never wraps; on phones under 360px the card logo box steps down to 72px to make room. Each outlined tag uses its colour for border and text over a 12% tint of the same colour. These come off the site at beta.
 
 On a place page the tag leads the **status line**: the tag, then how and when it was checked in Mono Stone ("Checked online 24 Nov 2026"; no date for Loaded), then the tag's meaning in plain 15px Stone with a bold Eucalypt "How we check ›". The status line is the one place a check date appears on a place page.
 

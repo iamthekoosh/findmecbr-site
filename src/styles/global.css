@@ -329,7 +329,9 @@ html:not(.js) .theme{display:none}
 
 
 /* Post status tag under a place's name. Colour plus words, never colour alone. */
-.status{display:inline-block;margin-top:4px;padding:2px 8px;border:1px solid currentColor;border-radius:999px;font:700 13px/18px var(--font-body);background:color-mix(in srgb,currentColor 12%,transparent)}
+.status{display:inline-block;margin-top:4px;padding:2px 8px;border:1px solid currentColor;border-radius:999px;font:700 13px/18px var(--font-body);white-space:nowrap;background:color-mix(in srgb,currentColor 12%,transparent)}
+/* On the smallest phones the card logo box steps down from 88 to 72px, so "Medium confidence" fits on one line beside it. */
+@media (max-width:359px){.card-head .logo-slot{width:72px;height:72px;font-size:19px;line-height:22px}}
 .status-loaded{color:var(--color-warning)}
 .status-online_capture{color:var(--color-info)}
 .status-visited{color:var(--color-confirmed)}

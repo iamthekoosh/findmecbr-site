@@ -30,7 +30,7 @@ The MVP has to answer three questions: will locals find and use it (demand), can
 The core claim: **Canberra, suburb by suburb, and checked.** (The idea is confirmed; the exact wording of the line is still open.)
 
 - Every fact carries how it was checked and when. Unknowns are shown as unknown.
-- Each place shows its check status: Loaded, Online Capture, Visited or Complete. The tags come off at beta.
+- Each place shows how confident we are in its details: Low, Medium, High or Full confidence (Loaded, Online Capture, Visited and Complete in Strapi). The tags come off at beta.
 - "Checked" can't be bought. Sponsorship never affects checked status or organic ranking, unlike paid "verified" badges elsewhere.
 - The real competitors are habits (Google Maps for "where", Facebook groups and friends for "who's good"), not other directories.
 

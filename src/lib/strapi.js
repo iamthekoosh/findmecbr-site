@@ -99,14 +99,15 @@ export const CLASSES = {
   attraction: { key: 'attractions', title: 'Attractions', note: 'Museums, galleries and places to visit.' },
 };
 
-// How far a listing has been checked, shown as a coloured tag under the name.
+// How far a listing has been checked, shown as a coloured tag under the name. Since 2 December 2026 the tags read as
+// confidence levels (owner's choice); the stored values (loaded, online_capture, visited, complete) are unchanged.
 // A place saved before the field existed counts as loaded. The four statuses replaced Verified, Info from online
 // and Unverified on 27 Nov 2026; the tags come off the site at beta.
 export const POST_STATUSES = {
-  loaded: { label: 'Loaded', note: 'Added from a list or directory. Not checked yet.' },
-  online_capture: { label: 'Online Capture', note: "Checked against the business's own website, socials or other public sources. Not yet visited." },
-  visited: { label: 'Visited', note: 'We checked this in person.' },
-  complete: { label: 'Complete', note: 'We checked this in person and the listing is finished.' },
+  loaded: { label: 'Low confidence', note: 'Added from a list or directory. Not checked yet.' },
+  online_capture: { label: 'Medium confidence', note: "Checked against the business's own website, socials or other public sources. Not yet visited." },
+  visited: { label: 'High confidence', note: 'We checked this in person.' },
+  complete: { label: 'Full confidence', note: 'We checked this in person and the listing is finished.' },
 };
 
 // A Strapi timestamp (UTC) as the calendar date in Canberra, "2026-11-22".
