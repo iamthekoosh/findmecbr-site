@@ -1,0 +1,630 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-02T04:46:24.237Z",
+  "title": "Design System: Find Me CBR",
+  "extensions": {
+    "colorMeta": {
+      "eucalypt": {
+        "role": "primary",
+        "displayName": "Eucalypt",
+        "canonical": "#1F4D3A",
+        "oklch": "oklch(38.2% 0.061 163.9)",
+        "tonalRamp": [
+          "oklch(15.0% 0.027 163.9)",
+          "oklch(25.0% 0.045 163.9)",
+          "oklch(35.0% 0.061 163.9)",
+          "oklch(45.0% 0.061 163.9)",
+          "oklch(55.0% 0.061 163.9)",
+          "oklch(67.0% 0.052 163.9)",
+          "oklch(80.0% 0.033 163.9)",
+          "oklch(95.0% 0.012 163.9)"
+        ]
+      },
+      "paper": {
+        "role": "neutral",
+        "displayName": "Paper",
+        "canonical": "#F7F3E8",
+        "oklch": "oklch(96.4% 0.015 90.2)",
+        "tonalRamp": [
+          "oklch(15.0% 0.007 90.2)",
+          "oklch(25.0% 0.011 90.2)",
+          "oklch(35.0% 0.015 90.2)",
+          "oklch(45.0% 0.015 90.2)",
+          "oklch(55.0% 0.015 90.2)",
+          "oklch(67.0% 0.013 90.2)",
+          "oklch(80.0% 0.008 90.2)",
+          "oklch(95.0% 0.003 90.2)"
+        ]
+      },
+      "card": {
+        "role": "neutral",
+        "displayName": "Card",
+        "canonical": "#FFFDF7",
+        "oklch": "oklch(99.4% 0.008 91.5)",
+        "tonalRamp": [
+          "oklch(15.0% 0.004 91.5)",
+          "oklch(25.0% 0.006 91.5)",
+          "oklch(35.0% 0.008 91.5)",
+          "oklch(45.0% 0.008 91.5)",
+          "oklch(55.0% 0.008 91.5)",
+          "oklch(67.0% 0.007 91.5)",
+          "oklch(80.0% 0.005 91.5)",
+          "oklch(95.0% 0.002 91.5)"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "canonical": "#1B2420",
+        "oklch": "oklch(25.0% 0.015 166.3)",
+        "tonalRamp": [
+          "oklch(15.0% 0.007 166.3)",
+          "oklch(25.0% 0.011 166.3)",
+          "oklch(35.0% 0.015 166.3)",
+          "oklch(45.0% 0.015 166.3)",
+          "oklch(55.0% 0.015 166.3)",
+          "oklch(67.0% 0.013 166.3)",
+          "oklch(80.0% 0.008 166.3)",
+          "oklch(95.0% 0.003 166.3)"
+        ]
+      },
+      "stone": {
+        "role": "neutral",
+        "displayName": "Stone",
+        "canonical": "#5C6259",
+        "oklch": "oklch(48.8% 0.016 135.0)",
+        "tonalRamp": [
+          "oklch(15.0% 0.007 135.0)",
+          "oklch(25.0% 0.012 135.0)",
+          "oklch(35.0% 0.016 135.0)",
+          "oklch(45.0% 0.016 135.0)",
+          "oklch(55.0% 0.016 135.0)",
+          "oklch(67.0% 0.014 135.0)",
+          "oklch(80.0% 0.009 135.0)",
+          "oklch(95.0% 0.003 135.0)"
+        ]
+      },
+      "fence": {
+        "role": "neutral",
+        "displayName": "Fence",
+        "canonical": "#8A8C7E",
+        "oklch": "oklch(63.4% 0.021 113.6)",
+        "tonalRamp": [
+          "oklch(15.0% 0.009 113.6)",
+          "oklch(25.0% 0.015 113.6)",
+          "oklch(35.0% 0.021 113.6)",
+          "oklch(45.0% 0.021 113.6)",
+          "oklch(55.0% 0.021 113.6)",
+          "oklch(67.0% 0.017 113.6)",
+          "oklch(80.0% 0.011 113.6)",
+          "oklch(95.0% 0.004 113.6)"
+        ]
+      },
+      "dust": {
+        "role": "neutral",
+        "displayName": "Dust",
+        "canonical": "#D8D2C1",
+        "oklch": "oklch(86.4% 0.024 90.8)",
+        "tonalRamp": [
+          "oklch(15.0% 0.011 90.8)",
+          "oklch(25.0% 0.018 90.8)",
+          "oklch(35.0% 0.024 90.8)",
+          "oklch(45.0% 0.024 90.8)",
+          "oklch(55.0% 0.024 90.8)",
+          "oklch(67.0% 0.020 90.8)",
+          "oklch(80.0% 0.013 90.8)",
+          "oklch(95.0% 0.005 90.8)"
+        ]
+      },
+      "wattle": {
+        "role": "tertiary",
+        "displayName": "Wattle",
+        "canonical": "#F2C94C",
+        "oklch": "oklch(85.0% 0.146 90.5)",
+        "tonalRamp": [
+          "oklch(15.0% 0.066 90.5)",
+          "oklch(25.0% 0.110 90.5)",
+          "oklch(35.0% 0.146 90.5)",
+          "oklch(45.0% 0.146 90.5)",
+          "oklch(55.0% 0.146 90.5)",
+          "oklch(67.0% 0.124 90.5)",
+          "oklch(80.0% 0.080 90.5)",
+          "oklch(95.0% 0.029 90.5)"
+        ]
+      },
+      "confirmed": {
+        "role": "status",
+        "displayName": "Confirmed",
+        "canonical": "#1F6B45",
+        "oklch": "oklch(47.1% 0.096 157.3)",
+        "tonalRamp": [
+          "oklch(15.0% 0.043 157.3)",
+          "oklch(25.0% 0.072 157.3)",
+          "oklch(35.0% 0.096 157.3)",
+          "oklch(45.0% 0.096 157.3)",
+          "oklch(55.0% 0.096 157.3)",
+          "oklch(67.0% 0.082 157.3)",
+          "oklch(80.0% 0.053 157.3)",
+          "oklch(95.0% 0.019 157.3)"
+        ]
+      },
+      "warning": {
+        "role": "status",
+        "displayName": "Warning",
+        "canonical": "#7A5200",
+        "oklch": "oklch(47.1% 0.099 76.3)",
+        "tonalRamp": [
+          "oklch(15.0% 0.044 76.3)",
+          "oklch(25.0% 0.074 76.3)",
+          "oklch(35.0% 0.099 76.3)",
+          "oklch(45.0% 0.099 76.3)",
+          "oklch(55.0% 0.099 76.3)",
+          "oklch(67.0% 0.084 76.3)",
+          "oklch(80.0% 0.054 76.3)",
+          "oklch(95.0% 0.020 76.3)"
+        ]
+      },
+      "error": {
+        "role": "status",
+        "displayName": "Error",
+        "canonical": "#A32A1C",
+        "oklch": "oklch(47.5% 0.160 30.4)",
+        "tonalRamp": [
+          "oklch(15.0% 0.072 30.4)",
+          "oklch(25.0% 0.120 30.4)",
+          "oklch(35.0% 0.160 30.4)",
+          "oklch(45.0% 0.160 30.4)",
+          "oklch(55.0% 0.160 30.4)",
+          "oklch(67.0% 0.136 30.4)",
+          "oklch(80.0% 0.088 30.4)",
+          "oklch(95.0% 0.032 30.4)"
+        ]
+      },
+      "info": {
+        "role": "status",
+        "displayName": "Info",
+        "canonical": "#1E5A7E",
+        "oklch": "oklch(44.7% 0.085 239.3)",
+        "tonalRamp": [
+          "oklch(15.0% 0.038 239.3)",
+          "oklch(25.0% 0.063 239.3)",
+          "oklch(35.0% 0.085 239.3)",
+          "oklch(45.0% 0.085 239.3)",
+          "oklch(55.0% 0.085 239.3)",
+          "oklch(67.0% 0.072 239.3)",
+          "oklch(80.0% 0.046 239.3)",
+          "oklch(95.0% 0.017 239.3)"
+        ]
+      },
+      "eucalypt-dark": {
+        "role": "primary",
+        "displayName": "Eucalypt (dark mode)",
+        "canonical": "#8FCBAA",
+        "oklch": "oklch(79.2% 0.078 159.9)",
+        "tonalRamp": [
+          "oklch(15.0% 0.035 159.9)",
+          "oklch(25.0% 0.058 159.9)",
+          "oklch(35.0% 0.078 159.9)",
+          "oklch(45.0% 0.078 159.9)",
+          "oklch(55.0% 0.078 159.9)",
+          "oklch(67.0% 0.066 159.9)",
+          "oklch(80.0% 0.043 159.9)",
+          "oklch(95.0% 0.016 159.9)"
+        ]
+      },
+      "on-eucalypt-dark": {
+        "role": "primary",
+        "displayName": "Deep Eucalypt (text on dark-mode tiles)",
+        "canonical": "#143528",
+        "oklch": "oklch(30.0% 0.046 165.2)",
+        "tonalRamp": [
+          "oklch(15.0% 0.021 165.2)",
+          "oklch(25.0% 0.034 165.2)",
+          "oklch(35.0% 0.046 165.2)",
+          "oklch(45.0% 0.046 165.2)",
+          "oklch(55.0% 0.046 165.2)",
+          "oklch(67.0% 0.039 165.2)",
+          "oklch(80.0% 0.025 165.2)",
+          "oklch(95.0% 0.009 165.2)"
+        ]
+      },
+      "paper-dark": {
+        "role": "neutral",
+        "displayName": "Paper (dark mode)",
+        "canonical": "#111916",
+        "oklch": "oklch(20.4% 0.013 170.0)",
+        "tonalRamp": [
+          "oklch(15.0% 0.006 170.0)",
+          "oklch(25.0% 0.010 170.0)",
+          "oklch(35.0% 0.013 170.0)",
+          "oklch(45.0% 0.013 170.0)",
+          "oklch(55.0% 0.013 170.0)",
+          "oklch(67.0% 0.011 170.0)",
+          "oklch(80.0% 0.007 170.0)",
+          "oklch(95.0% 0.003 170.0)"
+        ]
+      },
+      "card-dark": {
+        "role": "neutral",
+        "displayName": "Card (dark mode)",
+        "canonical": "#1A2420",
+        "oklch": "oklch(24.9% 0.016 168.6)",
+        "tonalRamp": [
+          "oklch(15.0% 0.007 168.6)",
+          "oklch(25.0% 0.012 168.6)",
+          "oklch(35.0% 0.016 168.6)",
+          "oklch(45.0% 0.016 168.6)",
+          "oklch(55.0% 0.016 168.6)",
+          "oklch(67.0% 0.014 168.6)",
+          "oklch(80.0% 0.009 168.6)",
+          "oklch(95.0% 0.003 168.6)"
+        ]
+      },
+      "ink-dark": {
+        "role": "neutral",
+        "displayName": "Ink (dark mode)",
+        "canonical": "#EFEBDD",
+        "oklch": "oklch(93.9% 0.019 93.7)",
+        "tonalRamp": [
+          "oklch(15.0% 0.009 93.7)",
+          "oklch(25.0% 0.014 93.7)",
+          "oklch(35.0% 0.019 93.7)",
+          "oklch(45.0% 0.019 93.7)",
+          "oklch(55.0% 0.019 93.7)",
+          "oklch(67.0% 0.016 93.7)",
+          "oklch(80.0% 0.010 93.7)",
+          "oklch(95.0% 0.004 93.7)"
+        ]
+      },
+      "stone-dark": {
+        "role": "neutral",
+        "displayName": "Stone (dark mode)",
+        "canonical": "#B3B5A8",
+        "oklch": "oklch(76.8% 0.018 113.9)",
+        "tonalRamp": [
+          "oklch(15.0% 0.008 113.9)",
+          "oklch(25.0% 0.014 113.9)",
+          "oklch(35.0% 0.018 113.9)",
+          "oklch(45.0% 0.018 113.9)",
+          "oklch(55.0% 0.018 113.9)",
+          "oklch(67.0% 0.016 113.9)",
+          "oklch(80.0% 0.010 113.9)",
+          "oklch(95.0% 0.004 113.9)"
+        ]
+      },
+      "fence-dark": {
+        "role": "neutral",
+        "displayName": "Fence (dark mode)",
+        "canonical": "#6F7A72",
+        "oklch": "oklch(56.8% 0.018 154.2)",
+        "tonalRamp": [
+          "oklch(15.0% 0.008 154.2)",
+          "oklch(25.0% 0.013 154.2)",
+          "oklch(35.0% 0.018 154.2)",
+          "oklch(45.0% 0.018 154.2)",
+          "oklch(55.0% 0.018 154.2)",
+          "oklch(67.0% 0.015 154.2)",
+          "oklch(80.0% 0.010 154.2)",
+          "oklch(95.0% 0.004 154.2)"
+        ]
+      },
+      "dust-dark": {
+        "role": "neutral",
+        "displayName": "Dust (dark mode)",
+        "canonical": "#39443E",
+        "oklch": "oklch(37.5% 0.018 161.6)",
+        "tonalRamp": [
+          "oklch(15.0% 0.008 161.6)",
+          "oklch(25.0% 0.013 161.6)",
+          "oklch(35.0% 0.018 161.6)",
+          "oklch(45.0% 0.018 161.6)",
+          "oklch(55.0% 0.018 161.6)",
+          "oklch(67.0% 0.015 161.6)",
+          "oklch(80.0% 0.010 161.6)",
+          "oklch(95.0% 0.004 161.6)"
+        ]
+      },
+      "warning-dark": {
+        "role": "status",
+        "displayName": "Warning (dark mode)",
+        "canonical": "#E7B75A",
+        "oklch": "oklch(80.5% 0.124 81.9)",
+        "tonalRamp": [
+          "oklch(15.0% 0.056 81.9)",
+          "oklch(25.0% 0.093 81.9)",
+          "oklch(35.0% 0.124 81.9)",
+          "oklch(45.0% 0.124 81.9)",
+          "oklch(55.0% 0.124 81.9)",
+          "oklch(67.0% 0.105 81.9)",
+          "oklch(80.0% 0.068 81.9)",
+          "oklch(95.0% 0.025 81.9)"
+        ]
+      },
+      "error-dark": {
+        "role": "status",
+        "displayName": "Error (dark mode)",
+        "canonical": "#F09A8C",
+        "oklch": "oklch(76.9% 0.106 29.8)",
+        "tonalRamp": [
+          "oklch(15.0% 0.048 29.8)",
+          "oklch(25.0% 0.080 29.8)",
+          "oklch(35.0% 0.106 29.8)",
+          "oklch(45.0% 0.106 29.8)",
+          "oklch(55.0% 0.106 29.8)",
+          "oklch(67.0% 0.090 29.8)",
+          "oklch(80.0% 0.058 29.8)",
+          "oklch(95.0% 0.021 29.8)"
+        ]
+      },
+      "info-dark": {
+        "role": "status",
+        "displayName": "Info (dark mode)",
+        "canonical": "#8CC4E6",
+        "oklch": "oklch(79.4% 0.076 235.7)",
+        "tonalRamp": [
+          "oklch(15.0% 0.034 235.7)",
+          "oklch(25.0% 0.057 235.7)",
+          "oklch(35.0% 0.076 235.7)",
+          "oklch(45.0% 0.076 235.7)",
+          "oklch(55.0% 0.076 235.7)",
+          "oklch(67.0% 0.064 235.7)",
+          "oklch(80.0% 0.042 235.7)",
+          "oklch(95.0% 0.015 235.7)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Page titles (h1); 40/44px from 640px."
+      },
+      "blade": {
+        "displayName": "Blade",
+        "purpose": "Suburb name on the street-blade sign."
+      },
+      "card-title": {
+        "displayName": "Card title",
+        "purpose": "Place names."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Section headings (h2) and action-tile labels."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Default text, inputs and buttons."
+      },
+      "body-sm": {
+        "displayName": "Body small",
+        "purpose": "Supporting text; the smallest size for sentences."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Facts on cards and kickers (mono)."
+      },
+      "stamp": {
+        "displayName": "Stamp",
+        "purpose": "Checked dates, counts and the Sponsored label (mono)."
+      }
+    },
+    "shadows": [],
+    "motion": [
+      {
+        "name": "motion-fast",
+        "value": "100ms",
+        "purpose": "Presses, hover and focus."
+      },
+      {
+        "name": "motion-base",
+        "value": "200ms",
+        "purpose": "Chips, results fading in, accordions and chevrons."
+      },
+      {
+        "name": "motion-slow",
+        "value": "320ms",
+        "purpose": "Larger panels and sheets."
+      },
+      {
+        "name": "motion-ease",
+        "value": "cubic-bezier(0.2, 0, 0, 1)",
+        "purpose": "Default easing for everything."
+      },
+      {
+        "name": "menu-open",
+        "value": "250ms ease on grid-template-rows",
+        "purpose": "Header menu opening."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "0ms",
+        "purpose": "All durations are zero under prefers-reduced-motion."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "narrow",
+        "value": "359px",
+        "purpose": "At or below this, chip icons in the location row hide."
+      },
+      {
+        "name": "wide",
+        "value": "640px",
+        "purpose": "Grids go to 3 columns, h1 to 40px, district tiles to 4:3."
+      }
+    ],
+    "tapTargets": [
+      {
+        "name": "tap-tile",
+        "value": "64px"
+      },
+      {
+        "name": "tap-row",
+        "value": "60px"
+      },
+      {
+        "name": "tap-button",
+        "value": "56px"
+      },
+      {
+        "name": "tap-field",
+        "value": "48px"
+      },
+      {
+        "name": "tap-chip",
+        "value": "44px"
+      },
+      {
+        "name": "tap-gap",
+        "value": "8px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Action Tile",
+      "kind": "button",
+      "refersTo": "action-tile",
+      "description": "Full-width Eucalypt tile for Book, Order, Reserve, Buy or Enquire; the arrow shows it leaves the site.",
+      "html": "<a class=\"ds-tile\" href=\"#\"><span><b>Book a table</b><small>through the restaurant's site</small></span><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M7 17 17 7\"/><path d=\"M7 7h10v10\"/></svg></a>",
+      "css": ".ds-tile{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:64px;width:340px;padding:10px 14px;background:var(--color-brand,#1F4D3A);color:var(--color-on-brand,#F7F3E8);border-radius:4px;text-decoration:none;font-family:\"Atkinson Hyperlegible Next\",system-ui,sans-serif;transition:opacity 100ms cubic-bezier(0.2,0,0,1)}.ds-tile b{display:block;font:700 19px/22px \"Familjen Grotesk\",system-ui,sans-serif}.ds-tile small{display:block;font-size:14px;line-height:18px}.ds-tile:hover{opacity:.95}.ds-tile:active{opacity:.9}.ds-tile:focus-visible{outline:3px solid var(--color-brand,#1F4D3A);outline-offset:2px}"
+    },
+    {
+      "name": "Utility Button",
+      "kind": "button",
+      "refersTo": "utility-button",
+      "description": "Outlined half-width button, icon above label: Directions, Call, Website.",
+      "html": "<a class=\"ds-btn\" href=\"#\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92Z\"/></svg><span>Call</span></a>",
+      "css": ".ds-btn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:56px;width:166px;padding:6px 4px;border:2px solid var(--color-brand,#1F4D3A);border-radius:4px;background:transparent;color:var(--color-brand,#1F4D3A);font:700 14px/17px \"Atkinson Hyperlegible Next\",system-ui,sans-serif;text-decoration:none;transition:background-color 100ms cubic-bezier(0.2,0,0,1)}.ds-btn:hover,.ds-btn:active{background:var(--color-line,#D8D2C1)}.ds-btn:focus-visible{outline:3px solid var(--color-brand,#1F4D3A);outline-offset:2px}"
+    },
+    {
+      "name": "Search Field",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "48px field with a 2px Eucalypt border, beside a square go button.",
+      "html": "<form class=\"ds-search\" onsubmit=\"return false\"><input placeholder=\"Search places, e.g. GP Weston\" aria-label=\"Search\"><button class=\"ds-go\" aria-label=\"Search\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"11\" cy=\"11\" r=\"8\"/><path d=\"m21 21-4.3-4.3\"/></svg></button></form>",
+      "css": ".ds-search{display:flex;gap:8px;width:340px}.ds-search input{flex:1;min-width:0;min-height:48px;padding:8px 12px;border:2px solid var(--color-brand,#1F4D3A);border-radius:4px;background:var(--color-surface,#FFFDF7);color:var(--color-text,#1B2420);font:16px/24px \"Atkinson Hyperlegible Next\",system-ui,sans-serif}.ds-search input::placeholder{color:var(--color-text-muted,#5C6259)}.ds-go{display:flex;align-items:center;justify-content:center;width:48px;min-height:48px;border:0;border-radius:4px;background:var(--color-brand,#1F4D3A);color:var(--color-on-brand,#F7F3E8);cursor:pointer}.ds-search input:focus-visible{outline:3px solid var(--color-brand,#1F4D3A);outline-offset:2px}.ds-go:focus-visible{outline:3px solid var(--color-brand,#1F4D3A);outline-offset:2px}"
+    },
+    {
+      "name": "Grid Tile",
+      "kind": "card",
+      "refersTo": "grid-tile",
+      "description": "Everyday navigation tile: icon beside label, two across on a phone.",
+      "html": "<a class=\"ds-gt\" href=\"#\"><svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z\"/><circle cx=\"12\" cy=\"10\" r=\"3\"/></svg><span>Cooleman Court<small>Centre directory</small></span></a>",
+      "css": ".ds-gt{display:flex;align-items:center;gap:10px;min-height:64px;width:166px;padding:10px 12px;background:var(--color-surface,#FFFDF7);color:var(--color-text,#1B2420);border:1px solid var(--color-border,#8A8C7E);border-radius:4px;font:600 16px/20px \"Atkinson Hyperlegible Next\",system-ui,sans-serif;text-decoration:none}.ds-gt svg{flex:none;color:var(--color-brand,#1F4D3A)}.ds-gt small{display:block;font:400 12px/18px \"Atkinson Hyperlegible Mono\",ui-monospace,monospace}.ds-gt:hover,.ds-gt:active{background:var(--color-line,#D8D2C1)}.ds-gt:focus-visible{outline:3px solid var(--color-brand,#1F4D3A);outline-offset:2px}"
+    },
+    {
+      "name": "Row Tile",
+      "kind": "card",
+      "refersTo": "row-tile",
+      "description": "Full-width row with a chevron, for lists that need more words or a single next step.",
+      "html": "<a class=\"ds-row\" href=\"#\"><span>How we check places</span><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m9 18 6-6-6-6\"/></svg></a>",
+      "css": ".ds-row{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:60px;width:340px;padding:8px 12px;background:var(--color-surface,#FFFDF7);color:var(--color-text,#1B2420);border:1px solid var(--color-border,#8A8C7E);border-radius:4px;font:600 16px/20px \"Atkinson Hyperlegible Next\",system-ui,sans-serif;text-decoration:none}.ds-row:hover,.ds-row:active{background:var(--color-line,#D8D2C1)}.ds-row:focus-visible{outline:3px solid var(--color-brand,#1F4D3A);outline-offset:2px}"
+    },
+    {
+      "name": "Chip",
+      "kind": "chip",
+      "refersTo": "chip",
+      "description": "Filter chip; pressed chips fill Eucalypt.",
+      "html": "<div class=\"ds-chips\"><button class=\"ds-chip\" aria-pressed=\"true\">Open now</button><button class=\"ds-chip\" aria-pressed=\"false\">Weston</button></div>",
+      "css": ".ds-chips{display:flex;gap:8px}.ds-chip{display:inline-flex;align-items:center;min-height:44px;padding:6px 12px;border:1px solid var(--color-border,#8A8C7E);border-radius:4px;background:transparent;color:var(--color-text,#1B2420);font:600 15px/20px \"Atkinson Hyperlegible Next\",system-ui,sans-serif;cursor:pointer}.ds-chip[aria-pressed=\"false\"]:hover{background:var(--color-line,#D8D2C1)}.ds-chip[aria-pressed=\"true\"]{background:var(--color-brand,#1F4D3A);border-color:var(--color-brand,#1F4D3A);color:var(--color-on-brand,#F7F3E8)}.ds-chip:focus-visible{outline:3px solid var(--color-brand,#1F4D3A);outline-offset:2px}"
+    },
+    {
+      "name": "Status Tags",
+      "kind": "chip",
+      "refersTo": "status-complete",
+      "description": "How well a place has been checked. Colour plus words, never colour alone.",
+      "html": "<div class=\"ds-tags\"><span class=\"ds-st ds-loaded\">Loaded</span><span class=\"ds-st ds-oc\">Online Capture</span><span class=\"ds-st ds-visited\">Visited</span><span class=\"ds-st ds-complete\">Complete</span></div>",
+      "css": ".ds-tags{display:flex;flex-wrap:wrap;gap:6px}.ds-st{display:inline-block;padding:2px 8px;border:1px solid currentColor;border-radius:999px;font:700 13px/18px \"Atkinson Hyperlegible Next\",system-ui,sans-serif;background:color-mix(in srgb,currentColor 12%,transparent)}.ds-loaded{color:var(--color-warning,#7A5200)}.ds-oc{color:var(--color-info,#1E5A7E)}.ds-visited{color:var(--color-confirmed,#1F6B45)}.ds-complete{color:var(--color-on-brand,#F7F3E8);background:var(--color-confirmed,#1F6B45);border-color:var(--color-confirmed,#1F6B45)}"
+    },
+    {
+      "name": "Street Blade",
+      "kind": "custom",
+      "refersTo": "blade",
+      "description": "Signature pointed sign for the suburb name, echoing the logo's marker.",
+      "html": "<div class=\"ds-blade\">Weston</div>",
+      "css": ".ds-blade{display:inline-block;padding:12px 38px 10px 14px;background:var(--color-brand,#1F4D3A);color:var(--color-on-brand,#F7F3E8);font:700 26px/26px \"Familjen Grotesk\",system-ui,sans-serif;clip-path:polygon(0 0,calc(100% - 20px) 0,100% 50%,calc(100% - 20px) 100%,0 100%)}"
+    },
+    {
+      "name": "Place Card",
+      "kind": "card",
+      "refersTo": "card",
+      "description": "List result: logo box, name, status and breadcrumb, mono facts, checked stamp. Sample content only.",
+      "html": "<article class=\"ds-card\"><div class=\"ds-head\"><div class=\"ds-logo\">SB</div><div><b class=\"ds-name\">Sample Bakery</b><span class=\"ds-meta\"><span class=\"ds-st2\">Online Capture</span>Bakery · Sample Shops</span></div></div><ul class=\"ds-facts\"><li class=\"ds-yes\">Open 7 days</li><li class=\"ds-unk\">Step-free entry: not confirmed</li></ul><p class=\"ds-stamp\">Checked online 28 Nov 2026</p></article>",
+      "css": ".ds-card{display:grid;gap:10px;width:340px;padding:14px;background:var(--color-surface,#FFFDF7);color:var(--color-text,#1B2420);border:1px solid var(--color-line,#D8D2C1);border-radius:4px;font:400 16px/25px \"Atkinson Hyperlegible Next\",system-ui,sans-serif}.ds-head{display:flex;align-items:center;gap:12px}.ds-logo{display:flex;align-items:center;justify-content:center;flex:none;width:88px;height:88px;background:var(--color-bg,#F7F3E8);color:var(--color-brand,#1F4D3A);border:1px solid var(--color-border,#8A8C7E);border-radius:4px;font:700 22px/26px \"Familjen Grotesk\",system-ui,sans-serif}.ds-name{display:block;font:700 21px/25px \"Familjen Grotesk\",system-ui,sans-serif}.ds-meta{display:block;margin-top:4px;font-size:15px;line-height:24px}.ds-st2{display:inline-block;margin-right:6px;padding:0 8px;border:1px solid currentColor;border-radius:999px;color:var(--color-info,#1E5A7E);background:color-mix(in srgb,currentColor 12%,transparent);font:700 13px/18px \"Atkinson Hyperlegible Next\",system-ui,sans-serif}.ds-facts{list-style:none;margin:0;padding:0;font:400 13px/23px \"Atkinson Hyperlegible Mono\",ui-monospace,monospace}.ds-yes{color:var(--color-confirmed,#1F6B45)}.ds-unk{color:var(--color-text-muted,#5C6259)}.ds-stamp{margin:0;padding-top:8px;border-top:1px solid var(--color-line,#D8D2C1);font:400 12px/17px \"Atkinson Hyperlegible Mono\",ui-monospace,monospace;color:var(--color-text-muted,#5C6259)}"
+    },
+    {
+      "name": "Sponsored Label",
+      "kind": "chip",
+      "refersTo": "sponsored-label",
+      "description": "Wattle label for paid placement only, always with Ink text.",
+      "html": "<span class=\"ds-sp\">Sponsored</span>",
+      "css": ".ds-sp{display:inline-block;padding:5px 8px;background:#F2C94C;color:#1B2420;border-radius:4px;font:700 12px/12px \"Atkinson Hyperlegible Mono\",ui-monospace,monospace}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Field Guide",
+    "overview": "Find Me CBR looks like a practical guide you carry around the suburbs: sturdy, factual and organised by place. It's printed on Paper rather than glowing on glass. A single Eucalypt green does the work of signage: it marks the actions, the icons and the street-blade suburb name. Everything else is Ink on Paper and Card. The look comes from type, borders and spacing, not effects.\n\nThe page is one narrow column (560px at most) built for a thumb. Everything you can tap is a solid, square-cornered block at least 44px tall, and most are 56 to 64px. Information is dense but never cramped: tiles sit 8px apart, sections 20px apart. Facts that were checked get their own voice in Atkinson Hyperlegible Mono, so evidence looks different from description at a glance.\n\nLight and dark follow the device, and readers can force either from the menu. Motion is barely noticed: short fades and chevrons turning, all switched off for reduced motion.",
+    "keyCharacteristics": [
+      "One narrow, mobile-first column; desktop is the adaptation.",
+      "One brand colour (Eucalypt) for actions and signage; status colours only for status.",
+      "Flat surfaces: Paper page, Card blocks, Fence borders. No shadows.",
+      "Square-ish 4px corners on every block; full pills only for tags and badges.",
+      "Mono type marks checked facts, dates and counts."
+    ],
+    "rules": [
+      {
+        "name": "The One Green Rule",
+        "body": "Eucalypt is the only colour for actions and navigation. Status colours never appear on a button or tile background (Complete's solid tag is the one exception), so colour always means the same thing.",
+        "section": "colors"
+      },
+      {
+        "name": "The Words Too Rule",
+        "body": "Every status colour comes with words (\"Loaded\", \"Open now\", \"Closed\"). Colour is never the only signal.",
+        "section": "colors"
+      },
+      {
+        "name": "The Wattle Is for Sponsors Rule",
+        "body": "Wattle marks paid placement and nothing else. If something yellow appears, it should mean \"sponsored\".",
+        "section": "colors"
+      },
+      {
+        "name": "The Familjen Floor Rule",
+        "body": "Familjen is only for names and headings, at 19px and above. The exceptions are short labels: dropdown group names (17px) and live-tile set headings (15px, weight 600). Never for paragraphs.",
+        "section": "typography"
+      },
+      {
+        "name": "The Mono Means Evidence Rule",
+        "body": "Mono is only for checked or factual labels (dates, counts, sources, stats footnotes), never for decoration or sentences.",
+        "section": "typography"
+      },
+      {
+        "name": "The Case Rule",
+        "body": "Headings, category names, tile titles and tile set headings are in Title Case; buttons and body text in sentence case. No all-caps, except \"CBR\" in the logo.",
+        "section": "typography"
+      },
+      {
+        "name": "The Paper and Card Rule",
+        "body": "If something needs to stand out, give it a Card background and a Fence border before reaching for anything else. Shadows aren't banned for good, but add one only with a clear reason, and record it here.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "**Do** take every size from the tap tokens: 64 / 60 / 56 / 48 / 44px, 8px apart.",
+      "**Do** make actions full-width Eucalypt tiles, and links buttons or tiles. Keep underlined text links to the footer and long articles.",
+      "**Do** put every colour in both theme blocks in `tokens.css` (device dark and forced dark), and keep them identical.",
+      "**Do** pair each status colour with words.",
+      "**Do** reserve image space with a fixed aspect ratio and use a dashed Dust placeholder when there's no photo.",
+      "**Do** use Mono for dates, counts and checked facts, so evidence is easy to spot."
+    ],
+    "donts": [
+      "**Don't** add a second brand or accent colour, or put status colours on buttons.",
+      "**Don't** use Wattle for anything except the Sponsored label.",
+      "**Don't** use Familjen below 19px (except the short labels named under Typography) or for paragraphs.",
+      "**Don't** use all-caps labels.",
+      "**Don't** add shadows, glows or decorative gradients without recording the reason here.",
+      "**Don't** use Fence or Dust for text, or Dust as the only cue.",
+      "**Don't** make it look official: no government crests, Brand CBR marks or copies of real road-sign colours.",
+      "**Don't** animate the logo or add motion that slides cards around. Fades of 200ms or less, all off for reduced motion."
+    ]
+  }
+}
