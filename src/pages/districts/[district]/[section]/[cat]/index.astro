@@ -27,6 +27,5 @@ const title = placeClass === 'service' ? `${category.plural} who service ${distr
 <Base title={title} description={`${title}, Canberra. Each place shows how confident we are in its details.`}>
   <Crumbs items={[{ label: district.name, href: `/districts/${district.slug}/` }]} />
   <h1>{titleCase(title)}</h1>
-  {placeClass === 'service' && <p class="muted">Each of these confirmed they serve at least one suburb in {district.name}.</p>}
   <div class="stack">{places.map((p) => <PlaceCard place={p} />)}</div>
 </Base>

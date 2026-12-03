@@ -43,7 +43,6 @@ const sections = Object.entries(CLASSES).map(([placeClass, sec]) => ({
         rowId,
         count: places.length,
         places,
-        note: t.c.kind === 'service' && places.some((p) => p.suburb?.slug !== suburb.slug) ? `Each of these is based here, or confirmed they serve ${suburb.name}.` : '',
       };
     }),
 })).filter((sec) => sec.list.length > 0);

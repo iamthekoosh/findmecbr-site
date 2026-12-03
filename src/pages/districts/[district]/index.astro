@@ -33,7 +33,6 @@ const sections = districtSections(site, district).map((sec) => ({
       places,
       count: places.length,
       rowId: `${sec.key}-${c.slug}`,
-      note: sec.placeClass === 'service' ? `Each of these confirmed they serve at least one suburb in ${district.name}.` : '',
     };
   }).filter((c) => c.count > 0),
 }));

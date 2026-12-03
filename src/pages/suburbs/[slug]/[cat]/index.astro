@@ -28,6 +28,5 @@ const title = category.kind === 'service' ? `${category.plural} who service ${su
     { label: suburb.name, href: `/suburbs/${suburb.slug}/` },
   ]} />
   <h1>{titleCase(title)}</h1>
-  {category.kind === 'service' && <p class="muted">Each of these confirmed they serve {suburb.name}. Where they're based doesn't count.</p>}
   <div class="stack">{places.map((p) => <PlaceCard place={p} />)}</div>
 </Base>
