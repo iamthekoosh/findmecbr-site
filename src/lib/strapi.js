@@ -191,6 +191,8 @@ export function shapePlace(p) {
     parent: p.parent_place?.slug ? { slug: p.parent_place.slug, name: p.parent_place.name } : null,
     // The place group it's in (a building, street or arcade). Groups have no page; the place shows their tiles.
     group: p.place_group?.documentId ? { id: p.place_group.documentId, name: p.place_group.name } : null,
+    // The brand it's a branch of, such as ALDI. Brands have no page; the place lists the brand's other branches.
+    brand: p.brand?.documentId ? { id: p.brand.documentId, name: p.brand.name, website: p.brand.website_url ?? '' } : null,
     centre: loc?.in_centre && loc?.centre ? { slug: loc.centre.slug, name: loc.centre.name } : null,
     address: showAddress ? (loc?.public_address ?? '') : '',
     postcode: loc?.postcode ?? '',
@@ -258,6 +260,7 @@ export async function loadSite() {
         tile_sets: true,
         parent_place: true,
         place_group: true,
+        brand: { fields: ['name', 'website_url'] },
         opening_hours: true,
         hours_exceptions: true,
         action_tiles: true,
@@ -310,6 +313,8 @@ function finish(site) {
   const bySlug = new Map(site.places.map((p) => [p.slug, p]));
   for (const p of site.places) if (p.parent && !bySlug.has(p.parent.slug)) p.parent = null;
   for (const p of site.places) p.children = site.places.filter((c) => c.parent?.slug === p.slug);
+  // Other published branches of the same brand.
+  for (const p of site.places) p.branches = p.brand ? site.places.filter((o) => o !== p && o.brand?.id === p.brand.id) : [];
   // Prices into the fuel tiles of stations with a FuelCheck code, before tiles are inherited or grouped.
   applyFuel(site.places, site.fuelData);
   // A place inside another place, a place group or a centre inherits its tiles (only published parents count).

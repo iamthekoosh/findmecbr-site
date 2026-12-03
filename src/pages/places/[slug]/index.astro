@@ -58,6 +58,7 @@ const ld = {
     '@type': 'PostalAddress', streetAddress: place.address || undefined, addressLocality: place.suburb?.name, addressRegion: place.state || 'ACT', postalCode: place.postcode || undefined, addressCountry: 'AU',
   } : undefined,
   geo: place.lat != null ? { '@type': 'GeoCoordinates', latitude: place.lat, longitude: place.lng } : undefined,
+  parentOrganization: place.brand ? { '@type': 'Organization', name: place.brand.name, url: place.brand.website || undefined } : undefined,
 };
 const goodFor = place.facts.filter((f) => f.group === "occasion");
 // Tiles from the centre or the place it's inside get their own "At <name>" sections.
@@ -212,6 +213,14 @@ const hasFacts = goodFor.length + otherSets.length + features.length + inherited
       <h2>Places Inside</h2>
       <p class="muted">{place.children.length} {place.children.length === 1 ? 'place' : 'places'} in {place.name}.</p>
       <div class="stack">{place.children.map((c) => <PlaceCard place={{ ...c, parent: null }} showCentre={false} showChildren={false} />)}</div>
+    </section>
+  )}
+
+  {place.branches.length > 0 && (
+    <section class="section">
+      <h2>Other {place.brand.name} Branches</h2>
+      <p class="muted">{place.branches.length} more {place.branches.length === 1 ? 'branch' : 'branches'} of {place.brand.name} on Find Me CBR.</p>
+      <div class="stack">{place.branches.map((b) => <PlaceCard place={b} showChildren={false} />)}</div>
     </section>
   )}
 
