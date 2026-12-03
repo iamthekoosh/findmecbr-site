@@ -10,7 +10,7 @@ import PhotoCarousel from '../../../components/PhotoCarousel.astro';
 import LiveStatus from '../../../components/LiveStatus.astro';
 import FuelCredit from '../../../components/FuelCredit.astro';
 import LiveTile from '../../../components/LiveTile.astro';
-import { loadSite, placesFor, STAGE, POST_STATUSES } from '../../../lib/strapi.js';
+import { loadSite, placesFor, STAGE } from '../../../lib/strapi.js';
 import { shortDate, weekHours, directionsUrl, telUrl, ACTION_WORDS, orderFacts, splitInherited, splitLive, titleCase, hideListedChildren, checkStamp, displayPhone, displayDomain } from '../../../lib/format.js';
 
 export async function getStaticPaths() {
@@ -42,8 +42,6 @@ const directions = place.locationType === 'physical' ? directionsUrl(place) : ''
 const where = [place.suburb?.name, place.state || 'ACT'].filter(Boolean).join(', ');
 const desc = place.short || `${place.name}, ${place.category?.label ?? 'local business'} in ${where}.`;
 const stamp = checkStamp(place.postStatus, place.checkedAt);
-// What the status means, in plain words under the tag (a tooltip never shows on a phone).
-const statusNote = (POST_STATUSES[place.postStatus] ?? POST_STATUSES.loaded).note;
 const loaded = place.postStatus === 'loaded';
 
 // Structured data for search engines. Only facts we show on the page.
@@ -88,7 +86,7 @@ const hasFacts = goodFor.length + otherSets.length + features.length + inherited
   </div>
   <div class="status-line">
     <p class="status-row"><StatusTag status={place.postStatus} />{stamp && <span class="status-date">{stamp}</span>}</p>
-    <p class="status-note">{statusNote} <a class="status-how" href="/how-we-check/">How we check<Icon name="chevron-right" /></a></p>
+    <p class="status-note"><a class="status-how" href="/how-we-check/">How we check<Icon name="chevron-right" /></a></p>
   </div>
 
   {(!isContainer || place.photos.length > 0) && <PhotoCarousel photos={place.photos} name={place.name} placeholder={STAGE === 'alpha'} short={place.actions.length > 0} />}

@@ -363,7 +363,7 @@ html:not(.js) .theme{display:none}
 .status-how{display:inline-flex;align-items:center;gap:2px;min-height:var(--tap-chip);margin-block:-11px;font-weight:700;color:var(--color-brand);text-decoration:none;white-space:nowrap}
 .status-how .ic{width:16px;height:16px}
 .status-line .status{margin-top:0}
-.status-date{font:400 14px/20px var(--font-mono);color:var(--color-text)}
+.status-date{font:400 14px/20px var(--font-body);color:var(--color-text)}
 
 /* Live open status under the photos: a dropdown that shows the week's hours. Colour plus words. */
 .live{margin:12px 0 0;border:1px solid var(--color-line);border-radius:var(--radius);background:var(--color-surface)}

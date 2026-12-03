@@ -100,7 +100,7 @@ export function displayDomain(url) {
 // never reads as checked by hand. A Loaded (low confidence) place has no check to date: its note already says "Not checked yet".
 export function checkStamp(status, checkedAt) {
   if (!checkedAt || status === 'loaded') return '';
-  return status === 'online_capture' ? `Checked online ${shortDate(checkedAt)}` : `Checked in person ${shortDate(checkedAt)}`;
+  return `Last checked: ${shortDate(checkedAt)}`;
 }
 
 export const ACTION_WORDS = { book: 'Book', order: 'Order', reserve: 'Reserve', buy: 'Buy', enquire: 'Enquire', link: 'Link' };
