@@ -406,6 +406,14 @@ html:not(.js) .theme{display:none}
 .card-text{display:grid;gap:4px;min-width:0}
 .card-side .card-sub{display:block;font:400 16px/22px var(--font-body);color:var(--color-text)}
 .card-side .card-meta{margin-top:0}
+.card-compact{padding:10px 12px}
+/* Compact tile: the logo box is 80px wide and as tall as the text, so it lines up with the name at the top and the confidence tag at the bottom. */
+.card-compact .card-side{align-items:stretch}
+.card-compact .card-head .logo-slot{width:80px;height:auto;align-self:stretch;flex:none;font-size:17px;line-height:20px}
+.card-compact .card-meta{line-height:20px}
+.card-compact .logo-slot{position:relative}
+.card-compact .logo-slot img{position:absolute;inset:0}
+.card-compact .name{font-size:16px;line-height:22px}
 
 /* Hours not known: a quiet row in the slot where the open status would be. */
 .live-unknown{display:flex;align-items:center;gap:10px;min-height:var(--tap-row);padding:8px 12px;color:var(--color-text);font-size:16px;line-height:22px}

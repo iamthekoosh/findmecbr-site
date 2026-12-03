@@ -217,7 +217,7 @@ const hasFacts = goodFor.length + otherSets.length + features.length + inherited
     <section class="section">
       <h2>Other {place.brand.name} Branches</h2>
       <p class="muted">{place.branches.length} more {place.branches.length === 1 ? 'branch' : 'branches'} of {place.brand.name} on Find Me CBR.</p>
-      <div class="stack">{place.branches.map((b) => <PlaceCard place={b} showChildren={false} />)}</div>
+      <div class="stack">{place.branches.map((b) => <PlaceCard place={b} compact />)}</div>
     </section>
   )}
 
