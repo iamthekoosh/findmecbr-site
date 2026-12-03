@@ -198,7 +198,7 @@ A muted, outdoorsy palette: eucalyptus green on warm paper, with dry-grass neutr
 - **Paper** (`paper` / `paper-dark`): the page background, and text on Eucalypt in light mode.
 - **Card** (`card` / `card-dark`): tiles, cards, inputs and open panels. The one step of depth above Paper.
 - **Ink** (`ink` / `ink-dark`): body text, headings and tile labels.
-- **Stone** (`stone` / `stone-dark`): supporting text, dates, "not confirmed" facts and empty states.
+- **Stone** (`stone` / `stone-dark`): no longer used for text (since 2 December 2026). All text is Ink, in both modes; `--color-text-muted` is kept only as an alias of the text colour.
 - **Fence** (`fence` / `fence-dark`): borders on controls and tiles. Never for text.
 - **Dust** (`dust` / `dust-dark`): decorative dividers, image placeholders and the pressed state of light tiles. Never the only cue.
 
@@ -229,17 +229,18 @@ A muted, outdoorsy palette: eucalyptus green on warm paper, with dry-grass neutr
 **Character:** Familjen gives names and headings a friendly, slightly quirky sign-painter feel that stops the site looking official. Atkinson Hyperlegible, made for low-vision readers, carries everything you read or use. Its mono cut gives checked facts and dates a recognisable stamp-like look.
 
 ### Hierarchy
-- **Display** (700, 27/30px; **Display wide** 40/44px from 640px): page titles (h1), balanced wrapping.
+- **Display** (700, 28/32px; **Display wide** 40/44px from 640px): page titles (h1), balanced wrapping.
 - **Initials** (Familjen 700, 22/26px): a place's initials in the logo box on cards when it has no logo.
 - **Blade** (700, 26/26px): the suburb name on its street-blade sign.
-- **Card title** (700, 21/25px): place names on cards and place pages.
-- **Headline** (700, 19/24px): section headings (h2) and action-tile labels.
-- **Body** (400, 16/25px): default text, inputs and buttons.
+- **Section** (700, 22/26px): section headings (h2) on district and suburb pages, beside a 28px icon over a 2px rule.
+- **Card title** (700, 19/24px): place names on cards.
+- **Headline** (700, 19/24px): sub-headings (h3), category group names and action-tile labels.
+- **Body** (400, 16/25px): default text, every paragraph (16px is the floor for `p`), inputs and buttons.
 - **Body small** (400, 15/22px): supporting text, fact tiles, hours, notices. The smallest size for sentences.
 - **Label small** (Atkinson 400, 14/18px): the line under a tile or button label (provider on action tiles, phone number, row-tile subtitles, footer extras).
 - **Label** (Mono 400, 13/23px): facts on cards.
 - **Stamp** (Mono 400, 12/17px): checked dates, counts and the Sponsored label. Short labels only.
-- **Separator** (18px): the "›" between breadcrumb chips.
+- **Separator** (19px): the "›" between breadcrumb links.
 
 ### Named Rules
 **The Familjen Floor Rule.** Familjen is only for names and headings, at 19px and above. The exceptions are short labels: dropdown group names (17px) and live-tile set headings (15px, weight 600). Never for paragraphs.
@@ -279,7 +280,7 @@ The one signature silhouette is the **street blade**: a pointed sign (`clip-path
 ### Buttons
 Sturdy and thumb-sized. Plain, solid tap targets that never float or glow.
 - **Shape:** gently squared (4px).
-- **Action tile:** full-width Eucalypt block, 64px tall. Action in Familjen 19px, provider below in 14px, and an arrow when it leaves the site. The whole tile is tappable. Book, Order, Reserve, Buy and Enquire only.
+- **Action tile:** full-width Eucalypt block, 64px tall. Action in Familjen 19px, provider below in 14px, and an arrow when it leaves the site. The whole tile is tappable. Book, Order, Reserve, Buy, Enquire, and Link (any other page worth a button, such as a timetable).
 - **Utility button:** outlined in 2px Eucalypt with Eucalypt text, icon above a short label, in equal half-width columns, 56px tall. Directions, Call, Website and socials. Always below action tiles.
 - **Go button:** a 48px solid Eucalypt square for search and form submit.
 - **Pressed:** tiles drop to 90% opacity; outlined and light controls fill with Dust.
@@ -287,7 +288,7 @@ Sturdy and thumb-sized. Plain, solid tap targets that never float or glow.
 
 ### Chips
 - **Style:** 44px, 1px Fence border, transparent fill, Ink text at 600, optional 18px icon.
-- **State:** pressed or selected chips fill solid Eucalypt with Paper text. The menu button follows the same pattern when open.
+- **State:** pressed or selected chips fill solid Eucalypt with Paper text.
 
 ### Cards / Containers
 - **Corner Style:** 4px.
@@ -295,7 +296,7 @@ Sturdy and thumb-sized. Plain, solid tap targets that never float or glow.
 - **Shadow Strategy:** none; see Elevation & Depth.
 - **Border:** 1px Dust on place cards; 1px Fence on tiles; 2px Fence on notices.
 - **Internal Padding:** 14px on cards and notices, 12px on stacked tiles.
-- **Place card:** an 88px logo box, name in Familjen 21px, then a meta line (status tag and breadcrumb), facts in Mono, and a stamp line with the checked date above a Dust rule.
+- **Place card:** one tappable head: an 88px logo box, then the name (Familjen 19px), a sub line and the status tag, then a right chevron. The short description and any places inside sit below.
 
 ### Inputs / Fields
 - **Style:** 48px, 2px Eucalypt border, Card fill, 4px corners, 16px text (so phones don't zoom). Labels sit above in 600.
@@ -303,25 +304,26 @@ Sturdy and thumb-sized. Plain, solid tap targets that never float or glow.
 - **Error:** a 15px 600 message in Error colour.
 
 ### Navigation
-- **Header:** logo (24px tall) and a Menu button over a 2px Eucalypt rule.
-- **Menu:** opens by sliding its height (250ms) into a 3-across grid of 56px icon buttons. The current page is solid Eucalypt. A Light, Auto, Dark switch sits at the bottom.
-- **Breadcrumbs:** a row of chips with "›" separators.
-- **Footer:** the only place with underlined text links (Eucalypt, 600), above a Mono copyright line.
+- **Header:** sticky. The logo (24px tall) above an always-open 3-across row of 56px icon buttons (Discover, Businesses, Search), over a 2px Eucalypt rule. The current page is solid Eucalypt. There is no Menu button.
+- **Breadcrumbs:** a full-width Dust band right under the header, showing only the last two links (on a place page: suburb › category). Plain underlined text links in Ink, 600, 44px tall, with "›" between. One of the two places with underlined links.
+- **Footer:** underlined text links (Eucalypt, 600), the Light, Auto, Dark colour switch at the top, and a Mono copyright line.
 
 ### Grid and Row Tiles
 The main way around the site.
 - **Grid tile:** Card with a 1px Fence border, a 24px Eucalypt icon beside a 600 label, 64px tall, 2 across on a phone. The **stacked** version puts the icon above and is 96px; the **big** version is 112px with a Familjen label.
 - **Row tile:** a full-width Card row, 60px, with a right chevron at the end. A subtitle sentence sits under the label in Atkinson 14px Stone (not Mono). For lists that need more words or one next step.
-- **Category dropdown:** a row tile that opens (chevron turns 180°) into a tinted panel of 2-across tiles, with a Mono count pill or badge for the number of places.
+- **Page section** (district and suburb pages): a 28px Eucalypt icon beside the h2 and a Mono count line ("6 categories · 13 places"), over a 2px rule. Both page types use the same sections in the same order: Essential Services, Services, Businesses, Community, then centres, then suburbs.
+- **Category list:** inside a section, each category group (h3, Familjen 19px, Ink) shows its categories as open rows, not dropdowns. A link to `#category` scrolls to its row and opens it.
 - **Chevrons:** right means "goes to another page"; down (turning 180° when open) means "opens here". Hours, information groups and "Show N more" all use down.
 
 ### Status Tag (signature)
-A small pill under a place's name showing how confident we are in its details: Low confidence (Warning), Medium confidence (Info), High confidence (Confirmed outline) and Full confidence (solid Confirmed with Paper text). The pill never wraps; on phones under 360px the card logo box steps down to 72px to make room. Each outlined tag uses its colour for border and text over a 12% tint of the same colour. These come off the site at beta.
+Four pips and the words, under a place's name, showing how confident we are in its details: Low confidence (one pip, Warning), Medium confidence (two, Info), High confidence (three, Confirmed) and Full confidence (four, Confirmed). Filled pips are solid; the rest are outlined at 45%. The words sit beside the pips (14px, 700, never wrapping), so colour is never the only cue. How We Check shows all four. These come off the site at beta.
 
 On a place page the tag leads the **status line**: the tag, then how and when it was checked in Mono Stone ("Checked online 24 Nov 2026"; no date for Loaded), then the tag's meaning in plain 15px Stone with a bold Eucalypt "How we check ›". The status line is the one place a check date appears on a place page.
 
 ### Live Tiles and Fact Tiles
 - **Live open status:** a dropdown whose pill reads Open now, Closing soon, Opening soon or Closed, in the matching status colour. It opens to show the week's hours with today in bold.
+- **Limited open times:** in place of the live status, a plain row with an Info pill "Limited Open Times" and "See website for class/session details". Not a link.
 - **Live tile:** a 96px Card tile with an icon, a big Familjen value (fuel prices) and a Mono footnote.
 - **Fact tile:** a full-width Card row with a 22px Eucalypt icon and "Label · detail" on one line.
 - **Stat tile:** 120px, a 28px Familjen figure with a Mono source line pinned to the bottom.
@@ -330,7 +332,7 @@ On a place page the tag leads the **status line**: the tag, then how and when it
 
 ### Do:
 - **Do** take every size from the tap tokens: 64 / 60 / 56 / 48 / 44px, 8px apart.
-- **Do** make actions full-width Eucalypt tiles, and links buttons or tiles. Keep underlined text links to the footer and long articles.
+- **Do** make actions full-width Eucalypt tiles, and links buttons or tiles. Keep underlined text links to the footer, the breadcrumb band and long articles.
 - **Do** put every colour in both theme blocks in `tokens.css` (device dark and forced dark), and keep them identical.
 - **Do** pair each status colour with words.
 - **Do** reserve image space with a fixed aspect ratio and use a dashed Dust placeholder when there's no photo.
@@ -344,6 +346,6 @@ On a place page the tag leads the **status line**: the tag, then how and when it
 - **Don't** use Familjen below 19px (except the short labels named under Typography) or for paragraphs.
 - **Don't** use all-caps labels.
 - **Don't** add shadows, glows or decorative gradients without recording the reason here.
-- **Don't** use Fence or Dust for text, or Dust as the only cue.
+- **Don't** use Fence or Dust for text, or Dust as the only cue. No grey text at all: every text colour is Ink.
 - **Don't** make it look official: no government crests, Brand CBR marks or copies of real road-sign colours.
 - **Don't** animate the logo or add motion that slides cards around. Fades of 200ms or less, all off for reduced motion.
