@@ -2,6 +2,7 @@
 // The build only reads that file. It never calls FuelCheck.
 import fs from 'node:fs';
 import path from 'node:path';
+import { timeText as clock } from './format.js';
 
 // Our fuel tags (Strapi seed data/seed/fuel-prices.json) → FuelCheck fuel codes.
 export const FUEL_TAGS = { 'fuel-e10': 'E10', 'fuel-u91': 'U91', 'fuel-p95': 'P95', 'fuel-p98': 'P98', 'fuel-dl': 'DL', 'fuel-pdl': 'PDL', 'fuel-lpg': 'LPG', 'fuel-e85': 'E85' };
@@ -18,8 +19,6 @@ export function loadFuel(sample = false) {
 }
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-// h:mm am/pm, like every time on the site.
-const clock = (h, m) => `${h % 12 || 12}:${String(m).padStart(2, '0')} ${h % 24 >= 12 ? 'pm' : 'am'}`;
 
 // A Canberra local time "2026-11-16T22:22:26" as "16 Nov", or "10:22 pm today" when it's today.
 export function sinceLabel(local, today) {

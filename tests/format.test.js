@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { shortDate, clock, weekHours, directionsUrl, telUrl } from '../src/lib/format.js';
+import { shortDate, clock, weekHours, directionsUrl, telUrl, paragraphs } from '../src/lib/format.js';
 import { shapePlace, shapeInformation, toQuery, byCategory } from '../src/lib/strapi.js';
 
 test('dates read plainly', () => {
@@ -307,4 +307,9 @@ test('a logo is a plain image, with alt text from the place name', () => {
   const p = shapePlace({ ...raw, logo: { url: '/sample/logo.png', width: 200, height: 200, alternativeText: null } });
   assert.equal(p.logo.src, '/sample/logo.png');
   assert.equal(p.logo.alt, 'Home Cleaner logo');
+});
+
+test('typed text becomes escaped paragraphs, keeping single line breaks', () => {
+  assert.equal(paragraphs('One <b>&\nline\n\n\nTwo  '), '<p>One &lt;b&gt;&amp;<br>line</p><p>Two</p>');
+  assert.equal(paragraphs(''), '');
 });

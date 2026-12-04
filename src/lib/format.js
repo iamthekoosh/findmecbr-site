@@ -47,6 +47,13 @@ export function weekHours(hours, closedDays = []) {
   });
 }
 
+// Typed text as HTML paragraphs: a blank line starts a new one, a single line break stays a line break.
+// HTML is escaped and Markdown marks are shown as typed. Used for place and suburb descriptions.
+export function paragraphs(text = '') {
+  const esc = (s) => s.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]);
+  return text.trim().split(/\n{2,}/).filter(Boolean).map((p) => `<p>${esc(p).replace(/\n/g, '<br>')}</p>`).join('');
+}
+
 // A fact as a tile: its icon, the fact and an optional subtitle. The tag's own icon is used when it has one,
 // otherwise a tick.
 // knownIcons: a function that says whether an icon exists, or an object of icons by name.

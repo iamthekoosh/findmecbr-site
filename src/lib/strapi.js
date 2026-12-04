@@ -21,10 +21,10 @@ export function token() {
   throw new Error('No Strapi token. Set STRAPI_TOKEN, or save a read-only token in ~/.findmecbr/site-token.txt');
 }
 
-// Turns { populate: { location: { populate: ['suburb'] } } } into Strapi's bracket query string.
 // A place whose classes or sessions change: the owner turned on Limited open times. Works with or without a website.
 const limitedHours = (p) => Boolean(p.hours_see_website);
 
+// Turns { populate: { location: { populate: ['suburb'] } } } into Strapi's bracket query string.
 export function toQuery(obj, prefix = '') {
   const parts = [];
   for (const [k, v] of Object.entries(obj)) {
@@ -81,7 +81,6 @@ const image = (img) => {
   return { src: mediaSrc(img.file.url), srcset: sizes.length > 1 ? set.join(', ') : undefined, ...base };
 };
 
-// "alpha" while testing on the server's IP address: every page is noindex and labelled as a test.
 // The Menu button: only when it's switched on, checked and complete. A link out, or images shown on our own page.
 function shapeMenu(p) {
   const m = p.menu;
@@ -93,6 +92,7 @@ function shapeMenu(p) {
   return /^https:\/\//.test(m.url ?? '') ? { kind: 'link', url: m.url, checkedAt: m.checked_at, validAsOf: m.valid_as_of ?? null } : null;
 }
 
+// "alpha" on the test site: every page is noindex and labelled as a test.
 export const STAGE = process.env.SITE_STAGE || 'live';
 
 const WEEKDAYS = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];

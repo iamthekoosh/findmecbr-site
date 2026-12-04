@@ -6,7 +6,7 @@ import Crumbs from '../../../components/Crumbs.astro';
 import CategoryRows from '../../../components/CategoryRows.astro';
 import PageSection from '../../../components/PageSection.astro';
 import { loadSite, placesFor, STAGE, CLASSES } from '../../../lib/strapi.js';
-import { hideListedChildren, titleCase } from '../../../lib/format.js';
+import { hideListedChildren, titleCase, paragraphs } from '../../../lib/format.js';
 
 export async function getStaticPaths() {
   const site = await loadSite();
@@ -27,7 +27,6 @@ const allTabs = site.categories.map((c) => ({ c, places: placesFor(site, suburb,
 const onPage = allTabs.flatMap((t) => t.places);
 const tabs = allTabs.map((t) => ({ ...t, places: hideListedChildren(t.places, onPage) })).filter((t) => t.places.length > 0)
   .sort((x, y) => x.c.plural.localeCompare(y.c.plural));
-// The description as plain paragraphs: a blank line starts a new one. Markdown marks are shown as typed, and HTML is escaped.
 // One section per class, as on district pages (Essential Services, Services, Businesses and so on).
 // A category in two sections keeps its plain id (#cafe) in the first and takes the section's key in the next.
 const seen = new Set();
@@ -47,7 +46,6 @@ const sections = Object.entries(CLASSES).map(([placeClass, sec]) => ({
     }),
 })).filter((sec) => sec.list.length > 0);
 const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
-const paragraphs = (text) => text.trim().split(/\n{2,}/).map((p) => `<p>${p.replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c]).replace(/\n/g, "<br>")}</p>`).join("");
 const desc = suburb.intro || `Local places in ${suburb.name}, ${suburb.district?.name ?? 'Canberra'}, each marked with how confident we are in it.`;
 // Thin pages stay out of search until the page is live and has something useful on it.
 const noindex = !suburb.live || here.length + servicing.length === 0;

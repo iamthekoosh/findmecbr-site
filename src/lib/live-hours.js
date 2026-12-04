@@ -5,14 +5,13 @@
 // exceptions: [{ date: 'YYYY-MM-DD', closed, opens, closes }]
 // now: { date: 'YYYY-MM-DD', day: 0-6, minutes: minutes since midnight }
 
+import { timeText } from './format.js';
+
 const DAY_SHORT = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const toMin = (t) => { const [h, m] = String(t).split(':').map(Number); return h * 60 + m; };
 
 // Minutes since midnight as h:mm am/pm: 450 → "7:30 am", 1200 → "8:00 pm", 0 → "12:00 am".
-export function clockText(min) {
-  const h = Math.floor(min / 60) % 24, m = min % 60;
-  return `${h % 12 || 12}:${String(m).padStart(2, '0')} ${h < 12 ? 'am' : 'pm'}`;
-}
+export const clockText = (min) => timeText(Math.floor(min / 60), min % 60);
 
 // A day's sessions as [open, close] minutes. A close at or before the open runs past midnight.
 function sessionsOn(date, day, hours, exceptions) {
