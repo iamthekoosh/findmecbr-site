@@ -12,6 +12,7 @@
 // so a failed build never takes the site down.
 import http from 'node:http';
 import fs from 'node:fs';
+import { pipeline } from 'node:stream';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
 import { handleForm } from './forms.mjs';
@@ -82,7 +83,8 @@ function send(res, file, status = 200) {
     'Referrer-Policy': 'strict-origin-when-cross-origin',
     ...(process.env.SITE_STAGE && process.env.SITE_STAGE !== 'live' ? { 'X-Robots-Tag': 'noindex, nofollow' } : {}),
   });
-  fs.createReadStream(file).pipe(res);
+  // pipeline, not pipe: a read error (a file removed by a rebuild) or a dropped visitor closes both ends instead of crashing.
+  pipeline(fs.createReadStream(file), res, () => {});
 }
 
 http.createServer((req, res) => {

@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { prepare, rateLimited, visitorOf } from '../forms.mjs';
+import { EventEmitter } from 'node:events';
+import { prepare, rateLimited, visitorOf, handleForm } from '../forms.mjs';
 
 test('a report needs words, and a valid email if one is given', () => {
   assert.ok(prepare('report', { what: '' }).errors.what);
@@ -43,4 +44,15 @@ test('the visitor is the address Cloudflare reports, not the Cloudflare edge', (
   assert.equal(visitorOf({ headers: { 'cf-connecting-ip': '203.0.113.7', 'x-forwarded-for': edge }, socket: { remoteAddress: '10.0.1.5' } }), '203.0.113.7');
   assert.equal(visitorOf({ headers: { 'x-forwarded-for': '198.51.100.4, 172.68.10.20' }, socket: { remoteAddress: '10.0.1.5' } }), '198.51.100.4');
   assert.equal(visitorOf({ headers: {}, socket: { remoteAddress: '127.0.0.1' } }), '127.0.0.1');
+});
+
+test('a body that is valid JSON but not an object is refused, not a crash', async () => {
+  for (const raw of ['null', '1', '"x"']) {
+    const req = Object.assign(new EventEmitter(), { url: '/api/forms/report', headers: {} });
+    const status = await new Promise((done) => {
+      handleForm(req, { writeHead: done, end() {} }, '.');
+      req.emit('data', Buffer.from(raw)); req.emit('end');
+    });
+    assert.equal(status, 400, raw);
+  }
 });

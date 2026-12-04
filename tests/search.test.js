@@ -41,6 +41,14 @@ test('unknown hours never count as open', () => {
   assert.deepEqual(search({ cat: 'cafe', open: '1' }, site, { now: monday9am }).results.map((p) => p.slug), ['a-cafe']);
 });
 
+test('open now agrees with the card: past midnight and hours exceptions count', () => {
+  const late = { hours: [[5, '17:00', '02:00']] };
+  assert.equal(isOpenNow(late, new Date('2026-12-04T23:00:00+11:00')), true, 'Friday 11pm');
+  assert.equal(isOpenNow(late, new Date('2026-12-05T01:30:00+11:00')), true, 'Saturday 1:30am, still Friday night');
+  const shut = { hours: [[1, '07:00', '15:00']], ex: [{ date: '2026-11-23', closed: true }] };
+  assert.equal(isOpenNow(shut, new Date('2026-11-23T09:00:00+11:00')), false, 'closed for the day');
+});
+
 test('ideas combine, and every one must match', () => {
   assert.deepEqual(search({ occ: 'with-kids' }, site).results.map((p) => p.slug), ['a-cafe']);
   assert.deepEqual(search({ occ: 'with-kids,rainy-day' }, site).results, []);

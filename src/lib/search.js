@@ -2,6 +2,8 @@
 // Hard filters remove places. Preferences only change ranking. Paid placement never affects the score.
 // Pure functions, used in the browser with /data/site.json, and tested in tests/search.test.js.
 
+import { liveStatus, canberraNow } from './live-hours.js';
+
 export const WEIGHTS = { match: 0.4, proximity: 0.25, features: 0.2, quality: 0.15 }; // Illustrative, needs testing.
 export const PROXIMITY_KM = 10;
 // Near me shows places within this distance unless a radius is picked. "any" turns the limit off.
@@ -19,21 +21,11 @@ export function kmBetween(aLat, aLng, bLat, bLng) {
   return 6371 * 2 * Math.asin(Math.sqrt(h));
 }
 
-// Canberra local time, so "open now" is right wherever the code runs.
-export function canberraNow(now = new Date()) {
-  const parts = Object.fromEntries(
-    new Intl.DateTimeFormat('en-AU', { timeZone: 'Australia/Sydney', weekday: 'short', hour: '2-digit', minute: '2-digit', hour12: false })
-      .formatToParts(now).map((p) => [p.type, p.value]),
-  );
-  const days = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };
-  return { weekday: days[parts.weekday], time: `${parts.hour === '24' ? '00' : parts.hour}:${parts.minute}` };
-}
-
-// null means unknown, which is never shown as open or closed.
+// null means unknown, which is never shown as open or closed. Uses the same rule as the open line on cards,
+// so hours past midnight and hours exceptions (p.ex) count here too.
 export function isOpenNow(place, now = new Date()) {
-  if (!place.hours?.length) return null;
-  const { weekday, time } = canberraNow(now);
-  return place.hours.some(([d, open, close]) => d === weekday && time >= open && time < close);
+  const s = liveStatus(place.hours?.map(([day, opens, closes]) => ({ day, opens, closes })), place.ex ?? [], canberraNow(now));
+  return s ? s.state === 'open' || s.state === 'closing' : null;
 }
 
 const escapeRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');

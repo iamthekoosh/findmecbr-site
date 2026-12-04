@@ -84,7 +84,9 @@ export function handleForm(req, res, liveDir) {
   req.on('data', (c) => { size += c.length; if (size > MAX_BYTES) req.destroy(); else chunks.push(c); });
   req.on('end', async () => {
     let body;
-    try { body = JSON.parse(Buffer.concat(chunks).toString('utf8')); } catch { return reply(res, 400, { errors: { form: 'Something went wrong. Try again.' } }); }
+    try { body = JSON.parse(Buffer.concat(chunks).toString('utf8')); } catch {}
+    // Valid JSON that isn't an object (null, a number) would crash the checks below and take the server down.
+    if (!body || typeof body !== 'object') return reply(res, 400, { errors: { form: 'Something went wrong. Try again.' } });
     // Quietly accept, and drop, anything that fills the hidden field or arrives too fast.
     if (body.website || !(Number(body.elapsed) >= MIN_SECONDS)) return reply(res, 200, { ok: true });
     if (rateLimited(visitor)) return reply(res, 429, { errors: { form: "You've sent a few of these already. Try again in 10 minutes." } });
