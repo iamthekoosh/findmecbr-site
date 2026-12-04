@@ -4,7 +4,7 @@
 // with today picked out. The status is worked out in the visitor's browser, so it stays right
 // between site rebuilds. Without JavaScript it reads "Opening hours" and still opens.
 import Icon from './Icon.astro';
-import { weekHours, shortDate } from '../lib/format.js';
+import { weekHours, shortDate, clock } from '../lib/format.js';
 const { hours = [], exceptions = [], closedDays = [] } = Astro.props;
 const week = weekHours(hours, closedDays);
 const DAY_INDEX = [1, 2, 3, 4, 5, 6, 0]; // weekHours lists Monday first.
@@ -21,7 +21,7 @@ const DAY_INDEX = [1, 2, 3, 4, 5, 6, 0]; // weekHours lists Monday first.
       {week.map((h, i) => <><dt data-day={DAY_INDEX[i]}>{h.day}</dt><dd data-day={DAY_INDEX[i]}>{h.labelled ? h.lines.map((l) => <span class="hours-line">{l}</span>) : h.text}</dd></>)}
     </dl>
     {exceptions.length > 0 && (
-      <ul class="muted live-exceptions">{exceptions.map((x) => <li>{shortDate(x.date)}: {x.closed ? 'Closed' : `${x.opens} to ${x.closes}`}{x.note && ` (${x.note})`}</li>)}</ul>
+      <ul class="muted live-exceptions">{exceptions.map((x) => <li>{shortDate(x.date)}: {x.closed ? 'Closed' : `${clock(x.opens)} to ${clock(x.closes)}`}{x.note && ` (${x.note})`}</li>)}</ul>
     )}
   </details>
 )}

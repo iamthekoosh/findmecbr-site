@@ -11,15 +11,17 @@ export function shortDate(iso) {
   return `${d} ${MONTHS[m - 1]} ${y}`;
 }
 
-// "07:00" → "7am", "15:30" → "3:30pm", "12:00" → "noon"
+// Every time on the site reads h:mm am/pm (owner's rule, 4 Dec 2026):
+// "07:00" → "7:00 am", "15:30" → "3:30 pm", "12:00" → "12:00 pm", "00:00" or "24:00" → "12:00 am".
 export function clock(hhmm) {
   if (!hhmm) return '';
   const [h, m] = hhmm.split(':').map(Number);
-  if (h === 12 && m === 0) return 'noon';
-  if (h === 0 && m === 0) return 'midnight';
-  const suffix = h < 12 ? 'am' : 'pm';
-  const h12 = h % 12 === 0 ? 12 : h % 12;
-  return m ? `${h12}:${String(m).padStart(2, '0')}${suffix}` : `${h12}${suffix}`;
+  return timeText(h, m);
+}
+
+export function timeText(h, m = 0) {
+  const hh = h % 24;
+  return `${hh % 12 || 12}:${String(m).padStart(2, '0')} ${hh < 12 ? 'am' : 'pm'}`;
 }
 
 // One row per weekday, Monday first. A day switched to Closed in Strapi says "Closed". When a place has
@@ -27,7 +29,7 @@ export function clock(hhmm) {
 // taken as closed, which matches the live status). Only a place with no open hours at all says "Hours not
 // confirmed" on its other days. Returns [] when nothing is recorded.
 // closedDays: day numbers (0 = Sunday) marked closed. Open sessions on the same day win.
-// A session with a label (a church's "Morning service") reads "9am to 10am · Morning service". lines has
+// A session with a label (a church's "Morning service") reads "9:00 am to 10:00 am · Morning service". lines has
 // one entry per session, and labelled says whether any has a label, so a day of named sessions can show
 // one session a line.
 export function weekHours(hours, closedDays = []) {

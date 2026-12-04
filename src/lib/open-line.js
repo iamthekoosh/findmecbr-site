@@ -1,4 +1,4 @@
-// The one-line open status on result cards: "Open now · Until 10pm" or "Closed · Opens 7am Sat".
+// The one-line open status on result cards: "Open now · Until 10:00 pm" or "Closed · Opens Sat 7:00 am".
 // Cards carry their hours in data-open (and any exceptions in data-exceptions); the line is
 // filled in the visitor's browser in Canberra time, like the live status on the place page.
 // A card with no hours has no line. Without JavaScript the line stays empty and hidden.

@@ -8,10 +8,10 @@
 const DAY_SHORT = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const toMin = (t) => { const [h, m] = String(t).split(':').map(Number); return h * 60 + m; };
 
-// 07:30 → "7:30am", 20:00 → "8pm".
+// Minutes since midnight as h:mm am/pm: 450 → "7:30 am", 1200 → "8:00 pm", 0 → "12:00 am".
 export function clockText(min) {
   const h = Math.floor(min / 60) % 24, m = min % 60;
-  return `${h % 12 || 12}${m ? `:${String(m).padStart(2, '0')}` : ''}${h < 12 ? 'am' : 'pm'}`;
+  return `${h % 12 || 12}:${String(m).padStart(2, '0')} ${h < 12 ? 'am' : 'pm'}`;
 }
 
 // A day's sessions as [open, close] minutes. A close at or before the open runs past midnight.
@@ -52,7 +52,7 @@ export function liveStatus(hours = [], exceptions = [], now) {
     if (end > 1440) {
       const days = Math.floor((end - 1) / 1440);
       const when = days === 1 ? 'tomorrow' : DAY_SHORT[(now.day + days) % 7];
-      return { state: 'open', text: 'Open now', detail: end % 1440 === 0 ? `Until midnight ${days === 1 ? 'tonight' : DAY_SHORT[(now.day + days - 1) % 7]}` : `Until ${when} ${clockText(end % 1440)}` };
+      return { state: 'open', text: 'Open now', detail: end % 1440 === 0 ? `Until ${DAY_SHORT[(now.day + end / 1440) % 7]} 12:00 am` : `Until ${when} ${clockText(end % 1440)}` };
     }
     const left = current[1] - t;
     if (left <= 60) return { state: 'closing', text: `Closing in ${left} min${left === 1 ? '' : 's'}`, detail: `Closes ${clockText(current[1])}` };

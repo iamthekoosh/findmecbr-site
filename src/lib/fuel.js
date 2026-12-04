@@ -18,7 +18,8 @@ export function loadFuel(sample = false) {
 }
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-const clock = (h, m) => `${h % 12 || 12}${m ? `:${String(m).padStart(2, '0')}` : ''} ${h >= 12 ? 'pm' : 'am'}`;
+// h:mm am/pm, like every time on the site.
+const clock = (h, m) => `${h % 12 || 12}:${String(m).padStart(2, '0')} ${h % 24 >= 12 ? 'pm' : 'am'}`;
 
 // A Canberra local time "2026-11-16T22:22:26" as "16 Nov", or "10:22 pm today" when it's today.
 export function sinceLabel(local, today) {
@@ -28,7 +29,7 @@ export function sinceLabel(local, today) {
   return `${Number(m[3])} ${MONTHS[Number(m[2]) - 1]}`;
 }
 
-// When the prices were fetched, as Canberra time: "4 pm, 24 Nov".
+// When the prices were fetched, as Canberra time: "4:00 pm, 24 Nov".
 export function checkedLabel(iso) {
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return '';

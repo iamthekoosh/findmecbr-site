@@ -26,7 +26,7 @@ test('keeps ACT stations only, and leaves out EV', () => {
 test('labels: date, or the time when it is today; checked time in Canberra', () => {
   assert.equal(sinceLabel('2026-11-16T22:22:26', '2026-11-24'), '16 Nov');
   assert.equal(sinceLabel('2026-11-24T07:42:00', '2026-11-24'), '7:42 am today');
-  assert.equal(checkedLabel('2026-11-24T05:00:00.000Z'), '4 pm, 24 Nov'); // AEDT, UTC+11
+  assert.equal(checkedLabel('2026-11-24T05:00:00.000Z'), '4:00 pm, 24 Nov'); // AEDT, UTC+11
 });
 
 test('fills fuel tiles on stations with a code; others are untouched', () => {
@@ -37,7 +37,7 @@ test('fills fuel tiles on stations with a code; others are untouched', () => {
   assert.equal(station.facts[1].subtitle, 'No current price');
   assert.equal(station.facts[2].subtitle, 'Bags');
   assert.equal(other.facts[0].subtitle, 'by hand');
-  assert.equal(station.fuel.checked, '4 pm, 24 Nov');
+  assert.equal(station.fuel.checked, '4:00 pm, 24 Nov');
 });
 
 test('no saved file: tiles say there is no current price', () => {

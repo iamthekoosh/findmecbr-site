@@ -9,9 +9,11 @@ test('dates read plainly', () => {
 });
 
 test('times read plainly', () => {
-  assert.equal(clock('07:00'), '7am');
-  assert.equal(clock('15:30'), '3:30pm');
-  assert.equal(clock('12:00'), 'noon');
+  assert.equal(clock('07:00'), '7:00 am');
+  assert.equal(clock('15:30'), '3:30 pm');
+  assert.equal(clock('12:00'), '12:00 pm');
+  assert.equal(clock('00:00'), '12:00 am');
+  assert.equal(clock('24:00'), '12:00 am');
 });
 
 test('with only Closed days and no open hours, the other days stay not confirmed', () => {
@@ -23,7 +25,7 @@ test('with only Closed days and no open hours, the other days stay not confirmed
 test('missing days show Closed when a place has some open hours', () => {
   const rows = weekHours([{ day: 1, opens: '07:00', closes: '15:00' }]);
   assert.equal(rows[0].day, 'Monday');
-  assert.equal(rows[0].text, '7am to 3pm');
+  assert.equal(rows[0].text, '7:00 am to 3:00 pm');
   assert.equal(rows[1].text, 'Closed');
   assert.deepEqual(weekHours([]), []);
 });
@@ -36,10 +38,10 @@ test('labelled sessions read time then label, one per line', () => {
     { day: 1, opens: '09:00', closes: '17:00', label: '' },
   ].sort((a, b) => a.day - b.day || a.opens.localeCompare(b.opens)));
   const sunday = rows[6];
-  assert.deepEqual(sunday.lines, ['8am to 9am · Traditional service', '10am to 11:30am · Contemporary service', '6pm to 7pm']);
+  assert.deepEqual(sunday.lines, ['8:00 am to 9:00 am · Traditional service', '10:00 am to 11:30 am · Contemporary service', '6:00 pm to 7:00 pm']);
   assert.equal(sunday.labelled, true);
   assert.equal(rows[0].labelled, false);
-  assert.equal(rows[0].text, '9am to 5pm');
+  assert.equal(rows[0].text, '9:00 am to 5:00 pm');
 });
 
 test('directions and calls', () => {
