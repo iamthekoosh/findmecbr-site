@@ -117,6 +117,15 @@ label{display:grid;gap:4px;font-weight:600}
 .sec-head .ic{width:28px;height:28px;color:var(--color-brand)}
 .sec-head h2{font:700 22px/26px var(--font-display)}
 .sec-count{margin:2px 0 0;font:400 16px/22px var(--font-mono);color:var(--color-text)}
+/* A collapsible section (district class sections): the whole heading row is the button, with a chevron at the end. */
+.page-sec-fold{display:block}
+.page-sec-fold>.sec-head{min-height:var(--tap-row);cursor:pointer;list-style:none}
+.page-sec-fold>.sec-head::-webkit-details-marker{display:none}
+.page-sec-fold>.sec-head>div{flex:1}
+.page-sec-fold>.sec-head .sec-chev{flex:none;width:24px;height:24px;color:var(--color-text);transition:transform var(--motion-base) var(--motion-ease)}
+.page-sec-fold[open]>.sec-head .sec-chev{transform:rotate(180deg)}
+.page-sec-fold[open]>.sec-head{margin-bottom:10px}
+.page-sec-fold>.sec-head:focus-visible{outline:2px solid var(--color-brand);outline-offset:2px}
 /* District and suburb pages (CategoryRows flat): no dropdowns. Each group is a heading with its rows underneath,
    in larger, bordered rows, so nothing is hidden and every row is an easy tap. */
 .cat-flat{gap:16px}
