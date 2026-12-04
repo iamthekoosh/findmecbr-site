@@ -13,7 +13,7 @@ const NEARBY_KM = 5;
 
 const BASE = (process.env.STRAPI_URL || 'http://localhost:1337').replace(/\/$/, '');
 
-function token() {
+export function token() {
   if (process.env.STRAPI_TOKEN) return process.env.STRAPI_TOKEN.trim();
   const file = path.join(os.homedir(), '.findmecbr', 'site-token.txt');
   // The file may hold just the token, or a line like "token = abc123".
