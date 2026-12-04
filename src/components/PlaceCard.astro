@@ -1,7 +1,8 @@
 ---
-// A place in a list. The whole head is a tile to the place page: the logo on the left, and beside it the
-// name, category · where, the confidence tag and, when the place has hours, a live open line
-// ("Open now · Until 10pm", filled in the browser). Under it: the short description.
+// A place in a list. The whole head is a tile to the place page: the logo in its own column on the left,
+// and beside it one left-aligned column of text: the name, category · where, the confidence tag, a live
+// open line when the place has hours ("Open now · Until 10pm", filled in the browser) and the short
+// description. Nothing wraps under the logo; the places-inside list lines up with the text column too.
 // Lists stay short: no action buttons or checked date here. Both are on the place page.
 // compact: a smaller tile with no short description or places inside (a brand's other branches, places nearby).
 // km: a distance to add after the address, such as "0.4 km" (places nearby).
@@ -24,10 +25,10 @@ const initials = place.name.split(/\s+/).filter((w) => /^[A-Za-z]/.test(w)).slic
       {sub && <span class="card-sub">{sub}</span>}
       <span class="card-meta"><StatusTag status={place.postStatus} /></span>
       {place.hours?.length > 0 && <span class="card-open" data-open={JSON.stringify(place.hours)} data-exceptions={JSON.stringify(place.exceptions ?? [])} hidden></span>}
+      {place.short && !compact && <span class="card-short">{place.short}</span>}
     </span>
     <Icon name="chevron-right" />
   </a>
-  {place.short && !compact && <p>{place.short}</p>}
   {kids.length > 0 && (
     <div class="card-kids">
       <p class="card-kids-head">{kids.length} {kids.length === 1 ? 'place' : 'places'} inside</p>

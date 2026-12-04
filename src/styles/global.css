@@ -195,7 +195,6 @@ label{display:grid;gap:4px;font-weight:600}
 .card-head .logo-slot{width:88px;height:88px;font-size:22px;line-height:26px}
 .place-head{display:flex;align-items:center;gap:12px}
 .place-head h1{min-width:0}
-.card-main{display:flex;align-items:center;gap:12px;min-width:0}
 .fact{display:flex;align-items:flex-start;gap:8px}
 .fact .ic{width:16px;height:16px;margin-top:3px}
 .take{display:flex;gap:8px;align-items:flex-start}
@@ -411,11 +410,9 @@ html:not(.js) .theme{display:none}
 .card-side .card-meta{margin-top:0}
 .card-compact{padding:10px 12px}
 /* Compact tile: the logo box is 80px wide and as tall as the text, so it lines up with the name at the top and the confidence tag at the bottom. */
-.card-compact .card-side{align-items:stretch}
-.card-compact .card-head .logo-slot{width:80px;height:auto;align-self:stretch;flex:none;font-size:17px;line-height:20px}
+.card-compact .card-side{align-items:flex-start}
+.card-compact .card-head .logo-slot{width:80px;height:80px;flex:none;font-size:17px;line-height:20px}
 .card-compact .card-meta{line-height:20px}
-.card-compact .logo-slot{position:relative}
-.card-compact .logo-slot img{position:absolute;inset:0}
 .card-compact .name{font-size:16px;line-height:22px}
 
 /* Hours not known: a quiet row in the slot where the open status would be. */
@@ -463,7 +460,6 @@ html:not(.js) .theme{display:none}
 .card-open[data-state="open"] b{color:var(--color-confirmed)}
 .card-open[data-state="closing"] b,.card-open[data-state="opening"] b{color:var(--color-warning)}
 .card-open[data-state="closed"] b{color:var(--color-error)}
-.card-main .card-open{margin-top:4px}
 
 /* Bottom action bar on place pages: Call, Directions and Website, styled like the top menu. It slides up
    once the page's own buttons have scrolled away. */
@@ -481,3 +477,11 @@ body.has-actionbar{padding-bottom:calc(var(--tap-button) + 24px + env(safe-area-
 .placemap{height:200px;margin-top:10px;border:1px solid var(--color-line);border-radius:var(--radius);overflow:hidden;background:var(--color-line)}
 .placemap[hidden]{display:none}
 .placemap .maplibregl-ctrl-attrib{font-size:11px;line-height:16px}
+
+/* Card text column: everything sits beside the logo, left-aligned, and nothing wraps under it.
+   --logo-w is the logo column's width, so the places-inside list lines up with the text. */
+.card{--logo-w:88px}
+.card-compact{--logo-w:80px}
+@media (max-width:359px){.card:not(.card-compact){--logo-w:72px}}
+.card-short{display:block;margin-top:2px;font:400 16px/22px var(--font-body);color:var(--color-text)}
+.card-side+.card-kids{margin-left:calc(var(--logo-w) + 14px)}
