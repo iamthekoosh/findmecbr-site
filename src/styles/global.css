@@ -125,6 +125,8 @@ label{display:grid;gap:4px;font-weight:600}
 .page-sec-fold>.sec-head .sec-chev{flex:none;width:24px;height:24px;color:var(--color-text);transition:transform var(--motion-base) var(--motion-ease)}
 .page-sec-fold[open]>.sec-head .sec-chev{transform:rotate(180deg)}
 .page-sec-fold[open]>.sec-head{margin-bottom:10px}
+/* The category list under a collapsible heading is in the body font: shorter on a phone than the mono count line. */
+.page-sec-fold .sec-count{font-family:var(--font-body)}
 .page-sec-fold>.sec-head:focus-visible{outline:2px solid var(--color-brand);outline-offset:2px}
 /* District and suburb pages (CategoryRows flat): no dropdowns. Each group is a heading with its rows underneath,
    in larger, bordered rows, so nothing is hidden and every row is an easy tap. */
