@@ -242,6 +242,8 @@ label{display:grid;gap:4px;font-weight:600}
 @media (min-width:640px){.foot-links{grid-template-columns:repeat(3,max-content)}}
 .foot-links a{display:inline-flex;align-items:center;min-height:var(--tap-chip);color:var(--color-brand);font-weight:600;text-decoration:underline;text-underline-offset:3px}
 .copyright{font:400 16px/22px var(--font-body);color:var(--color-text)}
+/* Footer messages (acknowledgement, independence note, copyright) are small; the links keep their size. */
+.foot .muted,.foot .copyright{font-size:12px;line-height:16px}
 
 /* Facts as full-width tiles, one per row: icon, then the label with any subtitle on the same line. */
 .fact-tiles{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;list-style:none;margin:0;padding:0}
