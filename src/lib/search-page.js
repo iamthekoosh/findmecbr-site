@@ -2,6 +2,7 @@
 // Filters are chips (buttons). Results use the same card as the rest of the site.
 import { search, NEAR_RADII } from './search.js';
 import icons from './icons.json';
+import { paintOpenLines } from './open-line.js';
 
 const PAGE = 10;
 const KEYS = ['q', 'cat', 'occ', 'suburb', 'radius', 'step', 'open', 'dogs', 'free', 'has', 'near', 'more'];
@@ -67,7 +68,7 @@ function card(p, site, km) {
   // No action buttons or checked date in results, so the list stays short. Both are on the place page.
   return `<article class="card">
     <a class="card-head" href="/places/${esc(p.slug)}/"><span class="card-main"><span class="logo-slot">${p.logo ? `<img src="${esc(p.logo)}" alt="" loading="lazy">` : esc(initials)}</span>
-      <span><span class="name">${esc(p.name)}</span><span class="card-meta">${statusTag(p.status)}</span></span></span>${ic('chevron-right')}</a>
+      <span><span class="name">${esc(p.name)}</span><span class="card-meta">${statusTag(p.status)}</span>${p.hours?.length ? `<span class="card-open" data-open="${esc(JSON.stringify(p.hours))}"${p.ex ? ` data-exceptions="${esc(JSON.stringify(p.ex))}"` : ''} hidden></span>` : ''}</span></span>${ic('chevron-right')}</a>
     ${sub ? `<p class="card-sub">${esc(sub)}</p>` : ''}
     ${p.short ? `<p>${esc(p.short)}</p>` : ''}
   </article>`;
@@ -147,6 +148,7 @@ export async function initSearch() {
     ${hasQuery && results.length === 0 ? noResults(params, cond, site) : ''}
     <div class="stack">${results.slice(0, shown).map((p) => card(p, site, distanceTo(p))).join('')}</div>
     ${results.length > shown ? `<a class="btn btn-row" href="${link(params, { more: '1' })}">Show all ${results.length}</a>` : ''}`;
+  paintOpenLines(out);
 
   const locate = () => {
     if (!navigator.geolocation) { alert('This browser can\'t share your location. You can pick a suburb instead.'); return; }

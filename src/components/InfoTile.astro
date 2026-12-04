@@ -1,6 +1,7 @@
 ---
 // One kind of information on a place (Information, Take note or Warning): a tile with the kind's coloured
-// icon, word and count, which opens to show its entries. Each entry is its title, then " · " and any details.
+// icon and word, the first entry's title under it (so the closed tile says what's inside) and "+N more"
+// when there are others. It opens to show every entry. Each entry is its title, then " · " and any details.
 // Details typed over more than one line show under the title instead, with their line breaks kept.
 import Icon from './Icon.astro';
 import { INFO_KINDS } from '../lib/strapi.js';
@@ -10,8 +11,8 @@ const k = INFO_KINDS[kind];
 <details class={`info-group info-${kind}`}>
   <summary>
     <Icon name={k.icon} />
-    <span class="info-kind">{k.label}</span>
-    <span class="info-count">{notes.length}</span>
+    <span class="info-sum"><span class="info-kind">{k.label}</span><span class="info-first">{notes[0].title}</span></span>
+    {notes.length > 1 && <span class="info-count">+{notes.length - 1} more</span>}
     <Icon name="chevron-down" class="info-chev" />
   </summary>
   <ul class="info-list">

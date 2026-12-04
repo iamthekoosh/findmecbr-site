@@ -1,17 +1,19 @@
 ---
 // A place in a list. The whole head is a tile to the place page: the logo on the left, and beside it the
-// name, category · where, and the confidence tag. Under it: the short description.
+// name, category · where, the confidence tag and, when the place has hours, a live open line
+// ("Open now · Until 10pm", filled in the browser). Under it: the short description.
 // Lists stay short: no action buttons or checked date here. Both are on the place page.
-// compact: a smaller tile with no short description or places inside (a brand's other branches).
+// compact: a smaller tile with no short description or places inside (a brand's other branches, places nearby).
+// km: a distance to add after the address, such as "0.4 km" (places nearby).
 import Icon from './Icon.astro';
 import StatusTag from './StatusTag.astro';
-const { place, showCentre = true, showChildren = true, compact = false } = Astro.props;
+const { place, showCentre = true, showChildren = true, compact = false, km = null } = Astro.props;
 const kids = showChildren && !compact ? (place.children ?? []) : [];
 const where = [place.parent?.name ?? (place.centre && showCentre ? place.centre.name : null), place.suburb?.name].filter(Boolean).join(', ');
 const typeWhere = [place.category?.label, where].filter(Boolean).join(' · ');
 // A compact tile shows the street address and suburb instead (category · where when there's no address).
 const address = [place.address, place.suburb?.name].filter(Boolean).join(', ');
-const sub = compact && place.address ? address : typeWhere;
+const sub = [compact && place.address ? address : typeWhere, km != null ? `${km.toFixed(1)} km` : ''].filter(Boolean).join(' · ');
 const initials = place.name.split(/\s+/).filter((w) => /^[A-Za-z]/.test(w)).slice(0, 2).map((w) => w[0].toUpperCase()).join('');
 ---
 <article class:list={['card', { 'card-compact': compact }]}>
@@ -21,6 +23,7 @@ const initials = place.name.split(/\s+/).filter((w) => /^[A-Za-z]/.test(w)).slic
       <span class="name">{place.name}</span>
       {sub && <span class="card-sub">{sub}</span>}
       <span class="card-meta"><StatusTag status={place.postStatus} /></span>
+      {place.hours?.length > 0 && <span class="card-open" data-open={JSON.stringify(place.hours)} data-exceptions={JSON.stringify(place.exceptions ?? [])} hidden></span>}
     </span>
     <Icon name="chevron-right" />
   </a>
@@ -36,3 +39,8 @@ const initials = place.name.split(/\s+/).filter((w) => /^[A-Za-z]/.test(w)).slic
     </div>
   )}
 </article>
+
+<script>
+  import { startOpenLines } from '../lib/open-line.js';
+  startOpenLines();
+</script>

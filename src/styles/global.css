@@ -58,6 +58,7 @@ label{display:grid;gap:4px;font-weight:600}
 .utils,.social-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .btn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:var(--tap-button);padding:6px 4px;border:2px solid var(--color-brand);border-radius:var(--radius);background:transparent;color:var(--color-brand);font:700 14px/20px var(--font-body);text-align:center;text-decoration:none;cursor:pointer}
 .btn:active{background:var(--color-line)}
+.btn[hidden]{display:none}
 .socials{margin-top:12px}
 .socials-head{margin:0 0 6px;font:700 16px/22px var(--font-body);color:var(--color-text)}
 .btn .handle{font-weight:400;font-size:14px;line-height:20px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -260,7 +261,9 @@ label{display:grid;gap:4px;font-weight:600}
 .info-group summary::-webkit-details-marker{display:none}
 .info-group .ic{width:22px;height:22px}
 .info-kind{font:700 16px/22px var(--font-body)}
-.info-count{min-width:22px;padding:0 6px;border-radius:999px;background:color-mix(in srgb,currentColor 14%,transparent);font:700 14px/20px var(--font-body);text-align:center}
+.info-sum{display:grid;min-width:0}
+.info-first{font:400 16px/22px var(--font-body);color:var(--color-text);overflow-wrap:break-word}
+.info-count{flex:none;min-width:22px;padding:0 8px;border-radius:999px;background:color-mix(in srgb,currentColor 14%,transparent);font:700 14px/20px var(--font-body);text-align:center}
 .info-group .info-chev{margin-left:auto;width:20px;height:20px;color:var(--color-text);transition:transform var(--motion-base) var(--motion-ease)}
 .info-group[open] .info-chev{transform:rotate(180deg)}
 .info-list{display:grid;gap:8px;margin:0;padding:0 12px 12px 42px;list-style:none;font:400 16px/22px var(--font-body);color:var(--color-text);overflow-wrap:break-word}
@@ -452,3 +455,29 @@ html:not(.js) .theme{display:none}
 .live-limited .live-tag{color:var(--color-info)}
 /* Information details typed over several lines: under the title, line breaks kept. */
 .info-lines{display:block;margin-top:4px;white-space:pre-line}
+
+/* Open line on result cards: the state word in its colour, then the next change in the text colour. */
+.card-open{display:block;font-size:16px;line-height:22px;color:var(--color-text)}
+.card-open[hidden]{display:none}
+.card-open b{font-weight:700}
+.card-open[data-state="open"] b{color:var(--color-confirmed)}
+.card-open[data-state="closing"] b,.card-open[data-state="opening"] b{color:var(--color-warning)}
+.card-open[data-state="closed"] b{color:var(--color-error)}
+.card-main .card-open{margin-top:4px}
+
+/* Bottom action bar on place pages: Call, Directions and Website, styled like the top menu. It slides up
+   once the page's own buttons have scrolled away. */
+.actionbar{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--color-bg);border-top:2px solid var(--color-brand);padding:10px 0 max(10px,env(safe-area-inset-bottom));transform:translateY(110%);transition:transform var(--motion-base) var(--motion-ease)}
+.actionbar[hidden]{display:none}
+.actionbar.show{transform:none}
+.actionbar-in{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px;max-width:560px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left))}
+.actionbar a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:var(--tap-button);border:1px solid var(--color-border);border-radius:var(--radius);background:var(--color-surface);color:var(--color-text);font:600 14px/20px var(--font-body);text-decoration:none}
+.actionbar a .ic{color:var(--color-brand)}
+.actionbar a:active{background:var(--color-line)}
+body.has-actionbar{padding-bottom:calc(var(--tap-button) + 24px + env(safe-area-inset-bottom))}
+@media (prefers-reduced-motion:reduce){.actionbar{transition:none}}
+
+/* Small map under Where on a place page. */
+.placemap{height:200px;margin-top:10px;border:1px solid var(--color-line);border-radius:var(--radius);overflow:hidden;background:var(--color-line)}
+.placemap[hidden]{display:none}
+.placemap .maplibregl-ctrl-attrib{font-size:11px;line-height:16px}

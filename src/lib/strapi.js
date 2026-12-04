@@ -6,6 +6,10 @@ import os from 'node:os';
 import path from 'node:path';
 import { shapeTileSet, tileSetsFor, inheritFacts } from './format.js';
 import { loadFuel, applyFuel } from './fuel.js';
+import { kmBetween } from './search.js';
+
+// How far "More [Cafes] Nearby" on a place page looks.
+const NEARBY_KM = 5;
 
 const BASE = (process.env.STRAPI_URL || 'http://localhost:1337').replace(/\/$/, '');
 
@@ -315,6 +319,19 @@ function finish(site) {
   for (const p of site.places) p.children = site.places.filter((c) => c.parent?.slug === p.slug);
   // Other published branches of the same brand.
   for (const p of site.places) p.branches = p.brand ? site.places.filter((o) => o !== p && o.brand?.id === p.brand.id) : [];
+  // More of the same category nearby: up to 3 other places within 5 km, nearest first. Places already
+  // shown on the page (its branches, the places inside it and the place it's inside) are left out.
+  for (const p of site.places) {
+    p.nearby = [];
+    if (p.lat == null || !p.category) continue;
+    const shown = new Set([p, ...p.branches, ...p.children]);
+    p.nearby = site.places
+      .filter((o) => !shown.has(o) && o.slug !== p.parent?.slug && o.lat != null && o.category?.slug === p.category.slug)
+      .map((o) => ({ place: o, km: kmBetween(p.lat, p.lng, o.lat, o.lng) }))
+      .filter((n) => n.km <= NEARBY_KM)
+      .sort((a, b) => a.km - b.km)
+      .slice(0, 3);
+  }
   // Prices into the fuel tiles of stations with a FuelCheck code, before tiles are inherited or grouped.
   applyFuel(site.places, site.fuelData);
   // A place inside another place, a place group or a centre inherits its tiles (only published parents count).
@@ -346,6 +363,8 @@ export function publicData(site) {
       id: p.id, slug: p.slug, name: p.name, status: p.postStatus, cat: p.category?.slug ?? null, type: p.locationType, sub: p.suburb?.slug ?? null, subName: p.suburb?.name ?? '',
       centre: p.centre?.name ?? null, lat: p.lat, lng: p.lng, areas: p.serviceAreas.map((a) => a.slug), short: p.short, phone: p.phone, website: p.website,
       checked: p.checkedAt, hours: days(p.hours), logo: p.logo?.src ?? null,
+      // Hours exceptions still to come, for the open line on result cards.
+      ...(() => { const today = new Date().toISOString().slice(0, 10); const ex = p.exceptions.filter((x) => x.date >= today).map(({ date, closed, opens, closes }) => ({ date, closed, opens, closes })); return ex.length ? { ex } : {}; })(),
       facts: Object.fromEntries(p.facts.filter((f) => f.group === 'feature').map((f) => [f.slug, 1])),
       // Tiles a child place only has because its parent place has them. Tile searches leave these out.
       ...(() => { const pf = p.facts.filter((f) => f.fromParent && f.group === 'feature').map((f) => f.slug); return pf.length ? { parentFacts: pf } : {}; })(),
