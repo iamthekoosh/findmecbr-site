@@ -4,10 +4,10 @@
 import Base from '../layouts/Base.astro';
 import SearchBox from '../components/SearchBox.astro';
 import CategoryTiles from '../components/CategoryTiles.astro';
-import { loadSite } from '../lib/strapi.js';
+import { loadSite, inCategory } from '../lib/strapi.js';
 
 const site = await loadSite();
-const count = (slug) => site.places.filter((p) => p.category?.slug === slug).length;
+const count = (slug) => site.places.filter((p) => inCategory(p, slug)).length;
 const shown = site.categories.filter((c) => c.active).map((c) => ({ ...c, count: count(c.slug) })).filter((c) => c.count > 0)
   .sort((x, y) => x.plural.localeCompare(y.plural));
 const href = (c) => `/search/?cat=${c.slug}`;

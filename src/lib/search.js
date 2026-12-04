@@ -104,7 +104,7 @@ export function search(params, site, opts = {}) {
   const isService = cond.cat && cats[cond.cat].kind === 'service';
 
   const eligible = site.places.filter((p) => {
-    if (cond.cat && p.cat !== cond.cat) return false;
+    if (cond.cat && p.cat !== cond.cat && !(p.cats ?? []).includes(cond.cat)) return false;
     // Several ideas can be combined, e.g. with-kids,outdoors. A place must fit all of them.
     if (cond.occ && !cond.occ.split(',').every((o) => p.occ.includes(o))) return false;
     if (cond.words.length && !cond.cat && !cond.occ) {

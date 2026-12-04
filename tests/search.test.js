@@ -91,3 +91,9 @@ test('near me lists services that come to you after places with a distance', () 
   const origin = { lat: -35.346, lng: 149.038, suburb: 'rivett' };
   assert.deepEqual(search({ near: '1' }, site, { origin }).results.map((p) => p.slug), ['b-cafe', 'a-cafe', 'spark']);
 });
+
+test('a place is found under its other categories too', () => {
+  const club = { slug: 'club', name: 'The Club', cat: 'pub-club', cats: ['cafe'], type: 'physical', sub: 'weston', lat: -35.336, lng: 149.059, areas: [], short: '', phone: '1', website: '', hours: [], facts: {}, occ: [] };
+  const withClub = { ...site, places: [...site.places, club] };
+  assert.ok(search({ cat: 'cafe' }, withClub).results.some((p) => p.slug === 'club'));
+});

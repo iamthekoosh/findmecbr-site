@@ -4,7 +4,7 @@
 import Base from '../layouts/Base.astro';
 import Icon from '../components/Icon.astro';
 import CategoryTiles from '../components/CategoryTiles.astro';
-import { loadSite } from '../lib/strapi.js';
+import { loadSite, inCategory } from '../lib/strapi.js';
 import { titleCase } from '../lib/format.js';
 
 const QUESTIONS = [
@@ -20,7 +20,7 @@ const groups = QUESTIONS
   .map(([key, label]) => ({ label, tags: site.tags.filter((t) => t.active && t.group === 'occasion' && t.question === key).map((t) => ({ t, n: placeCount(t.slug) })).filter((x) => x.n > 0) }))
   .filter((g) => g.tags.length > 0);
 const venues = site.categories.filter((c) => c.active && c.kind === 'venue')
-  .map((c) => ({ ...c, count: site.places.filter((p) => p.category?.slug === c.slug).length }))
+  .map((c) => ({ ...c, count: site.places.filter((p) => inCategory(p, c.slug)).length }))
   .filter((c) => c.count > 0)
   .sort((x, y) => x.plural.localeCompare(y.plural));
 ---

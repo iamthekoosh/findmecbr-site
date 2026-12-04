@@ -326,7 +326,7 @@ function finish(site) {
     if (p.lat == null || !p.category) continue;
     const shown = new Set([p, ...p.branches, ...p.children]);
     p.nearby = site.places
-      .filter((o) => !shown.has(o) && o.slug !== p.parent?.slug && o.lat != null && o.category?.slug === p.category.slug)
+      .filter((o) => !shown.has(o) && o.slug !== p.parent?.slug && o.lat != null && inCategory(o, p.category.slug))
       .map((o) => ({ place: o, km: kmBetween(p.lat, p.lng, o.lat, o.lng) }))
       .filter((n) => n.km <= NEARBY_KM)
       .sort((a, b) => a.km - b.km)
@@ -360,7 +360,9 @@ export function publicData(site) {
     tags: site.tags.filter((t) => t.active).map(({ slug, label, group, question, icon }) => ({ slug, label, group, question, icon })),
     synonyms: site.synonyms,
     places: site.places.map((p) => ({
-      id: p.id, slug: p.slug, name: p.name, status: p.postStatus, cat: p.category?.slug ?? null, type: p.locationType, sub: p.suburb?.slug ?? null, subName: p.suburb?.name ?? '',
+      id: p.id, slug: p.slug, name: p.name, status: p.postStatus, cat: p.category?.slug ?? null,
+      // Other categories it's listed under, when it has any.
+      ...(p.otherCategories.length ? { cats: p.otherCategories.map((c) => c.slug) } : {}), type: p.locationType, sub: p.suburb?.slug ?? null, subName: p.suburb?.name ?? '',
       centre: p.centre?.name ?? null, lat: p.lat, lng: p.lng, areas: p.serviceAreas.map((a) => a.slug), short: p.short, phone: p.phone, website: p.website,
       checked: p.checkedAt, hours: days(p.hours), logo: p.logo?.src ?? null,
       // Hours exceptions still to come, for the open line on result cards.
@@ -373,9 +375,13 @@ export function publicData(site) {
   };
 }
 
+// Whether a place belongs in a category's lists: its main category, or one of its other categories
+// (such as a club that also counts as a restaurant). Cards still show the main category.
+export const inCategory = (p, slug) => p.category?.slug === slug || (p.otherCategories ?? []).some((c) => c.slug === slug);
+
 // Places in one category for one suburb. Services count when they confirmed they serve the suburb.
 export function placesFor(site, suburb, category) {
-  return site.places.filter((p) => p.category?.slug === category.slug && (
+  return site.places.filter((p) => inCategory(p, category.slug) && (
     category.kind === 'service'
       ? p.serviceAreas.some((a) => a.slug === suburb.slug) || p.suburb?.slug === suburb.slug
       : p.suburb?.slug === suburb.slug));
@@ -384,7 +390,7 @@ export function placesFor(site, suburb, category) {
 // Places in one category across a district, optionally of one class. A service counts if it serves any suburb in the district.
 export function placesInDistrict(site, district, category, placeClass = null) {
   const subs = new Set(site.suburbs.filter((x) => x.district?.slug === district.slug).map((x) => x.slug));
-  return site.places.filter((p) => p.category?.slug === category.slug && (!placeClass || p.placeClass === placeClass) && (
+  return site.places.filter((p) => inCategory(p, category.slug) && (!placeClass || p.placeClass === placeClass) && (
     subs.has(p.suburb?.slug) || (category.kind === 'service' && p.serviceAreas.some((x) => subs.has(x.slug)))));
 }
 
