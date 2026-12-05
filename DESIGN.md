@@ -237,9 +237,9 @@ A muted, outdoorsy palette: eucalyptus green on warm paper, with dry-grass neutr
 - **Headline** (700, 19/24px): sub-headings (h3), category group names and action-tile labels.
 - **Body** (400, 16/25px): default text, every paragraph (16px is the floor for `p`), inputs and buttons.
 - **Body small** (400, 15/22px): supporting text, fact tiles, hours, notices. The smallest size for sentences.
-- **Label small** (Atkinson 400, 14/18px): the line under a tile or button label (provider on action tiles, phone number, row-tile subtitles, footer extras).
+- **Label small** (Atkinson 400, 14/18px): the line under a tile or button label (provider on action tiles, phone number, row-tile subtitles, footer extras). Source credits under live data and statistics (FuelCheck, ABS) use it too, at 14/20px: the one place a sentence goes below 15px, by the owner's choice (5 Dec 2026).
 - **Label** (Mono 400, 13/23px): facts on cards.
-- **Stamp** (Mono 400, 12/17px): checked dates, counts and the Sponsored label. Short labels only.
+- **Stamp** (Mono 400, 12/17px): checked dates, counts, the Sponsored label, and the note at the foot of live and stat tiles ("Last change: 16 Nov", "ABS Census, 2021"). Short labels only.
 - **Separator** (19px): the "›" between breadcrumb links.
 
 ### Named Rules
