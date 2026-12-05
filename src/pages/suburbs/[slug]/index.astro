@@ -4,6 +4,8 @@ import Base from '../../../layouts/Base.astro';
 import Icon from '../../../components/Icon.astro';
 import Crumbs from '../../../components/Crumbs.astro';
 import CategoryRows from '../../../components/CategoryRows.astro';
+import CategoryTiles from '../../../components/CategoryTiles.astro';
+import CatViewSwitch from '../../../components/CatViewSwitch.astro';
 import PageSection from '../../../components/PageSection.astro';
 import { loadSite, placesFor, STAGE, CLASSES } from '../../../lib/strapi.js';
 import { hideListedChildren, titleCase, paragraphs } from '../../../lib/format.js';
@@ -23,7 +25,8 @@ const servicing = site.places.filter((p) => p.suburb?.slug !== suburb.slug && p.
 const centres = site.centres.filter((c) => c.suburb?.slug === suburb.slug);
 // One row per category with places for this suburb: based here, or a service that confirmed it serves here.
 // A place inside another place on this page shows on its parent's card instead of on its own.
-const allTabs = site.categories.map((c) => ({ c, places: placesFor(site, suburb, c) }));
+// Switched-off categories stay hidden, as on district pages (and they have no category page to link to).
+const allTabs = site.categories.filter((c) => c.active).map((c) => ({ c, places: placesFor(site, suburb, c) }));
 const onPage = allTabs.flatMap((t) => t.places);
 const tabs = allTabs.map((t) => ({ ...t, places: hideListedChildren(t.places, onPage) })).filter((t) => t.places.length > 0)
   .sort((x, y) => x.c.plural.localeCompare(y.c.plural));
@@ -72,6 +75,9 @@ const noindex = !suburb.live || here.length + servicing.length === 0;
       </PageSection>
     ) : STAGE === "alpha" && <div class="desc-box empty-box">Description of {suburb.name} coming soon</div>}
 
+    {sections.length > 0 && <CatViewSwitch />}
+    <div class="cat-view-tiles"><CategoryTiles list={tabs.map((t) => ({ ...t.c, count: t.places.length }))} href={(c) => `/suburbs/${suburb.slug}/${c.slug}/`} /></div>
+    <div class="cat-view-rows">
     {sections.map((sec) => {
       // A place in two categories is counted once.
       const total = new Set(sec.list.flatMap((c) => c.places.map((p) => p.slug))).size;
@@ -81,6 +87,7 @@ const noindex = !suburb.live || here.length + servicing.length === 0;
         </PageSection>
       );
     })}
+    </div>
 
     {here.length + servicing.length === 0 && (
       <p class="empty">We haven't checked any places in {suburb.name} yet. Listings appear here once they've been checked.</p>

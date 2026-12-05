@@ -33,8 +33,8 @@ const themes = [
   <head>
     <meta charset="utf-8" />
     <script is:inline>
-      // Runs before the page paints, so a saved Light or Dark choice doesn't flash the other colours.
-      (function(){var d=document.documentElement;d.classList.add('js');try{var t=localStorage.getItem('theme');if(t==='light'||t==='dark')d.dataset.theme=t}catch(e){}})();
+      // Runs before the page paints, so a saved Light or Dark choice (or Tiles view) doesn't flash the other one.
+      (function(){var d=document.documentElement;d.classList.add('js');try{var t=localStorage.getItem('theme');if(t==='light'||t==='dark')d.dataset.theme=t;if(localStorage.getItem('catView')==='tiles')d.dataset.catView='tiles'}catch(e){}})();
     </script>
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>{fullTitle}</title>

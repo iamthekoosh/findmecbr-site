@@ -498,3 +498,8 @@ body.has-actionbar{padding-bottom:calc(var(--tap-button) + 24px + env(safe-area-
 @media (max-width:359px){.card:not(.card-compact){--logo-w:72px}}
 .card-short{display:block;margin-top:2px;font:400 16px/22px var(--font-body);color:var(--color-text)}
 .card-side+.card-kids{margin-left:calc(var(--logo-w) + 14px)}
+/* District and suburb pages: List (default, and without JavaScript) or Tiles, from CatViewSwitch. */
+.cat-view-switch{margin-bottom:12px}
+html:not([data-cat-view="tiles"]) .cat-view-tiles,html[data-cat-view="tiles"] .cat-view-rows{display:none}
+.cat-view-rows{display:contents}
+.cat-view-tiles .grid.grid{grid-template-columns:repeat(2,minmax(0,1fr))}

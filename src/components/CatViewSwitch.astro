@@ -1,0 +1,29 @@
+---
+// District and suburb pages: show categories as a list (rows that open their listings) or as tiles
+// (the earlier look: one grid of category tiles A to Z with a count, no class sections or group dropdowns, each opening its category page). The choice is kept in this
+// browser only. Without JavaScript the switch is hidden and the list shows. Looks like the Colours switch.
+import Icon from './Icon.astro';
+const views = [
+  { value: 'rows', icon: 'list', label: 'List' },
+  { value: 'tiles', icon: 'layout-grid', label: 'Tiles' },
+];
+---
+<div class="theme cat-view-switch" role="group" aria-labelledby="cat-view-label">
+  <span class="theme-label" id="cat-view-label">Show categories as</span>
+  <div class="theme-opts">
+    {views.map((v) => <button type="button" data-cat-view-pick={v.value} aria-pressed={v.value === 'rows' ? 'true' : 'false'}><Icon name={v.icon} />{v.label}</button>)}
+  </div>
+</div>
+
+<script>
+  const root = document.documentElement;
+  const picks = document.querySelectorAll<HTMLButtonElement>('[data-cat-view-pick]');
+  const show = (v: string) => picks.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.catViewPick === v)));
+  show(root.dataset.catView || 'rows');
+  picks.forEach((b) => b.addEventListener('click', () => {
+    const v = b.dataset.catViewPick!;
+    if (v === 'tiles') root.dataset.catView = v; else delete root.dataset.catView;
+    try { if (v === 'tiles') localStorage.setItem('catView', v); else localStorage.removeItem('catView'); } catch {}
+    show(v);
+  }));
+</script>

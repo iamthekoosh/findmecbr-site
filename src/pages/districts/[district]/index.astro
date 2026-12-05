@@ -5,6 +5,8 @@ import Base from '../../../layouts/Base.astro';
 import Icon from '../../../components/Icon.astro';
 import PhotoCarousel from '../../../components/PhotoCarousel.astro';
 import CategoryRows from '../../../components/CategoryRows.astro';
+import CategoryTiles from '../../../components/CategoryTiles.astro';
+import CatViewSwitch from '../../../components/CatViewSwitch.astro';
 import PageSection from '../../../components/PageSection.astro';
 import { loadSite, districtSections, placesInDistrict, groupCategories, STAGE } from '../../../lib/strapi.js';
 import { CENTRE_TYPES, hideListedChildren, titleCase } from '../../../lib/format.js';
@@ -37,6 +39,10 @@ const sections = districtSections(site, district).map((sec) => ({
   }).filter((c) => c.count > 0),
 }));
 // Sections with nothing checked yet. On the alpha they're named in one line, not shown as empty boxes.
+// Tiles view: every category once, A to Z, with no class sections. Each opens its category page in the first class it's in.
+// shortcut: a category in two classes links to the first class's page only; add a district-wide category page if that happens.
+const tileList = [...new Map(sections.flatMap((sec) => sec.list.map((c) => [c.slug, { ...c, sectionKey: sec.key }])).reverse()).values()]
+  .sort((a, b) => a.plural.localeCompare(b.plural));
 const emptySections = sections.filter((sec) => sec.list.length === 0);
 const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 // A section's five categories with the most listings (ties in the order the rows show them), then "+ more" when there are others.
@@ -52,7 +58,10 @@ const listWords = (w) => (w.length > 1 ? `${w.slice(0, -1).join(', ')} and ${w.a
 
   <PhotoCarousel photos={district.photos ?? []} name={district.name} placeholder={alpha} />
 
+  {sections.some((sec) => sec.list.length > 0) && <CatViewSwitch />}
   <div class="page-secs">
+    <div class="cat-view-tiles"><CategoryTiles list={tileList} href={(c) => `/districts/${district.slug}/${c.sectionKey}/${c.slug}/`} /></div>
+    <div class="cat-view-rows">
     {sections.filter((sec) => sec.list.length > 0).map((sec, i) => {
       // A place in two categories is counted once.
       const total = new Set(sec.list.flatMap((c) => c.places.map((p) => p.slug))).size;
@@ -62,6 +71,7 @@ const listWords = (w) => (w.length > 1 ? `${w.slice(0, -1).join(', ')} and ${w.a
         </PageSection>
       );
     })}
+    </div>
     {alpha && emptySections.length > 0 && (
       <p class="empty">Still being checked: {listWords(emptySections.map((sec) => sec.title))}. They appear here once places in them have been checked.</p>
     )}
