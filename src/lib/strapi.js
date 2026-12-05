@@ -6,6 +6,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { shapeTileSet, tileSetsFor, inheritFacts } from './format.js';
 import { loadFuel, applyFuel } from './fuel.js';
+import { loadAbs, addAbsStats } from './abs.js';
 import { kmBetween } from './search.js';
 
 // How far "More [Cafes] Nearby" on a place page looks.
@@ -245,6 +246,7 @@ export async function loadSite() {
   if (process.env.SITE_SAMPLE === '1') {
     const sample = JSON.parse(fs.readFileSync(path.join(process.cwd(), 'src', 'lib', 'sample-site.json'), 'utf8'));
     cached = { ...sample, places: sample.places.map(shapePlace), tileSets: (sample.tileSets ?? []).map(shapeTileSet), fuelData: loadFuel(true) };
+    addAbsStats(cached.suburbs, await loadAbs());
     return finish(cached);
   }
   const [districts, suburbs, centres, categories, places, tags, synonyms, tileSets, groups] = await Promise.all([
@@ -306,6 +308,7 @@ export async function loadSite() {
     synonyms: synonyms.map((x) => ({ term: x.term, category: x.category?.slug ?? null, suburb: x.suburb?.slug ?? null, tag: x.tag?.slug ?? null })),
     fuelData: loadFuel(),
   };
+  addAbsStats(cached.suburbs, await loadAbs());
   return finish(cached);
 }
 

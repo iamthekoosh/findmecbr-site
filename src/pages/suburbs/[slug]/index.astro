@@ -60,6 +60,9 @@ const noindex = !suburb.live || here.length + servicing.length === 0;
     {suburb.stats?.length > 0 && (
       <PageSection icon="chart-column" title={`${suburb.name} at a Glance`}>
         <ul class="stat-tiles">{suburb.stats.map((x) => <StatTile stat={x} />)}</ul>
+        {suburb.stats.some((x) => x.abs) && (
+          <p class="fuel-credit">Census figures from the <a href="https://www.abs.gov.au/" rel="noopener">Australian Bureau of Statistics</a>, 2021 Census, licensed under <a href="https://creativecommons.org/licenses/by/4.0/" rel="noopener">CC BY 4.0</a>. Selected and reformatted by Find Me CBR.</p>
+        )}
       </PageSection>
     )}
 
