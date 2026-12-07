@@ -2,23 +2,22 @@
 // The live open status as a dropdown: the closed row says "Open now", "Closing in 20 mins",
 // "Opening in 15 mins" or "Closed" with the next change, and opening it shows the week's hours
 // with today picked out. The status is worked out in the visitor's browser, so it stays right
-// between site rebuilds. Without JavaScript it reads "Opening hours" and still opens.
+// between site rebuilds. Without JavaScript, or with only start-only sessions, it reads the hours title ("Opening Times" unless the place sets its own) and still opens.
 import Icon from './Icon.astro';
 import { weekHours, shortDate, clock } from '../lib/format.js';
-const { hours = [], exceptions = [], closedDays = [] } = Astro.props;
+const { hours = [], exceptions = [], closedDays = [], title = 'Opening Times' } = Astro.props;
 const week = weekHours(hours, closedDays);
-const DAY_INDEX = [1, 2, 3, 4, 5, 6, 0]; // weekHours lists Monday first.
 ---
 {hours.length > 0 && (
   <details class="live" data-live data-hours={JSON.stringify(hours)} data-exceptions={JSON.stringify(exceptions)}>
     <summary>
       <span class="live-now" aria-live="polite">
-        <span class="live-tag">Opening hours</span><span class="live-detail"></span>
+        <span class="live-tag">{title}</span><span class="live-detail"></span>
       </span>
       <Icon name="chevron-down" class="live-chev" />
     </summary>
     <dl class="hours live-hours">
-      {week.map((h, i) => <><dt data-day={DAY_INDEX[i]}>{h.day}</dt><dd data-day={DAY_INDEX[i]}>{h.labelled ? h.lines.map((l) => <span class="hours-line">{l}</span>) : h.text}</dd></>)}
+      {week.map((h) => <><dt data-day={h.num}>{h.day}</dt><dd data-day={h.num}>{h.labelled ? h.lines.map((l) => <span class="hours-line">{l}</span>) : h.text}</dd></>)}
     </dl>
     {exceptions.length > 0 && (
       <ul class="muted live-exceptions">{exceptions.map((x) => <li>{shortDate(x.date)}: {x.closed ? 'Closed' : `${clock(x.opens)} to ${clock(x.closes)}`}{x.note && ` (${x.note})`}</li>)}</ul>

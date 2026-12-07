@@ -100,7 +100,7 @@ const hasFacts = goodFor.length + otherSets.length + features.length + inherited
     </p>
   ) : (!isContainer || hours.length > 0) && (
     hours.length > 0
-      ? <LiveStatus hours={place.hours} exceptions={place.exceptions} closedDays={place.closedDays} />
+      ? <LiveStatus hours={place.hours} exceptions={place.exceptions} closedDays={place.closedDays} title={place.hoursTitle} />
       : <p class="live live-unknown"><Icon name="clock" /><span>Hours not confirmed yet. Check with the business before you go.</span></p>
   )}
 

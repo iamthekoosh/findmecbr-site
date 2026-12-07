@@ -24,10 +24,9 @@ export function timeText(h, m = 0) {
   return `${hh % 12 || 12}:${String(m).padStart(2, '0')} ${hh < 12 ? 'am' : 'pm'}`;
 }
 
-// One row per weekday, Monday first. A day switched to Closed in Strapi says "Closed". When a place has
-// some open hours, a day with none also says "Closed" (owner's rule, 30 Nov 2026: unconfirmed days are
-// taken as closed, which matches the live status). Only a place with no open hours at all says "Hours not
-// confirmed" on its other days. Returns [] when nothing is recorded.
+// One row per weekday with an entry, Monday first. A day switched to Closed in Strapi says "Closed".
+// A day with no entry is left out (owner, 7 Dec 2026; from 30 Nov it said "Closed"). Returns [] when
+// nothing is recorded.
 // closedDays: day numbers (0 = Sunday) marked closed. Open sessions on the same day win.
 // A session with a label (a church's "Morning service") reads "9:00 am to 10:00 am · Morning service". lines has
 // one entry per session, and labelled says whether any has a label, so a day of named sessions can show
@@ -35,15 +34,14 @@ export function timeText(h, m = 0) {
 export function weekHours(hours, closedDays = []) {
   if (!hours?.length && !closedDays.length) return [];
   const order = [1, 2, 3, 4, 5, 6, 0];
-  const hasOpenHours = Boolean(hours?.length);
-  return order.map((day) => {
+  return order.filter((day) => closedDays.includes(day) || (hours ?? []).some((h) => h.day === day)).map((day) => {
     const sessions = (hours ?? []).filter((h) => h.day === day);
     const lines = sessions.map((s) => {
       const time = s.opens === '00:00' && s.closes === '24:00' ? '24 hours' : s.closes ? `${clock(s.opens)} to ${clock(s.closes)}` : clock(s.opens);
       return s.label ? `${time} · ${s.label}` : time;
     });
-    const text = lines.length ? lines.join(', ') : closedDays.includes(day) || hasOpenHours ? 'Closed' : 'Hours not confirmed';
-    return { day: DAY_NAMES[day], text, lines: lines.length ? lines : [text], labelled: sessions.some((s) => s.label) };
+    const text = lines.length ? lines.join(', ') : 'Closed';
+    return { day: DAY_NAMES[day], num: day, text, lines: lines.length ? lines : [text], labelled: sessions.some((s) => s.label) };
   });
 }
 

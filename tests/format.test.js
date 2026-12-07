@@ -16,17 +16,9 @@ test('times read plainly', () => {
   assert.equal(clock('24:00'), '12:00 am');
 });
 
-test('with only Closed days and no open hours, the other days stay not confirmed', () => {
-  const week = Object.fromEntries(weekHours([], [0]).map((d) => [d.day, d.text]));
-  assert.equal(week.Sunday, 'Closed');
-  assert.equal(week.Monday, 'Hours not confirmed');
-});
-
-test('missing days show Closed when a place has some open hours', () => {
-  const rows = weekHours([{ day: 1, opens: '07:00', closes: '15:00' }]);
-  assert.equal(rows[0].day, 'Monday');
-  assert.equal(rows[0].text, '7:00 am to 3:00 pm');
-  assert.equal(rows[1].text, 'Closed');
+test('days with no entry are left out; days switched to Closed stay', () => {
+  assert.deepEqual(weekHours([], [0]).map((d) => [d.day, d.text]), [['Sunday', 'Closed']]);
+  assert.deepEqual(weekHours([{ day: 1, opens: '07:00', closes: '15:00' }]).map((d) => [d.day, d.text]), [['Monday', '7:00 am to 3:00 pm']]);
   assert.deepEqual(weekHours([]), []);
 });
 
@@ -37,7 +29,7 @@ test('labelled sessions read time then label, one per line', () => {
     { day: 0, opens: '18:00', closes: '19:00', label: '' },
     { day: 1, opens: '09:00', closes: '17:00', label: '' },
   ].sort((a, b) => a.day - b.day || a.opens.localeCompare(b.opens)));
-  const sunday = rows[6];
+  const sunday = rows.find((r) => r.day === 'Sunday');
   assert.deepEqual(sunday.lines, ['8:00 am to 9:00 am · Traditional service', '10:00 am to 11:30 am · Contemporary service', '6:00 pm to 7:00 pm']);
   assert.equal(sunday.labelled, true);
   assert.equal(rows[0].labelled, false);
@@ -264,7 +256,7 @@ test('a day switched to Closed shows as Closed, and has no sessions', () => {
   assert.deepEqual(p.closedDays, [0]);
   const week = Object.fromEntries(weekHours(p.hours, p.closedDays).map((d) => [d.day, d.text]));
   assert.equal(week.Sunday, 'Closed');
-  assert.equal(week.Tuesday, 'Closed');
+  assert.equal(week.Tuesday, undefined);
   assert.match(week.Monday, /9/);
 });
 
@@ -325,4 +317,13 @@ test('a session with no closing time shows its start time, and the place keeps i
   assert.equal(week.Sunday, '9:30 am · Morning service');
   const p = shapePlace({ ...raw, opening_hours: [{ weekday: 'sunday', open: true, opens_at: '09:30:00.000', closes_at: null, label: 'Morning service' }] });
   assert.deepEqual(p.hours.map((h) => [h.opens, h.closes]), [['09:30', '']]);
+});
+
+test('the hours title is the place\'s own, or Opening Times', () => {
+  assert.equal(shapePlace(raw).hoursTitle, 'Opening Times');
+  assert.equal(shapePlace({ ...raw, hours_title: ' Service Times ' }).hoursTitle, 'Service Times');
+});
+
+test('each week row carries its day number, since missing days are left out', () => {
+  assert.deepEqual(weekHours([{ day: 0, opens: '09:30', closes: '' }], [3]).map((d) => [d.day, d.num]), [['Wednesday', 3], ['Sunday', 0]]);
 });

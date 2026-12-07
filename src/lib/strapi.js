@@ -223,6 +223,8 @@ export function shapePlace(p) {
     closedDays: [...new Set((limitedHours(p) ? [] : p.opening_hours ?? []).filter((h) => h.open === false).map((h) => WEEKDAYS.indexOf(h.weekday)))].sort(),
     // Limited open times: "See website for class/session details" in place of the hours.
     hoursSeeWebsite: limitedHours(p),
+    // The heading on the hours, such as "Service Times". Shown until the live status (Open now) replaces it.
+    hoursTitle: p.hours_title?.trim() || 'Opening Times',
     exceptions: (limitedHours(p) ? [] : p.hours_exceptions ?? []).map((x) => ({ date: x.on_date, closed: x.closed, opens: x.opens_at?.slice(0, 5), closes: x.closes_at?.slice(0, 5), note: x.note ?? '' })),
     actions: (p.action_tiles ?? []).filter((t) => t.active && t.checked_at && /^https:\/\//.test(t.url ?? ''))
       .map((t) => ({ action: t.action, label: t.label, provider: t.provider, url: t.url })),
