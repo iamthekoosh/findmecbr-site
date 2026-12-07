@@ -199,7 +199,8 @@ export function shapePlace(p) {
     // The brand it's a branch of, such as ALDI. Brands have no page; the place lists the brand's other branches.
     brand: p.brand?.documentId ? { id: p.brand.documentId, name: p.brand.name, website: p.brand.website_url ?? '' } : null,
     centre: loc?.in_centre && loc?.centre ? { slug: loc.centre.slug, name: loc.centre.name } : null,
-    address: showAddress ? (loc?.public_address ?? '') : '',
+    // A level in a centre or mall goes first: "Level 1, Shop 12, Cooleman Court".
+    address: showAddress ? [loc?.level, loc?.public_address].filter(Boolean).join(', ') : '',
     postcode: loc?.postcode ?? '',
     state: loc?.state || 'ACT',
     lat: showAddress && loc?.lat != null ? Number(loc.lat) : null,

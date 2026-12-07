@@ -85,6 +85,12 @@ test('health listings never show an opinion', () => {
   assert.equal(shapePlace({ ...raw, is_health: true }).ourTake, '');
 });
 
+test('a level goes at the start of the address, and hides with it', () => {
+  const loc = { ...raw.location, show_public_address: true, public_address: 'Shop 12, Cooleman Court', level: 'Level 1' };
+  assert.equal(shapePlace({ ...raw, location: loc }).address, 'Level 1, Shop 12, Cooleman Court');
+  assert.equal(shapePlace({ ...raw, location: { ...loc, show_public_address: false } }).address, '');
+});
+
 test('a centre only counts when the switch is on', () => {
   const on = shapePlace({ ...raw, location: { ...raw.location, in_centre: true, centre: { slug: 'cooleman-court', name: 'Cooleman Court' } } });
   assert.equal(on.centre.name, 'Cooleman Court');
