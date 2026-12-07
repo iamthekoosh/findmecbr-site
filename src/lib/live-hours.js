@@ -31,7 +31,9 @@ function addDays(date, n) {
 
 // Returns null when there are no hours to go on, otherwise { state, text, detail }.
 // state: open | closing (under an hour left) | opening (opens within the hour) | closed
+// Start-only sessions (no closing time, such as church services) can't be open or closed, so they're left out.
 export function liveStatus(hours = [], exceptions = [], now) {
+  hours = hours.filter((h) => h.closes);
   if (!hours.length) return null;
   const t = now.minutes;
 

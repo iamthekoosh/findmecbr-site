@@ -39,7 +39,7 @@ export function weekHours(hours, closedDays = []) {
   return order.map((day) => {
     const sessions = (hours ?? []).filter((h) => h.day === day);
     const lines = sessions.map((s) => {
-      const time = s.opens === '00:00' && s.closes === '24:00' ? '24 hours' : `${clock(s.opens)} to ${clock(s.closes)}`;
+      const time = s.opens === '00:00' && s.closes === '24:00' ? '24 hours' : s.closes ? `${clock(s.opens)} to ${clock(s.closes)}` : clock(s.opens);
       return s.label ? `${time} · ${s.label}` : time;
     });
     const text = lines.length ? lines.join(', ') : closedDays.includes(day) || hasOpenHours ? 'Closed' : 'Hours not confirmed';

@@ -213,11 +213,12 @@ export function shapePlace(p) {
     // Rows saved before the switch existed have no value and count as open.
     // Limited open times (see below) replaces the hours, so none are kept: no "Open now" anywhere.
     hours: (limitedHours(p) ? [] : p.opening_hours ?? [])
-      .filter((h) => h.open !== false && (h.all_day || (h.opens_at && h.closes_at)))
+      // A session with no closing time (a church service) keeps closes empty: it shows its start time only.
+      .filter((h) => h.open !== false && (h.all_day || h.opens_at))
       // A 24 hours day is one session from midnight to midnight.
       .map((h) => (h.all_day
         ? { day: WEEKDAYS.indexOf(h.weekday), opens: '00:00', closes: '24:00', label: h.label?.trim() || '' }
-        : { day: WEEKDAYS.indexOf(h.weekday), opens: String(h.opens_at).slice(0, 5), closes: String(h.closes_at).slice(0, 5), label: h.label?.trim() || '' }))
+        : { day: WEEKDAYS.indexOf(h.weekday), opens: String(h.opens_at).slice(0, 5), closes: h.closes_at ? String(h.closes_at).slice(0, 5) : '', label: h.label?.trim() || '' }))
       .sort((a, b) => a.day - b.day || a.opens.localeCompare(b.opens)),
     closedDays: [...new Set((limitedHours(p) ? [] : p.opening_hours ?? []).filter((h) => h.open === false).map((h) => WEEKDAYS.indexOf(h.weekday)))].sort(),
     // Limited open times: "See website for class/session details" in place of the hours.

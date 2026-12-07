@@ -53,3 +53,10 @@ test('the week list shows "24 hours"', async () => {
   const w = weekHours([{ day: 1, opens: '00:00', closes: '24:00' }]);
   assert.equal(w[0].text, '24 hours');
 });
+
+test('start-only sessions (church services) give no open or closed status', () => {
+  const now = at('2026-11-22', 0, '09:45');
+  assert.equal(liveStatus([{ day: 0, opens: '09:30', closes: '' }], [], now), null);
+  // Alongside timed hours, only the timed ones count.
+  assert.equal(liveStatus([{ day: 0, opens: '09:30', closes: '' }, { day: 0, opens: '09:00', closes: '17:00' }], [], now).text, 'Open now');
+});

@@ -319,3 +319,10 @@ test('typed text becomes escaped paragraphs, keeping single line breaks', () => 
   assert.equal(paragraphs('One <b>&\nline\n\n\nTwo  '), '<p>One &lt;b&gt;&amp;<br>line</p><p>Two</p>');
   assert.equal(paragraphs(''), '');
 });
+
+test('a session with no closing time shows its start time, and the place keeps it', () => {
+  const week = Object.fromEntries(weekHours([{ day: 0, opens: '09:30', closes: '', label: 'Morning service' }]).map((d) => [d.day, d.text]));
+  assert.equal(week.Sunday, '9:30 am · Morning service');
+  const p = shapePlace({ ...raw, opening_hours: [{ weekday: 'sunday', open: true, opens_at: '09:30:00.000', closes_at: null, label: 'Morning service' }] });
+  assert.deepEqual(p.hours.map((h) => [h.opens, h.closes]), [['09:30', '']]);
+});
