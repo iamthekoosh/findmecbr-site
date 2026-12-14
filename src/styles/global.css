@@ -103,14 +103,13 @@ label{display:grid;gap:4px;font-weight:600}
 /* Suburb pages: each category is a slim row like a fact tile, and opens its listings underneath. */
 .cat-rows{display:grid;gap:6px}
 .cat-group>.cat-rows{padding:0 8px 8px}
-.cat-row>summary{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;align-items:center;gap:8px;min-height:var(--tap-chip);padding:8px 10px;border-radius:var(--radius);background:var(--color-surface);color:var(--color-text);cursor:pointer;list-style:none}
+.cat-row>summary{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:8px;min-height:var(--tap-chip);padding:8px 10px;border-radius:var(--radius);background:var(--color-surface);color:var(--color-text);cursor:pointer;list-style:none}
 .cat-row>summary::-webkit-details-marker{display:none}
 .cat-row>summary:active{background:var(--color-line)}
 .cat-row>summary .ic{width:22px;height:22px;color:var(--color-brand)}
 .cat-row>summary .cat-row-chev{width:20px;height:20px;color:var(--color-text);transition:transform var(--motion-base) var(--motion-ease)}
 .cat-row[open]>summary .cat-row-chev{transform:rotate(180deg)}
 .cat-row-name{font:700 16px/22px var(--font-body);overflow-wrap:break-word}
-.cat-row .count-badge{position:static;transform:none}
 .cat-row-body{display:grid;gap:8px;padding:8px 0 4px}
 /* District and suburb pages: every section (PageSection.astro) has an icon, the heading, a count line and a line under them, with clear space between sections. */
 .page-secs{display:grid;gap:32px}

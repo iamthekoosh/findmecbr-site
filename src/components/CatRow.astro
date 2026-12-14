@@ -1,5 +1,5 @@
 ---
-// One category on a suburb or district page: a slim row like a fact tile (icon, name, count, chevron).
+// One category on a suburb or district page: a slim row like a fact tile (icon, name, chevron). No count (owner, 14 Dec 2026).
 // Tapping it opens the category's listings right under it. The id is the rowId, or else the category
 // slug, so links such as /suburbs/weston/#cafe open it. With `open` (the only category in its group),
 // it starts open, so the listings show as soon as the group does.
@@ -7,13 +7,11 @@ import Icon from './Icon.astro';
 import PlaceCard from './PlaceCard.astro';
 
 const { category: c, open = false } = Astro.props;
-const places = (n) => (n === 1 ? 'place' : 'places');
 ---
 <details class="cat-row" id={c.rowId ?? c.slug} open={open}>
   <summary>
     <Icon name={c.icon || 'store'} />
     <span class="cat-row-name">{c.plural}</span>
-    <span class="count-badge">{c.count}<span class="sr-only"> {places(c.count)}</span></span>
     <Icon name="chevron-down" class="cat-row-chev" />
   </summary>
   <div class="cat-row-body">
