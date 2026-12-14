@@ -93,6 +93,29 @@ const hasFacts = goodFor.length + otherSets.length + features.length + inherited
   {place.ourTake && (
     <p class="take"><Icon name="message-square" /><span><b>Our take:</b> {place.ourTake}</span></p>
   )}
+  {/* Where comes before the opening times (owner, 14 Dec 2026). */}
+  {(place.address || place.serviceAreas.length > 0 || place.basedIn) && (
+    <section class="where" aria-label="Where">
+      <p class="where-line"><Icon name="map-pin" /><span>{
+        place.address ? `${place.address}, ${[place.suburb?.name, place.state || 'ACT', place.postcode].filter(Boolean).join(' ')}`
+        : place.basedIn ? `Based in ${place.basedIn}.`
+        : place.locationType === 'physical' && place.suburb ? `${place.suburb.name}. The street address isn't shown.`
+        : 'Serves the suburbs below.'
+      }</span></p>
+      {/* A small map with the pin, for places whose address and pin we've checked (not Low confidence). */}
+      {place.address && place.lat != null && !loaded && (
+        <div class="placemap" data-map data-lat={place.lat} data-lng={place.lng} role="img" aria-label={`Map showing ${place.name}`} hidden></div>
+      )}
+      {place.address && place.basedIn && <p class="muted">Based in {place.basedIn}.</p>}
+      {place.serviceAreas.length > 0 && (
+        <>
+          <p class="muted">Confirmed to serve:</p>
+          <div class="chips">{place.serviceAreas.map((a) => a.hasPage ? <a class="chip" href={`/suburbs/${a.slug}/`}>{a.name}</a> : <span class="badge">{a.name}</span>)}</div>
+        </>
+      )}
+    </section>
+  )}
+
   {place.hoursSeeWebsite ? (
     // Limited open times: in place of the hours, a plain row (not a link) pointing people to the website.
     <p class="live live-limited">
@@ -155,28 +178,6 @@ const hasFacts = goodFor.length + otherSets.length + features.length + inherited
       <span><Icon name="store" class="lead" /><span>In {place.centre.name}<small>See every place in {place.centre.name}</small></span></span>
       <Icon name="chevron-right" />
     </a>
-  )}
-
-  {(place.address || place.serviceAreas.length > 0 || place.basedIn) && (
-    <section class="where" aria-label="Where">
-      <p class="where-line"><Icon name="map-pin" /><span>{
-        place.address ? `${place.address}, ${[place.suburb?.name, place.state || 'ACT', place.postcode].filter(Boolean).join(' ')}`
-        : place.basedIn ? `Based in ${place.basedIn}.`
-        : place.locationType === 'physical' && place.suburb ? `${place.suburb.name}. The street address isn't shown.`
-        : 'Serves the suburbs below.'
-      }</span></p>
-      {/* A small map with the pin, for places whose address and pin we've checked (not Low confidence). */}
-      {place.address && place.lat != null && !loaded && (
-        <div class="placemap" data-map data-lat={place.lat} data-lng={place.lng} role="img" aria-label={`Map showing ${place.name}`} hidden></div>
-      )}
-      {place.address && place.basedIn && <p class="muted">Based in {place.basedIn}.</p>}
-      {place.serviceAreas.length > 0 && (
-        <>
-          <p class="muted">Confirmed to serve:</p>
-          <div class="chips">{place.serviceAreas.map((a) => a.hasPage ? <a class="chip" href={`/suburbs/${a.slug}/`}>{a.name}</a> : <span class="badge">{a.name}</span>)}</div>
-        </>
-      )}
-    </section>
   )}
 
   {place.socials.length > 0 && (
