@@ -518,7 +518,6 @@ html:not([data-cat-view="tiles"]) .cat-view-tiles,html[data-cat-view="tiles"] .c
 body{overflow-x:clip}
 .top,.foot{font-feature-settings:"tnum"}
 h1{letter-spacing:-.02em}
-h2,.sec-head h2{font:700 24px/28px var(--font-display);letter-spacing:-.01em}
 ::selection{background:color-mix(in srgb,var(--color-brand) 24%,transparent)}
 input,select,textarea{border:1px solid var(--color-border);caret-color:var(--color-brand)}
 input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid color-mix(in srgb,var(--color-brand) 55%,transparent);outline-offset:1px}
@@ -539,10 +538,16 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px soli
 .count-badge,.count-pill{background:var(--color-brand-soft);border-radius:999px}
 .chip,.car-btn{border-radius:999px;border-color:var(--color-line);background:var(--color-surface)}
 
-/* Section headings: icon in a soft circle, no rule underneath. */
-.page-secs{gap:40px}
-.sec-head{padding-bottom:0;border-bottom:0}
-.sec-head .ic:not(.sec-chev){box-sizing:content-box;width:24px;height:24px;padding:10px;border-radius:50%;background:var(--color-brand-soft)}
+/* Each district and suburb section is one white card: the heading (icon, 22px heading, count line,
+   no line under it) with its rows inside. Rows and tiles inside the card use the page ground
+   instead of white, with no shadow of their own (owner chose this, 14 Dec 2026). */
+.page-sec{padding:16px 12px 12px;border-radius:var(--radius-lg);background:var(--color-surface);box-shadow:var(--shadow-1)}
+.page-sec>.sec-head{padding:0 4px 4px;border-bottom:0}
+.page-sec-fold:not([open])>.sec-head{padding-bottom:0}
+.page-sec .cat-flat-group h3{padding:0 4px}
+.page-sec .cat-row>summary,.page-sec .gt,.page-sec .rowtile,.page-sec .stat-tile,.page-sec .card,.page-sec .kid,.page-sec .sub-card:not(.has-img){background:var(--color-bg);box-shadow:none}
+.page-sec .sub-card.has-img{box-shadow:none}
+.page-sec .rail{margin:0 -12px;padding:0 12px 4px;scroll-padding-inline:12px}
 
 /* List or Tiles, and Colours: a pill switch. */
 .theme-opts{padding:4px;border:0;border-radius:999px;background:var(--color-line)}
@@ -597,3 +602,5 @@ main:has(>.crumbs+.hero){position:relative}
 .crumbs:has(+.hero-photo) .sep{color:#fff}
 /* A place's short description stands out: a soft green panel with larger text, full border, no side bar. */
 .short-desc{padding:14px 16px;border:1px solid color-mix(in srgb,var(--color-brand) 22%,transparent);border-radius:var(--radius);background:var(--color-brand-soft);font:400 18px/27px var(--font-body)}
+/* The page column never grows past the screen, even when a section holds a sideways row of cards. */
+main,.page-secs{grid-template-columns:minmax(0,1fr)}
