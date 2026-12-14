@@ -89,7 +89,7 @@ const hasFacts = goodFor.length + otherSets.length + features.length + inherited
   </div>
 
   {(!isContainer || place.photos.length > 0) && <PhotoCarousel photos={place.photos} name={place.name} placeholder={STAGE === 'alpha'} short={place.actions.length > 0} />}
-  {place.short && <p class="lede">{place.short}</p>}
+  {place.short && <p class="lede short-desc">{place.short}</p>}
   {place.ourTake && (
     <p class="take"><Icon name="message-square" /><span><b>Our take:</b> {place.ourTake}</span></p>
   )}
