@@ -1,0 +1,18 @@
+---
+// Suburbs as a row of tall cards you swipe sideways: the suburb's photo with its name over it,
+// or a plain card with a map icon when it has no photo yet. Every card is a link to the suburb page.
+// Props: list ([{ slug, name, image, count }]); count is optional ("21 places"; none shows when 0).
+import Icon from './Icon.astro';
+const { list = [] } = Astro.props;
+const places = (n) => `${n} ${n === 1 ? 'place' : 'places'}`;
+---
+<ul class="rail" role="list">
+  {list.map((s) => (
+    <li>
+      <a class:list={['sub-card', { 'has-img': s.image }]} href={`/suburbs/${s.slug}/`}>
+        {s.image ? <img src={s.image.src} srcset={s.image.srcset} sizes="220px" alt="" loading="lazy" decoding="async" /> : <Icon name="map" />}
+        <span class="sub-card-text"><b>{s.name}</b>{s.count > 0 && <small>{places(s.count)}</small>}</span>
+      </a>
+    </li>
+  ))}
+</ul>

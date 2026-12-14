@@ -7,6 +7,8 @@ import CategoryRows from '../../../components/CategoryRows.astro';
 import CategoryTiles from '../../../components/CategoryTiles.astro';
 import CatViewSwitch from '../../../components/CatViewSwitch.astro';
 import PageSection from '../../../components/PageSection.astro';
+import PageHero from '../../../components/PageHero.astro';
+import SuburbRail from '../../../components/SuburbRail.astro';
 import { loadSite, placesFor, STAGE, CLASSES } from '../../../lib/strapi.js';
 import { hideListedChildren, titleCase, paragraphs } from '../../../lib/format.js';
 
@@ -49,14 +51,19 @@ const sections = Object.entries(CLASSES).map(([placeClass, sec]) => ({
     }),
 })).filter((sec) => sec.list.length > 0);
 const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
+const heroSub = [suburb.district?.name, here.length > 0 && plural(here.length, 'place', 'places')].filter(Boolean).join(' · ');
+// Nearby suburbs as photo cards, with each one's own photo and count when it has a page.
+const neighbourCards = suburb.neighbours.map((n) => {
+  const s = site.suburbs.find((x) => x.slug === n.slug);
+  return { ...n, image: s?.image ?? null, count: site.places.filter((p) => p.suburb?.slug === n.slug).length };
+});
 const desc = suburb.intro || `Local places in ${suburb.name}, ${suburb.district?.name ?? 'Canberra'}, each marked with how confident we are in it.`;
 // Thin pages stay out of search until the page is live and has something useful on it.
 const noindex = !suburb.live || here.length + servicing.length === 0;
 ---
 <Base title={`${suburb.name}, ${suburb.district?.name ?? 'Canberra'}`} description={desc} noindex={noindex}>
   {suburb.district && <Crumbs items={[{ label: suburb.district.name, href: `/districts/${suburb.district.slug}/` }]} />}
-  <h1>{suburb.name}</h1>
-  {suburb.image && <img class="photo tall" src={suburb.image.src} alt={suburb.image.alt} />}
+  <PageHero title={suburb.name} sub={heroSub} image={suburb.image} placeholder="Find a café, GP, cleaner…" />
   {suburb.intro && <p class="lede">{suburb.intro}</p>}
 
   <div class="page-secs">
@@ -108,9 +115,7 @@ const noindex = !suburb.live || here.length + servicing.length === 0;
 
     {suburb.neighbours.length > 0 && (
       <PageSection icon="map" title="Nearby Suburbs" count={plural(suburb.neighbours.length, 'suburb', 'suburbs')}>
-        <div class="grid">
-          {suburb.neighbours.map((n) => <a class="gt" href={`/suburbs/${n.slug}/`}><Icon name="map" /><span>{n.name}</span></a>)}
-        </div>
+        <SuburbRail list={neighbourCards} />
       </PageSection>
     )}
   </div>

@@ -1,0 +1,16 @@
+---
+// The top of a district or suburb page: the main photo across the full width with the name over it,
+// then the search bar riding up over the photo's bottom edge. With no photo, a calm green-tinted band instead.
+// Props: title, sub (one short line, such as "8 suburbs · 46 places"), image ({ src, srcset, alt, credit }), placeholder (search box hint).
+import SearchBox from './SearchBox.astro';
+const { title, sub, image = null, placeholder } = Astro.props;
+---
+<div class:list={['hero', { 'hero-photo': image }]}>
+  {image && <img class="hero-img" src={image.src} srcset={image.srcset} sizes="100vw" alt={image.alt} width={image.width} height={image.height} loading="eager" fetchpriority="high" decoding="async" />}
+  <div class="hero-text">
+    <h1>{title}</h1>
+    {sub && <p class="hero-sub">{sub}</p>}
+  </div>
+  {image?.credit && <small class="hero-credit">Photo: {image.credit}</small>}
+</div>
+<div class="hero-search"><SearchBox placeholder={placeholder} /></div>

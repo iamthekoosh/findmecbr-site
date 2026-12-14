@@ -4,6 +4,8 @@
 import Base from '../../../layouts/Base.astro';
 import Icon from '../../../components/Icon.astro';
 import PhotoCarousel from '../../../components/PhotoCarousel.astro';
+import PageHero from '../../../components/PageHero.astro';
+import SuburbRail from '../../../components/SuburbRail.astro';
 import CategoryRows from '../../../components/CategoryRows.astro';
 import CategoryTiles from '../../../components/CategoryTiles.astro';
 import CatViewSwitch from '../../../components/CatViewSwitch.astro';
@@ -50,13 +52,18 @@ const catNames = (list) => {
   const cats = (groupCategories(list) ?? [{ list }]).flatMap((g) => g.list).sort((x, y) => y.count - x.count);
   return `${cats.slice(0, 5).map((c) => c.plural).join(', ')}${cats.length > 5 ? ' + more…' : ''}`;
 };
+// The hero takes the district's hero image, or else its main photo; the other photos show further down.
+const photos = [...(district.photos ?? [])].sort((a, b) => Number(!!b.primary) - Number(!!a.primary));
+const heroImage = district.image ?? photos[0] ?? null;
+const morePhotos = photos.filter((p) => p.src !== heroImage?.src);
+const placeCount = new Set(sections.flatMap((sec) => sec.list.flatMap((c) => c.places.map((p) => p.slug)))).size;
+const heroSub = [plural(suburbs.length, 'suburb', 'suburbs'), placeCount > 0 && plural(placeCount, 'place', 'places')].filter(Boolean).join(' · ');
+const suburbCards = suburbs.map((s) => ({ ...s, count: site.places.filter((p) => p.suburb?.slug === s.slug).length }));
 const listWords = (w) => (w.length > 1 ? `${w.slice(0, -1).join(', ')} and ${w.at(-1)}` : w[0]);
 ---
 <Base title={district.name} description={district.intro || `Suburbs, local shops and centres in ${district.name}, Canberra.`} noindex={suburbs.length === 0}>
-  <h1>{district.name}</h1>
+  <PageHero title={district.name} sub={heroSub} image={heroImage} placeholder="Find a café, GP, fuel…" />
   {district.intro && <p class="lede">{district.intro}</p>}
-
-  <PhotoCarousel photos={district.photos ?? []} name={district.name} placeholder={alpha} />
 
   {sections.some((sec) => sec.list.length > 0) && <CatViewSwitch />}
   <div class="page-secs">
@@ -78,9 +85,7 @@ const listWords = (w) => (w.length > 1 ? `${w.slice(0, -1).join(', ')} and ${w.a
 
     {suburbs.length > 0 && (
       <PageSection icon="map" title="Suburbs" count={plural(suburbs.length, 'suburb', 'suburbs')}>
-        <div class="grid">
-          {suburbs.map((s) => <a class="gt" href={`/suburbs/${s.slug}/`}><Icon name="map" /><span>{s.name}</span></a>)}
-        </div>
+        <SuburbRail list={suburbCards} />
       </PageSection>
     )}
 
@@ -94,6 +99,12 @@ const listWords = (w) => (w.length > 1 ? `${w.slice(0, -1).join(', ')} and ${w.a
             </a>
           ))}
         </div>
+      </PageSection>
+    )}
+
+    {morePhotos.length > 0 && (
+      <PageSection icon="images" title="Photos">
+        <PhotoCarousel photos={morePhotos} name={district.name} />
       </PageSection>
     )}
   </div>

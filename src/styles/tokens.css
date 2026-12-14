@@ -1,15 +1,16 @@
-/* Find Me CBR design tokens, draft v0.3. See identity/colors.md for usage rules. */
+/* Find Me CBR design tokens, v0.4 (sleek look, 14 Dec 2026). See identity/colors.md for usage rules. */
 :root {
   color-scheme: light;
-  /* Colour: light */
-  --color-brand: #1F4D3A;
-  --color-on-brand: #F7F3E8;
-  --color-bg: #F7F3E8;
-  --color-surface: #FFFDF7;
-  --color-text: #1B2420;
+  /* Colour: light. Sleek look (14 Dec 2026): white cards on a soft cool ground, one calm green for actions. */
+  --color-brand: #0B6B47;
+  --color-on-brand: #FFFFFF;
+  --color-brand-soft: #E2F1E9;
+  --color-bg: #F3F5F2;
+  --color-surface: #FFFFFF;
+  --color-text: #0E1512;
   --color-text-muted: var(--color-text); /* no grey text: kept only so older rules still resolve */
-  --color-border: #8A8C7E;
-  --color-line: #D8D2C1;
+  --color-border: #7F8A83;
+  --color-line: #E3E7E1;
   --color-sponsored-bg: #F2C94C;
   --color-sponsored-text: #1B2420;
   --color-confirmed: #1F6B45;
@@ -17,6 +18,9 @@
   --color-warning: #7A5200;
   --color-error: #A32A1C;
   --color-info: #1E5A7E;
+  --shadow-1: 0 1px 2px rgb(14 21 18 / .06), 0 4px 14px rgb(14 21 18 / .06);
+  --shadow-2: 0 2px 4px rgb(14 21 18 / .06), 0 10px 28px rgb(14 21 18 / .12);
+  --glass: rgb(255 255 255 / .86);
 
   /* Type */
   --font-display: "Familjen Grotesk", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
@@ -24,7 +28,8 @@
   --font-mono: "Atkinson Hyperlegible Mono", ui-monospace, Menlo, Consolas, monospace;
 
   /* Shape */
-  --radius: 4px;
+  --radius: 14px;
+  --radius-lg: 22px;
 
   /* Tap targets */
   --tap-tile: 64px;
@@ -46,38 +51,46 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     color-scheme: dark;
-    --color-brand: #8FCBAA;
-    --color-on-brand: #143528;
-    --color-bg: #111916;
-    --color-surface: #1A2420;
-    --color-text: #EFEBDD;
+    --color-brand: #7FD3A8;
+    --color-on-brand: #0B2A1C;
+    --color-brand-soft: #1F3A2D;
+    --color-bg: #0D1311;
+    --color-surface: #18201C;
+    --color-text: #EEF2EE;
     --color-text-muted: var(--color-text); /* no grey text: kept only so older rules still resolve */
     --color-border: #6F7A72;
-    --color-line: #39443E;
+    --color-line: #29332E;
     --color-confirmed: #8FCBAA;
     --color-unknown: #B3B5A8;
     --color-warning: #E7B75A;
     --color-error: #F09A8C;
     --color-info: #8CC4E6;
+    --shadow-1: 0 1px 2px rgb(0 0 0 / .3), 0 4px 14px rgb(0 0 0 / .25);
+    --shadow-2: 0 2px 4px rgb(0 0 0 / .3), 0 10px 28px rgb(0 0 0 / .4);
+    --glass: rgb(13 19 17 / .84);
     /* Sponsored label stays wattle with dark text in both modes */
   }
 }
 
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --color-brand: #8FCBAA;
-  --color-on-brand: #143528;
-  --color-bg: #111916;
-  --color-surface: #1A2420;
-  --color-text: #EFEBDD;
+  --color-brand: #7FD3A8;
+  --color-on-brand: #0B2A1C;
+  --color-brand-soft: #1F3A2D;
+  --color-bg: #0D1311;
+  --color-surface: #18201C;
+  --color-text: #EEF2EE;
   --color-text-muted: var(--color-text); /* no grey text: kept only so older rules still resolve */
   --color-border: #6F7A72;
-  --color-line: #39443E;
+  --color-line: #29332E;
   --color-confirmed: #8FCBAA;
   --color-unknown: #B3B5A8;
   --color-warning: #E7B75A;
   --color-error: #F09A8C;
   --color-info: #8CC4E6;
+  --shadow-1: 0 1px 2px rgb(0 0 0 / .3), 0 4px 14px rgb(0 0 0 / .25);
+  --shadow-2: 0 2px 4px rgb(0 0 0 / .3), 0 10px 28px rgb(0 0 0 / .4);
+  --glass: rgb(13 19 17 / .84);
   /* Sponsored label stays wattle with dark text in both modes */
 }
 

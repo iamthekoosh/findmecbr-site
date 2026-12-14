@@ -1,5 +1,5 @@
 ---
-// Page frame: header with the lockup, main content, footer. Mobile first.
+// Page frame: a menu bar (the lockup, then Discover, Businesses and Search on one row), main content, footer. Mobile first.
 import '@fontsource/familjen-grotesk/700.css';
 import '@fontsource/atkinson-hyperlegible-next/400.css';
 import '@fontsource/atkinson-hyperlegible-next/700.css';
@@ -46,7 +46,8 @@ const themes = [
     <meta property="og:description" content={description} />
     <meta property="og:type" content="website" />
     <meta property="og:url" content={canonical} />
-    <meta name="theme-color" content="#1F4D3A" />
+    <meta name="theme-color" content="#F3F5F2" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0D1311" media="(prefers-color-scheme: dark)" />
     <slot name="head" />
   </head>
   <body>
@@ -58,10 +59,10 @@ const themes = [
           <img class="logo-light" src="/lockup-horizontal-eucalypt.svg" alt="Find Me CBR" width="160" height="24" />
           <img class="logo-dark" src="/lockup-horizontal-paper.svg" alt="" width="160" height="24" />
         </a>
+        <nav class="menu" aria-label="Main">
+          {menu.map((m) => <a href={m.href} aria-current={here.startsWith(m.href) ? 'page' : undefined}><Icon name={m.icon} />{m.label}</a>)}
+        </nav>
       </div>
-      <nav class="menu" aria-label="Main">
-        {menu.map((m) => <a href={m.href} aria-current={here.startsWith(m.href) ? 'page' : undefined}><Icon name={m.icon} />{m.label}</a>)}
-      </nav>
     </header>
     <main id="main" tabindex="-1">
       <slot />
