@@ -532,7 +532,8 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px soli
 }
 /* Icons on rows and tiles sit in a soft green circle. */
 .cat-row>summary .ic:not(.cat-row-chev),.cat-flat .cat-row>summary .ic:not(.cat-row-chev),.gt>.ic,.rowtile .lead,.stat-tile>.ic,.district-tile>.ic{box-sizing:content-box;width:22px;height:22px;padding:9px;border-radius:50%;background:var(--color-brand-soft);color:var(--color-brand)}
-.count-badge,.count-pill{background:var(--color-brand-soft);border-radius:999px}
+/* Place counts have square corners (owner, 15 Dec 2026). */
+.count-badge,.count-pill{background:var(--color-brand-soft);border-radius:0}
 .chip,.car-btn{border-radius:999px;border-color:var(--color-line);background:var(--color-surface)}
 
 /* Each district and suburb section is one white card: the heading (icon, 22px heading, count line,
@@ -643,4 +644,4 @@ main:has(>.crumbs+:is(.hero,.place-top)){position:relative}
 @media (max-width:374px){.page-sec .card-side>.ic{display:none}}
 @media (max-width:345px){.page-sec .card .status{flex-wrap:wrap;white-space:normal;gap:2px 8px}}
 /* The page column never grows past the screen, even when a section holds a sideways row of cards. */
-main,.page-secs{grid-template-columns:minmax(0,1fr)}
+main,.page-secs,.section,.stack{grid-template-columns:minmax(0,1fr)}
