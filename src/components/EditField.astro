@@ -1,0 +1,12 @@
+---
+// One field on the edit page, from FIELDS in edit.mjs.
+const { f, tags } = Astro.props;
+const options = f.options === 'tags' ? [['', 'Pick a tile'], ...tags.map((t) => [t.id, t.label])] : f.options;
+---
+{f.type === 'checkbox'
+  ? <label class="edit-check"><input type="checkbox" name={f.name} checked={f.default} />{f.label}</label>
+  : <label data-for={f.name}>{f.label}
+      {f.type === 'textarea' ? <textarea name={f.name} maxlength={f.max}></textarea>
+        : f.type === 'select' ? <select name={f.name}>{options.map(([v, label]) => <option value={v}>{label}</option>)}</select>
+        : <input type={f.type} name={f.name} maxlength={f.max} autocomplete="off" />}
+    </label>}

@@ -56,7 +56,7 @@ export function prepare(kind, body, placeId) {
 }
 
 // Looks up a place's Strapi id from the published site data, so visitors can't point at drafts.
-function placeIdFor(liveDir, slug) {
+export function placeIdFor(liveDir, slug) {
   if (!slug) return null;
   try {
     const data = JSON.parse(fs.readFileSync(path.join(liveDir, 'data', 'site.json'), 'utf8'));
@@ -64,7 +64,7 @@ function placeIdFor(liveDir, slug) {
   } catch { return null; }
 }
 
-function reply(res, status, body) {
+export function reply(res, status, body) {
   res.writeHead(status, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
   res.end(JSON.stringify(body));
 }

@@ -16,6 +16,7 @@ import { pipeline } from 'node:stream';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
 import { handleForm } from './forms.mjs';
+import { handleEdit } from './edit.mjs';
 import { fetchFuelPrices, saveFuelPrices, fuelFileAge, FUEL_HOURS } from './fuel.mjs';
 
 const ROOT = process.cwd();
@@ -97,6 +98,7 @@ function send(res, file, status = 200) {
 http.createServer((req, res) => {
   if (!live) { res.writeHead(503, { 'Content-Type': 'text/plain', 'Retry-After': '30', 'Cache-Control': 'no-store' }); return res.end('Starting up. Try again in a moment.'); }
   if (req.method === 'POST' && /^\/api\/forms\/(report|suggest|claim)$/.test(req.url.split('?')[0])) return handleForm(req, res, live);
+  if (/^\/api\/edit\/[a-z0-9-]+$/.test(req.url)) return handleEdit(req, res, live);
   if (req.method !== 'GET' && req.method !== 'HEAD') { res.writeHead(405); return res.end(); }
   let p;
   try { p = decodeURIComponent(new URL(req.url, 'http://x').pathname); } catch { res.writeHead(400); return res.end(); }

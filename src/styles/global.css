@@ -651,6 +651,18 @@ main,.page-secs,.section,.stack{grid-template-columns:minmax(0,1fr)}
 /* Place pages: these wrappers only matter on wide screens. Below 1024px their contents sit straight in the page column. */
 .place-cols,.place-side,.place-rest{display:contents}
 
+/* The owner's edit page. */
+.edit-form{max-width:640px}
+.edit-form.stack.stack{grid-template-columns:minmax(0,1fr)}
+.edit-rows{display:grid;gap:12px;padding:0 12px 12px}
+.edit-rows:empty{display:none}
+.edit-row{display:grid;gap:12px;min-width:0;margin:0;padding:12px;border:1px solid var(--color-border);border-radius:var(--radius);background:var(--color-surface)}
+.edit-row legend{font-weight:700;padding:0 4px}
+.edit-check{display:flex;align-items:center;gap:10px;min-height:44px}
+.edit-check input{width:24px;min-height:24px;height:24px;flex:none;accent-color:var(--color-brand)}
+/* Times only show when the day is open and not open 24 hours. */
+.edit-row:has([name=open]:not(:checked)) :is([data-for$=_at],label:has([name=all_day])),.edit-row:has(:is([name=all_day],[name=closed]):checked) [data-for$=_at]{display:none}
+
 /* ---- Wide screens (15 Dec 2026) ------------------------------------------------------------------
    Phones come first: nothing here applies below 1024px. The page widens in two steps, and lists become
    columns of about a phone's width, so cards and rows never stretch into long strips. */

@@ -308,7 +308,7 @@ export async function loadSite() {
     groups: groups.map((g) => ({ id: g.documentId, name: g.name, facts: shapeFacts(g.facts), tileSetChoice: (g.tile_sets ?? []).map((s) => s.name) })),
     categories: categories.map((c) => ({ slug: c.slug, label: c.label, plural: c.plural, kind: c.kind, icon: c.icon, group: (c.group ?? '').trim(), active: !!c.active })),
     places: shaped,
-    tags: tags.map((t) => ({ slug: t.slug, label: t.label, group: t.group, question: t.question ?? null, icon: t.icon ?? null, active: !!t.active })),
+    tags: tags.map((t) => ({ id: t.documentId, slug: t.slug, label: t.label, group: t.group, question: t.question ?? null, icon: t.icon ?? null, active: !!t.active })),
     tileSets: tileSets.map(shapeTileSet),
     synonyms: synonyms.map((x) => ({ term: x.term, category: x.category?.slug ?? null, suburb: x.suburb?.slug ?? null, tag: x.tag?.slug ?? null })),
     fuelData: loadFuel(),

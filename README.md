@@ -22,6 +22,7 @@ How listings work in Strapi is explained in `content-model.md` in the project's 
 | Search, Discover, Services | `/search/`, `/discover/`, `/services/` |
 | About, How we check, Privacy, Corrections, Advertise | `/about/` and so on |
 | Report, Suggest, Claim forms | `/report/`, `/suggest/`, `/claim/` |
+| Edit a place (owner only, when on) | `/edit/?place=<slug>` |
 
 ## What a place page shows
 
@@ -62,6 +63,11 @@ npm run build
 | `src/lib/icons.json` | The few icons the browser needs for the search page, copied from lucide-static 1.70.0. |
 | `src/lib/brand-icons.json` | The Facebook, Instagram, LinkedIn and YouTube logos, which Lucide removed in 1.0. Copied from lucide-static 0.460.0. |
 | `server.mjs`, `forms.mjs` | The production server: serves pages, rebuilds in the background on request or nightly at 3 am, and handles the forms. The form spam limit counts by `CF-Connecting-IP`. |
+| `edit.mjs` | The owner's edit page: the list of fields it can change, and the save to Strapi (`/api/edit/<slug>`) |
+
+## The edit page
+
+Saves a place's draft and publishes it. **It has no sign-in of its own**, so it relies on Cloudflare Access. It's on only when `EDIT_TOKEN` is set and `SITE_STAGE` isn't `live`. To turn it off, remove `EDIT_TOKEN` and redeploy. The token is a custom Strapi API token with Place: find, findOne, update and publish, and Tag: find. Nothing else.
 
 ## Running on the server
 
@@ -73,7 +79,7 @@ Coolify app `findmecbr-site`, using the Dockerfile, with the domain `https://alp
   - Strapi asks for a rebuild on internal port 4322, with a shared secret.
   - Requests are collected for 30 seconds.
   - New pages only replace the old ones if the build succeeds. If there are no pages yet, a failed build is tried again every 30 seconds.
-- **Runtime environment:** `STRAPI_URL=http://findmecbr-strapi:1337`, `STRAPI_TOKEN`, `FORMS_TOKEN`, `REBUILD_SECRET` and `SITE_STAGE=alpha`.
+- **Runtime environment:** `STRAPI_URL=http://findmecbr-strapi:1337`, `STRAPI_TOKEN`, `FORMS_TOKEN`, `EDIT_TOKEN` (only while the edit page is on), `REBUILD_SECRET` and `SITE_STAGE=alpha`.
 
 ## Rules the site keeps
 

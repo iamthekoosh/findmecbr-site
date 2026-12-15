@@ -1,0 +1,143 @@
+---
+// The owner's edit page, /edit/?place=<slug>. Only built when editing is on (see edit.mjs).
+import Base from '../../layouts/Base.astro';
+import Icon from '../../components/Icon.astro';
+import EditField from '../../components/EditField.astro';
+import { loadSite } from '../../lib/strapi.js';
+import { EDIT_ON, FIELDS } from '../../../edit.mjs';
+
+export const getStaticPaths = () => (EDIT_ON ? [{ params: { edit: 'edit' } }] : []);
+const { tags } = await loadSite();
+---
+<Base title="Edit a place" noindex>
+  <h1 data-title>Edit a Place</h1>
+  <p class="notice" data-note role="status">Loading…</p>
+  <form class="stack edit-form" data-edit novalidate hidden>
+    {FIELDS.map((f) => f.rows ? (
+      <details class="cat-group" data-list={f.name}>
+        <summary><span class="cat-group-name">{f.label}</span><span class="cat-group-more" data-count></span></summary>
+        <div class="edit-rows" data-rows></div>
+        <div class="edit-rows"><button type="button" class="btn btn-row" data-add><Icon name="plus" />Add {f.one.toLowerCase()}</button></div>
+        <template>
+          <fieldset class="edit-row" data-row>
+            <legend>{f.one}</legend>
+            {f.rows.map((r) => <EditField f={r} tags={tags} />)}
+            <button type="button" class="btn btn-row" data-remove><Icon name="trash-2" />Remove {f.one.toLowerCase()}</button>
+          </fieldset>
+        </template>
+      </details>
+    ) : <EditField f={f} tags={tags} />)}
+    <p class="err" data-error role="alert" hidden></p>
+    <button class="tile" type="submit"><span><b>Save and Publish</b><small>Shows on the site in a minute or two</small></span><Icon name="send" /></button>
+  </form>
+  <a class="rowtile" data-back href="/search/"><span>Back to the place</span><Icon name="chevron-right" /></a>
+</Base>
+
+<script>
+  const $ = (sel, from: ParentNode = document) => from.querySelector(sel) as any;
+  const slug = new URLSearchParams(location.search).get('place') || '';
+  const form = $('[data-edit]') as HTMLFormElement;
+  const note = $('[data-note]'), error = $('[data-error]'), submit = $('[type=submit]', form);
+  const lists = [...form.querySelectorAll('[data-list]')] as HTMLElement[];
+  const inputsIn = (el: Element) => [...el.querySelectorAll('input,select,textarea')] as any[];
+  const address = `/api/edit/${encodeURIComponent(slug)}`;
+  let before: Record<string, any> = {}, updatedAt = '', dirty = false;
+
+  const fill = (input: any, v: any) => {
+    if (input.type === 'checkbox') { input.checked = v; return; }
+    input.value = v;
+    // A value the list doesn't offer (a newer tile, say) is added to it, so saving can't lose it.
+    if (input.tagName === 'SELECT' && input.value !== v) { input.add(new Option(`Current choice (${v})`, v)); input.value = v; }
+  };
+  const read = (input: any) => (input.type === 'checkbox' ? input.checked : input.value);
+  const count = (list: Element) => { $('[data-count]', list).textContent = list.querySelectorAll('[data-row]').length; };
+
+  function addRow(list: Element, values?: Record<string, any>) {
+    const row = $('template', list).content.firstElementChild.cloneNode(true) as HTMLElement;
+    if (values) {
+      inputsIn(row).forEach((i) => fill(i, values[i.name]));
+      if ('checked_at' in values) row.dataset.checked = values.checked_at;
+    }
+    $('[data-rows]', list).append(row);
+    count(list);
+    return row;
+  }
+
+  // The whole form as plain values, in the same shape the server sends.
+  function values() {
+    const out: Record<string, any> = {};
+    for (const i of inputsIn(form)) if (!i.closest('[data-list]')) out[i.name] = read(i);
+    for (const list of lists) {
+      out[list.dataset.list!] = [...list.querySelectorAll('[data-row]')].map((row: any) => ({
+        ...Object.fromEntries(inputsIn(row).map((i) => [i.name, read(i)])),
+        checked_at: row.dataset.checked ?? '',
+      }));
+    }
+    return out;
+  }
+
+  async function call(options?: RequestInit) {
+    const r = await fetch(address, options);
+    const json = await r.json().catch(() => ({}));
+    if (!r.ok) throw Object.assign(new Error(json.error || 'That didn\'t work. Reload the page and try again.'), json);
+    return json;
+  }
+
+  async function load() {
+    const { place, updatedAt: at, pending } = await call();
+    updatedAt = at;
+    for (const i of inputsIn(form)) if (!i.closest('[data-list]')) fill(i, place[i.name]);
+    for (const list of lists) {
+      $('[data-rows]', list).replaceChildren();
+      place[list.dataset.list!].forEach((row: any) => addRow(list, row));
+      count(list);
+    }
+    before = values();
+    dirty = false;
+    $('[data-title]').textContent = `Edit ${place.name}`;
+    $('[data-back]').href = `/places/${slug}/`;
+    note.hidden = !pending;
+    note.textContent = 'This place already has changes in Strapi that aren\'t published. They\'re included below where this page can show them, and they\'ll all go live when you publish.';
+    form.hidden = false;
+  }
+
+  form.addEventListener('input', (e) => {
+    dirty = true;
+    // A changed row gets today's check date when it's saved.
+    const row = (e.target as HTMLElement).closest('[data-row]') as HTMLElement | null;
+    if (row) row.dataset.checked = '';
+  });
+  form.addEventListener('click', (e) => {
+    const t = e.target as HTMLElement;
+    const list = t.closest('[data-list]');
+    if (!list) return;
+    if (t.closest('[data-add]')) { dirty = true; inputsIn(addRow(list))[0].focus(); }
+    if (t.closest('[data-remove]')) { dirty = true; t.closest('[data-row]')!.remove(); count(list); $('summary', list).focus(); }
+  });
+  addEventListener('beforeunload', (e) => { if (dirty) e.preventDefault(); });
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const now = values();
+    const changes = Object.fromEntries(Object.entries(now).filter(([k, v]) => JSON.stringify(v) !== JSON.stringify(before[k])));
+    submit.disabled = true;
+    error.hidden = true;
+    try {
+      await call({ method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ changes, updatedAt }) });
+      dirty = false;
+      await load();
+      note.textContent = 'Saved and published. The page updates in a minute or two.';
+      note.hidden = false;
+      note.scrollIntoView({ block: 'center' });
+    } catch (err: any) {
+      // Saved but not published: carry on from the new version, so trying again isn't refused.
+      if (err.updatedAt) updatedAt = err.updatedAt;
+      error.textContent = err.message;
+      error.hidden = false;
+    }
+    submit.disabled = false;
+  });
+
+  if (slug) load().catch((err) => { note.textContent = err.message; });
+  else note.textContent = 'Open a place, then choose "Edit this place" at the bottom of its page.';
+</script>
