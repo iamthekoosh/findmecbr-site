@@ -4,13 +4,14 @@ import Icon from '../../../components/Icon.astro';
 import Crumbs from '../../../components/Crumbs.astro';
 import StatusTag from '../../../components/StatusTag.astro';
 import InfoTile from '../../../components/InfoTile.astro';
+import PageSection from '../../../components/PageSection.astro';
 import FactSet from '../../../components/FactSet.astro';
 import PlaceCard from '../../../components/PlaceCard.astro';
 import PhotoCarousel from '../../../components/PhotoCarousel.astro';
 import LiveStatus from '../../../components/LiveStatus.astro';
 import FuelCredit from '../../../components/FuelCredit.astro';
 import LiveTile from '../../../components/LiveTile.astro';
-import { loadSite, placesFor, STAGE } from '../../../lib/strapi.js';
+import { loadSite, placesFor } from '../../../lib/strapi.js';
 import { shortDate, weekHours, directionsUrl, telUrl, ACTION_WORDS, orderFacts, splitInherited, splitLive, titleCase, hideListedChildren, checkStamp, displayPhone, displayDomain, paragraphs } from '../../../lib/format.js';
 
 export async function getStaticPaths() {
@@ -40,6 +41,8 @@ const hours = weekHours(place.hours, place.closedDays);
 const website = place.website;
 const directions = place.locationType === 'physical' ? directionsUrl(place) : '';
 const where = [place.suburb?.name, place.state || 'ACT'].filter(Boolean).join(', ');
+const hasWhere = !!(place.address || place.serviceAreas.length > 0 || place.basedIn);
+const showHours = place.hoursSeeWebsite || !isContainer || hours.length > 0;
 const desc = place.short || `${place.name}, ${place.category?.label ?? 'local business'} in ${where}.`;
 const stamp = checkStamp(place.postStatus, place.checkedAt);
 const loaded = place.postStatus === 'loaded';
@@ -80,21 +83,29 @@ const hasFacts = goodFor.length + otherSets.length + features.length + inherited
   <script slot="head" type="application/ld+json" set:html={JSON.stringify(ld).replace(/</g, '\\u003c')} />
   <Crumbs items={crumbs} current={false} />
 
-  <div class="place-head">
-    {place.logo && <span class="logo-slot lg"><img src={place.logo.src} alt={place.logo.alt} /></span>}
-    <h1>{place.name}</h1>
+  {/* The photos run the full width, with the name card riding up over their bottom edge, as the search
+      bar does on suburb pages. With no photo, a plain green band instead. */}
+  <div class:list={['place-top', { 'has-photo': place.photos.length > 0 }]}>
+    <PhotoCarousel photos={place.photos} name={place.name} short={place.actions.length > 0} sizes="(min-width: 960px) 960px, 100vw" />
   </div>
-  <div class="status-line">
-    <p class="status-row"><StatusTag status={place.postStatus} />{stamp && <span class="status-date">{stamp}</span>}</p>
+  <div class="place-id">
+    <div class="place-head">
+      {place.logo && <span class="logo-slot lg"><img src={place.logo.src} alt={place.logo.alt} /></span>}
+      <h1>{place.name}</h1>
+    </div>
+    <div class="status-line">
+      <p class="status-row"><StatusTag status={place.postStatus} />{stamp && <span class="status-date">{stamp}</span>}</p>
+    </div>
+    {place.short && <p class="lede short-desc">{place.short}</p>}
+    {place.ourTake && (
+      <p class="take"><Icon name="message-square" /><span><b>Our take:</b> {place.ourTake}</span></p>
+    )}
   </div>
 
-  {(!isContainer || place.photos.length > 0) && <PhotoCarousel photos={place.photos} name={place.name} placeholder={STAGE === 'alpha'} short={place.actions.length > 0} />}
-  {place.short && <p class="lede short-desc">{place.short}</p>}
-  {place.ourTake && (
-    <p class="take"><Icon name="message-square" /><span><b>Our take:</b> {place.ourTake}</span></p>
-  )}
+  {(hasWhere || showHours) && (
+  <div class="place-panel">
   {/* Where comes before the opening times (owner, 14 Dec 2026). */}
-  {(place.address || place.serviceAreas.length > 0 || place.basedIn) && (
+  {hasWhere && (
     <section class="where" aria-label="Where">
       <p class="where-line"><Icon name="map-pin" /><span>{
         place.address ? `${place.address}, ${[place.suburb?.name, place.state || 'ACT', place.postcode].filter(Boolean).join(' ')}`
@@ -121,10 +132,12 @@ const hasFacts = goodFor.length + otherSets.length + features.length + inherited
     <p class="live live-limited">
       <span class="live-now"><span class="live-tag">Limited Open Times</span><span class="live-detail">See website for class/session details</span></span>
     </p>
-  ) : (!isContainer || hours.length > 0) && (
+  ) : showHours && (
     hours.length > 0
       ? <LiveStatus hours={place.hours} exceptions={place.exceptions} closedDays={place.closedDays} title={place.hoursTitle} />
       : <p class="live live-unknown"><Icon name="clock" /><span>Hours not confirmed yet. Check with the business before you go.</span></p>
+  )}
+  </div>
   )}
 
   {cautions.length > 0 && (
@@ -144,7 +157,7 @@ const hasFacts = goodFor.length + otherSets.length + features.length + inherited
 
   {/* Share is always offered, so the button row always shows. It's hidden until the script below runs. */}
   {(
-    <div class="utils" data-utils>
+    <div class="utils place-btns" data-utils>
       {directions && <a class="btn" href={directions} rel="noopener"><Icon name="navigation" />Directions</a>}
       {place.phone && <a class="btn" href={telUrl(place.phone)}><Icon name="phone" />Call<small class="handle">{displayPhone(place.phone)}</small></a>}
       {website && <a class="btn" href={website} rel="noopener"><Icon name="globe" />Website<small class="handle">{displayDomain(website)}</small></a>}
@@ -164,6 +177,7 @@ const hasFacts = goodFor.length + otherSets.length + features.length + inherited
       </div>
     </nav>
   )}
+  {place.menu?.kind === 'link' && place.menu.validAsOf && <p class="valid-as-of"><Icon name="calendar" />Menu valid as of: <b>{shortDate(place.menu.validAsOf)}</b></p>}
   {place.isHealth && <p class="muted health">We don't give opinions on health services. Check with the practice about your needs.</p>}
 
   {place.parent && (
@@ -181,9 +195,8 @@ const hasFacts = goodFor.length + otherSets.length + features.length + inherited
   )}
 
   {place.socials.length > 0 && (
-    <section class="socials" aria-label="Social media">
-      <h2 class="socials-head">Social Media</h2>
-      <div class="social-grid">
+    <PageSection icon="at-sign" title="Social Media">
+      <div class="social-grid place-btns">
         {place.socials.map((s) => (
           <a class="btn" href={s.url} rel="noopener">
             <Icon name={s.icon} />{s.name}
@@ -191,13 +204,11 @@ const hasFacts = goodFor.length + otherSets.length + features.length + inherited
           </a>
         ))}
       </div>
-    </section>
+    </PageSection>
   )}
-  {place.menu?.kind === 'link' && place.menu.validAsOf && <p class="valid-as-of"><Icon name="calendar" />Menu valid as of: <b>{shortDate(place.menu.validAsOf)}</b></p>}
 
   {liveShown.length > 0 && (
-    <section class="section live-info">
-      {liveShown.length === 1 ? <h2>{titleCase(liveShown[0].heading)}</h2> : <h2>Live Information</h2>}
+    <PageSection icon="activity" title={liveShown.length === 1 ? titleCase(liveShown[0].heading) : 'Live Information'}>
       {liveEmpty ? (
         <p class="empty">No current prices. Check the board at the station.</p>
       ) : liveShown.map((set) => (
@@ -207,60 +218,55 @@ const hasFacts = goodFor.length + otherSets.length + features.length + inherited
         </div>
       ))}
       {place.fuel && liveSets.some((s) => s.tiles.some((f) => f.fuel)) && <FuelCredit checked={place.fuel.checked} />}
-    </section>
+    </PageSection>
   )}
 
   {hasInfo && (
-    <section class="section">
-      <h2>Information</h2>
+    <PageSection icon="info" title="Information">
       <div class="info-tiles"><InfoTile kind="information" notes={place.information.filter((n) => n.kind === 'information')} /></div>
-    </section>
+    </PageSection>
   )}
 
   {loaded && hasFacts && (
     <p class="caution"><Icon name="triangle-alert" /><span>These details come from a directory listing and haven't been checked yet. Check with the business before you go.</span></p>
   )}
 
-  {goodFor.length > 0 && <FactSet heading="Good For" facts={goodFor} />}
+  {goodFor.length > 0 && <FactSet icon="heart" heading="Good For" facts={goodFor} />}
 
   {place.children.length > 0 && (
-    <section class="section">
-      <h2>Places Inside</h2>
+    <PageSection icon="building" title="Places Inside">
       <p class="muted">{place.children.length} {place.children.length === 1 ? 'place' : 'places'} in {place.name}.</p>
       <div class="stack">{place.children.map((c) => <PlaceCard place={{ ...c, parent: null }} showCentre={false} showChildren={false} />)}</div>
-    </section>
+    </PageSection>
   )}
 
   {place.branches.length > 0 && (
-    <section class="section">
-      <h2>Other {place.brand.name} Branches</h2>
+    <PageSection icon="store" title={`Other ${place.brand.name} Branches`}>
       <p class="muted">{place.branches.length} more {place.branches.length === 1 ? 'branch' : 'branches'} of {place.brand.name} on Find Me CBR.</p>
       <div class="stack">{place.branches.map((b) => <PlaceCard place={b} compact />)}</div>
-    </section>
+    </PageSection>
   )}
 
-  {otherSets.map((set) => <FactSet heading={titleCase(set.heading)} facts={set.tiles} />)}
+  {otherSets.map((set) => <FactSet icon="list-checks" heading={titleCase(set.heading)} facts={set.tiles} />)}
 
   {features.length > 0 && (
-    <FactSet heading="What We Know" facts={orderFacts(features)}>
+    <FactSet icon="list-checks" heading="What We Know" facts={orderFacts(features)}>
       {place.fuel && features.some((f) => f.fuel) && <FuelCredit checked={place.fuel.checked} />}
     </FactSet>
   )}
 
-  {inherited.map((set) => <FactSet heading={titleCase(set.heading)} facts={set.tiles} />)}
+  {inherited.map((set) => <FactSet icon="list-checks" heading={titleCase(set.heading)} facts={set.tiles} />)}
 
   {place.full && (
-    <section class="section prose">
-      <h2>About</h2>
-      <Fragment set:html={paragraphs(place.full)} />
-    </section>
+    <PageSection icon="book-open" title="About">
+      <div class="prose" set:html={paragraphs(place.full)} />
+    </PageSection>
   )}
 
   {place.nearby.length > 0 && (
-    <section class="section">
-      <h2>More {titleCase(place.category.plural || place.category.label)} Nearby</h2>
+    <PageSection icon={place.category.icon || 'map-pin'} title={`More ${titleCase(place.category.plural || place.category.label)} Nearby`}>
       <div class="stack">{place.nearby.map((n) => <PlaceCard place={n.place} compact km={n.km} />)}</div>
-    </section>
+    </PageSection>
   )}
 
   <div class="stack">

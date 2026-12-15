@@ -4,10 +4,10 @@
 // One photo is a plain figure, not a carousel. `short` makes the frame 16:9 on a phone (for places with
 // action tiles, so Book stays near the top); otherwise it's 4:3.
 import Icon from './Icon.astro';
-const { photos = [], name = '', placeholder = false, short = false } = Astro.props;
+const { photos = [], name = '', short = false, sizes } = Astro.props;
 const list = [...photos].sort((a, b) => Number(!!b.primary) - Number(!!a.primary));
-// The page column is at most 560px wide with a 16px gutter each side.
-const SIZES = '(min-width: 560px) 528px, calc(100vw - 32px)';
+// The page column is at most 560px wide with a 16px gutter each side, unless the page passes its own `sizes`.
+const SIZES = sizes ?? '(min-width: 560px) 528px, calc(100vw - 32px)';
 ---
 {list.length === 1 ? (
   <figure class={`car-single${short ? ' short' : ''}`}>
@@ -33,8 +33,6 @@ const SIZES = '(min-width: 560px) 528px, calc(100vw - 32px)';
       </div>
     )}
   </section>
-) : placeholder ? (
-  <div class="photo car-empty"><Icon name="images" />Photos coming soon</div>
 ) : null}
 
 <script>
