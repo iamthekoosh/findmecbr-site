@@ -2,350 +2,294 @@
 name: Find Me CBR
 description: Canberra, suburb by suburb, and checked.
 colors:
-  eucalypt: "#1F4D3A"
-  paper: "#F7F3E8"
-  card: "#FFFDF7"
-  ink: "#1B2420"
-  stone: "#5C6259"
-  fence: "#8A8C7E"
-  dust: "#D8D2C1"
+  brand: "#0B6B47"
+  on-brand: "#FFFFFF"
+  brand-soft: "#E2F1E9"
+  ground: "#F3F5F2"
+  surface: "#FFFFFF"
+  text: "#0E1512"
+  border: "#7F8A83"
+  line: "#E3E7E1"
   wattle: "#F2C94C"
+  wattle-text: "#1B2420"
   confirmed: "#1F6B45"
   warning: "#7A5200"
   error: "#A32A1C"
   info: "#1E5A7E"
-  eucalypt-dark: "#8FCBAA"
-  on-eucalypt-dark: "#143528"
-  paper-dark: "#111916"
-  card-dark: "#1A2420"
-  ink-dark: "#EFEBDD"
-  stone-dark: "#B3B5A8"
-  fence-dark: "#6F7A72"
-  dust-dark: "#39443E"
+  glass: "rgb(255 255 255 / .86)"
+  brand-dark: "#7FD3A8"
+  on-brand-dark: "#0B2A1C"
+  brand-soft-dark: "#1F3A2D"
+  ground-dark: "#0D1311"
+  surface-dark: "#18201C"
+  text-dark: "#EEF2EE"
+  border-dark: "#6F7A72"
+  line-dark: "#29332E"
+  confirmed-dark: "#8FCBAA"
   warning-dark: "#E7B75A"
   error-dark: "#F09A8C"
   info-dark: "#8CC4E6"
+  glass-dark: "rgb(13 19 17 / .84)"
   on-photo: "#FFFFFF"
-  photo-scrim-strong: "rgb(0 0 0 / .78)"
-  photo-scrim-soft: "rgb(0 0 0 / .15)"
-  photo-credit: "rgb(0 0 0 / .6)"
 typography:
-  display:
+  hero:
     fontFamily: "Familjen Grotesk, system-ui, -apple-system, Segoe UI, Roboto, sans-serif"
-    fontSize: "27px"
-    fontWeight: 700
-    lineHeight: "30px"
-  display-wide:
-    fontFamily: "Familjen Grotesk, system-ui, -apple-system, Segoe UI, Roboto, sans-serif"
-    fontSize: "40px"
+    fontSize: "44px"
     fontWeight: 700
     lineHeight: "44px"
-  initials:
+    letterSpacing: "-0.035em"
+  hero-wide:
+    fontFamily: "Familjen Grotesk, system-ui, -apple-system, Segoe UI, Roboto, sans-serif"
+    fontSize: "64px"
+    fontWeight: 700
+    lineHeight: "64px"
+    letterSpacing: "-0.035em"
+  display:
+    fontFamily: "Familjen Grotesk, system-ui, -apple-system, Segoe UI, Roboto, sans-serif"
+    fontSize: "28px"
+    fontWeight: 700
+    lineHeight: "32px"
+    letterSpacing: "-0.02em"
+  photo-title:
+    fontFamily: "Familjen Grotesk, system-ui, sans-serif"
+    fontSize: "24px"
+    fontWeight: 700
+    lineHeight: "26px"
+  section:
     fontFamily: "Familjen Grotesk, system-ui, sans-serif"
     fontSize: "22px"
     fontWeight: 700
     lineHeight: "26px"
-  label-sm:
-    fontFamily: "Atkinson Hyperlegible Next, system-ui, sans-serif"
-    fontSize: "14px"
-    fontWeight: 400
-    lineHeight: "18px"
-  separator:
-    fontFamily: "Atkinson Hyperlegible Next, system-ui, sans-serif"
-    fontSize: "18px"
-    fontWeight: 400
-    lineHeight: "18px"
-  blade:
-    fontFamily: "Familjen Grotesk, system-ui, sans-serif"
-    fontSize: "26px"
-    fontWeight: 700
-    lineHeight: "26px"
-  card-title:
-    fontFamily: "Familjen Grotesk, system-ui, sans-serif"
-    fontSize: "21px"
-    fontWeight: 700
-    lineHeight: "25px"
   headline:
     fontFamily: "Familjen Grotesk, system-ui, sans-serif"
     fontSize: "19px"
     fontWeight: 700
     lineHeight: "24px"
+  lead:
+    fontFamily: "Atkinson Hyperlegible Next, system-ui, sans-serif"
+    fontSize: "18px"
+    fontWeight: 400
+    lineHeight: "27px"
   body:
     fontFamily: "Atkinson Hyperlegible Next, system-ui, -apple-system, Segoe UI, Roboto, sans-serif"
     fontSize: "16px"
     fontWeight: 400
     lineHeight: "25px"
-  body-sm:
-    fontFamily: "Atkinson Hyperlegible Next, system-ui, sans-serif"
-    fontSize: "15px"
-    fontWeight: 400
-    lineHeight: "22px"
   label:
-    fontFamily: "Atkinson Hyperlegible Mono, ui-monospace, Menlo, Consolas, monospace"
-    fontSize: "13px"
-    fontWeight: 400
-    lineHeight: "23px"
+    fontFamily: "Atkinson Hyperlegible Next, system-ui, sans-serif"
+    fontSize: "14px"
+    fontWeight: 700
+    lineHeight: "20px"
   stamp:
     fontFamily: "Atkinson Hyperlegible Mono, ui-monospace, Menlo, Consolas, monospace"
     fontSize: "12px"
     fontWeight: 400
     lineHeight: "17px"
 rounded:
-  base: "4px"
+  base: "14px"
+  large: "22px"
   pill: "999px"
 spacing:
   gap: "8px"
   card: "14px"
   gutter: "16px"
-  section: "20px"
+  block: "20px"
+  section: "32px"
 components:
   action-tile:
-    backgroundColor: "{colors.eucalypt}"
-    textColor: "{colors.paper}"
+    backgroundColor: "{colors.brand}"
+    textColor: "{colors.on-brand}"
     rounded: "{rounded.base}"
     padding: "10px 14px"
     height: "64px"
   utility-button:
-    backgroundColor: "transparent"
-    textColor: "{colors.eucalypt}"
+    backgroundColor: "{colors.surface}"
+    textColor: "{colors.text}"
     rounded: "{rounded.base}"
-    padding: "6px 4px"
+    padding: "8px 10px"
     height: "56px"
-  go-button:
-    backgroundColor: "{colors.eucalypt}"
-    textColor: "{colors.paper}"
-    rounded: "{rounded.base}"
-    padding: "8px 16px"
-    height: "48px"
-  grid-tile:
-    backgroundColor: "{colors.card}"
-    textColor: "{colors.ink}"
+  search-bar:
+    backgroundColor: "{colors.surface}"
+    textColor: "{colors.text}"
+    rounded: "{rounded.pill}"
+    padding: "6px"
+  section-card:
+    backgroundColor: "{colors.surface}"
+    textColor: "{colors.text}"
+    rounded: "{rounded.large}"
+    padding: "16px 12px 12px"
+  row-in-card:
+    backgroundColor: "{colors.ground}"
+    textColor: "{colors.text}"
     rounded: "{rounded.base}"
     padding: "10px 12px"
-    height: "64px"
-  grid-tile-stacked:
-    backgroundColor: "{colors.card}"
-    textColor: "{colors.ink}"
-    rounded: "{rounded.base}"
-    padding: "12px"
-    height: "96px"
-  row-tile:
-    backgroundColor: "{colors.card}"
-    textColor: "{colors.ink}"
-    rounded: "{rounded.base}"
-    padding: "8px 12px"
     height: "60px"
-  chip:
-    backgroundColor: "transparent"
-    textColor: "{colors.ink}"
-    rounded: "{rounded.base}"
-    padding: "6px 12px"
+  place-card:
+    backgroundColor: "{colors.surface}"
+    textColor: "{colors.text}"
+    rounded: "{rounded.large}"
+    padding: "{spacing.card}"
+  breadcrumb-pill:
+    backgroundColor: "{colors.surface}"
+    textColor: "{colors.text}"
+    typography: "{typography.label}"
+    rounded: "{rounded.pill}"
+    padding: "0 16px"
     height: "44px"
-  chip-pressed:
-    backgroundColor: "{colors.eucalypt}"
-    textColor: "{colors.paper}"
   input:
-    backgroundColor: "{colors.card}"
-    textColor: "{colors.ink}"
+    backgroundColor: "{colors.surface}"
+    textColor: "{colors.text}"
     rounded: "{rounded.base}"
     padding: "8px 12px"
     height: "48px"
-  card:
-    backgroundColor: "{colors.card}"
-    textColor: "{colors.ink}"
-    rounded: "{rounded.base}"
-    padding: "{spacing.card}"
   sponsored-label:
     backgroundColor: "{colors.wattle}"
-    textColor: "{colors.ink}"
-    typography: "{typography.stamp}"
+    textColor: "{colors.wattle-text}"
     rounded: "{rounded.base}"
     padding: "5px 8px"
-  status-complete:
-    backgroundColor: "{colors.confirmed}"
-    textColor: "{colors.paper}"
-    rounded: "{rounded.pill}"
-    padding: "2px 8px"
 ---
 
 # Design System: Find Me CBR
 
+**Last updated:** 15 December 2026. This describes the new look chosen on 14 December 2026, which replaced the flat "Field Guide" look. The reasons are in `decisions-log.md` in the planning folder. Exact values live in `src/styles/tokens.css`; if this file and the code disagree, the code is right.
+
 ## Overview
 
-**Creative North Star: "The Field Guide"**
+Find Me CBR feels like a calm, modern phone app for finding places near you. White cards with soft shadows sit on a pale, cool ground. One green does the work: it fills the main actions, and a soft tint of it sits behind icons and at the top of pages. Photos lead wherever we have them.
 
-Find Me CBR looks like a practical guide you carry around the suburbs: sturdy, factual and organised by place. It's printed on Paper rather than glowing on glass. A single Eucalypt green does the work of signage: it marks the actions, the icons and the street-blade suburb name. Everything else is Ink on Paper and Card. The look comes from type, borders and spacing, not effects.
+Everything is built for a thumb first, in one narrow column. Every page opens the same way: breadcrumb pills, a full-width photo or soft green band, then white cards.
 
-The page is one narrow column (560px at most) built for a thumb. Everything you can tap is a solid, square-cornered block at least 44px tall, and most are 56 to 64px. Information is dense but never cramped: tiles sit 8px apart, sections 20px apart. Facts that were checked get their own voice in Atkinson Hyperlegible Mono, so evidence looks different from description at a glance.
+Light and dark follow the device, and readers can choose either in the footer.
 
-Light and dark follow the device, and readers can force either from the menu. Motion is barely noticed: short fades and chevrons turning, all switched off for reduced motion.
+**Key characteristics:**
+- White cards, soft shadows, round corners (14px, or 22px on big cards).
+- One green for actions. Status colours only for status.
+- Photos across the full width, or a soft green band when there isn't one. Never an empty photo box.
+- Sections are white cards that fold.
+- All text in the main text colour. No grey text.
 
-**Key Characteristics:**
-- One narrow, mobile-first column; desktop is the adaptation.
-- One brand colour (Eucalypt) for actions and signage; status colours only for status.
-- Flat surfaces: Paper page, Card blocks, Fence borders. No shadows.
-- Square-ish 4px corners on every block; full pills only for tags and badges.
-- Mono type marks checked facts, dates and counts.
+## Colours
 
-## Colors
+| Token | Use |
+|---|---|
+| `--color-brand` | Action tiles, the search and submit buttons, icons, footer links, focus rings |
+| `--color-on-brand` | Text and icons on the green |
+| `--color-brand-soft` | The band at the top of pages without a photo, circles behind icons, logo boxes, the short description panel |
+| `--color-bg` | The page ground, and rows or cards **inside** a white card |
+| `--color-surface` | Cards, buttons, inputs, pills |
+| `--color-text` | All text |
+| `--color-border` | Outlines on form fields and dashed "empty" boxes. Never text. |
+| `--color-line` | Fine dividers, the track behind the menu and switches, image placeholders, pressed rows |
+| `--glass` | Frosted menu bar, bottom action bar, and controls over photos |
+| `--color-confirmed` | High and Full confidence, "Open now" |
+| `--color-warning` | Low confidence, Take notes, "Closing soon" and "Opening soon" |
+| `--color-error` | Form errors, warnings on places, "Closed" |
+| `--color-info` | Medium confidence, information notes, "valid as of" |
+| `--color-sponsored-bg` | Wattle: the Sponsored label and the alpha banner only |
 
-A muted, outdoorsy palette: eucalyptus green on warm paper, with dry-grass neutrals and plain status colours.
+**Rules**
+- **One green.** No second accent colour and no per-category colours. Status colours never fill a button.
+- **Words too.** Every status colour comes with words, so colour is never the only signal.
+- **Wattle is for sponsors.** Apart from the alpha banner, yellow means paid placement.
+- **Both dark blocks match.** `tokens.css` sets dark colours twice (device dark and chosen dark). Keep them identical.
 
-### Primary
-- **Eucalypt** (light `eucalypt`, dark `eucalypt-dark`): the brand. Action tiles, the go button, utility-button outlines and labels, icons inside tiles, the suburb blade, the focus ring, the 2px header and footer rules, and pressed chips. In dark mode it becomes a pale green with deep green text on top (`on-eucalypt-dark`).
+## Type
 
-### Neutral
-- **Paper** (`paper` / `paper-dark`): the page background, and text on Eucalypt in light mode.
-- **Card** (`card` / `card-dark`): tiles, cards, inputs and open panels. The one step of depth above Paper.
-- **Ink** (`ink` / `ink-dark`): body text, headings and tile labels.
-- **Stone** (`stone` / `stone-dark`): no longer used for text (since 2 December 2026). All text is Ink, in both modes; `--color-text-muted` is kept only as an alias of the text colour.
-- **Fence** (`fence` / `fence-dark`): borders on controls and tiles. Never for text.
-- **Dust** (`dust` / `dust-dark`): decorative dividers, image placeholders and the pressed state of light tiles. Never the only cue.
+- **Familjen Grotesk** for names and headings. 19px and up, except live-tile group headings (16px) and initials in smaller logo boxes.
+- **Atkinson Hyperlegible Next** for everything you read or tap.
+- **Atkinson Hyperlegible Mono** for short factual labels: dates, counts and sources. Never for sentences.
 
-### Status
-- **Confirmed** (`confirmed`, Eucalypt in dark mode): confirmed facts, the Visited tag outline, the solid Complete tag, and "Open now".
-- **Warning** (`warning` / `warning-dark`): the Loaded tag, "Take note" information, and "closing soon" or "opening soon".
-- **Error** (`error` / `error-dark`): form errors, warnings on places, and "Closed".
-- **Info** (`info` / `info-dark`): the Online Capture tag, neutral notices and "valid as of" pills.
-- **Wattle** (`wattle`): the Sponsored label only, always with Ink text, in both modes.
+| Role | Size | Where |
+|---|---|---|
+| Hero | 44/44px, 64/64px from 640px | The name at the top of home, district, suburb and centre pages |
+| Page title (h1) | 28/32px, 40/44px from 640px (34/38px on place pages) | Place pages and plain pages |
+| Photo title | 24/26px | District tiles and suburb cards |
+| Section (h2) | 22/26px | Section cards |
+| Headline (h3), place names, action tiles | 19/24px | Category groups and cards |
+| Short description | 18/27px | The panel on a place page |
+| Body | 16/25px, or 16/22px in tight rows | All paragraphs |
+| Label | 14/20px | Buttons, pills, the line under a tile's label, data credits |
+| Stamp | 12/17px mono | Sources under live and statistic tiles |
 
-### Photo Overlays
-- **On Photo** (`on-photo`), with **Photo Scrims** (`photo-scrim-strong` fading to `photo-scrim-soft`): white text over a bottom-up dark scrim on district photo tiles. Only over photos.
-- **Photo Credit** (`photo-credit`): the small dark pill behind "Photo: …" credits.
+The small print at the foot of the page and photo credits on headers are 12px. No other sentences go below 14px.
 
-### Named Rules
-**The One Green Rule.** Eucalypt is the only colour for actions and navigation. Status colours never appear on a button or tile background (Complete's solid tag is the one exception), so colour always means the same thing.
-
-**The Words Too Rule.** Every status colour comes with words ("Loaded", "Open now", "Closed"). Colour is never the only signal.
-
-**The Wattle Is for Sponsors Rule.** Wattle marks paid placement and nothing else. If something yellow appears, it should mean "sponsored".
-
-## Typography
-
-**Display Font:** Familjen Grotesk (with system-ui fallback)
-**Body Font:** Atkinson Hyperlegible Next (with system-ui fallback)
-**Label/Mono Font:** Atkinson Hyperlegible Mono (with ui-monospace fallback)
-
-**Character:** Familjen gives names and headings a friendly, slightly quirky sign-painter feel that stops the site looking official. Atkinson Hyperlegible, made for low-vision readers, carries everything you read or use. Its mono cut gives checked facts and dates a recognisable stamp-like look.
-
-### Hierarchy
-- **Display** (700, 28/32px; **Display wide** 40/44px from 640px): page titles (h1), balanced wrapping.
-- **Initials** (Familjen 700, 22/26px): a place's initials in the logo box on cards when it has no logo.
-- **Blade** (700, 26/26px): the suburb name on its street-blade sign.
-- **Section** (700, 22/26px): section headings (h2) on district and suburb pages, beside a 28px icon over a 2px rule.
-- **Card title** (700, 19/24px): place names on cards.
-- **Headline** (700, 19/24px): sub-headings (h3), category group names and action-tile labels.
-- **Body** (400, 16/25px): default text, every paragraph (16px is the floor for `p`), inputs and buttons.
-- **Body small** (400, 15/22px): supporting text, fact tiles, hours, notices. The smallest size for sentences.
-- **Label small** (Atkinson 400, 14/18px): the line under a tile or button label (provider on action tiles, phone number, row-tile subtitles, footer extras). Source credits under live data and statistics (FuelCheck, ABS) use it too, at 14/20px: the one place a sentence goes below 15px, by the owner's choice (5 Dec 2026).
-- **Label** (Mono 400, 13/23px): facts on cards.
-- **Stamp** (Mono 400, 12/17px): checked dates, counts, the Sponsored label, and the note at the foot of live and stat tiles ("Last change: 16 Nov", "ABS Census, 2021"). Short labels only.
-- **Separator** (19px): the "›" between breadcrumb links.
-
-### Named Rules
-**The Familjen Floor Rule.** Familjen is only for names and headings, at 19px and above. The exceptions are short labels: dropdown group names (17px) and live-tile set headings (15px, weight 600). Never for paragraphs.
-
-**The Mono Means Evidence Rule.** Mono is only for checked or factual labels (dates, counts, sources, stats footnotes), never for decoration or sentences.
-
-**The Case Rule.** Headings, category names, tile titles and tile set headings are in Title Case; buttons and body text in sentence case. No all-caps, except "CBR" in the logo.
+Headings, category names, tile titles and tile set headings are in Title Case. Buttons and body text are in sentence case. No all-caps, apart from "CBR" in the logo and the "ALPHA" banner.
 
 ## Layout
 
-- **Column:** a single column, 560px at most, centred, with a 16px gutter that respects safe areas on notched phones. The header and footer use the same width.
-- **Rhythm:** 20px between page sections, 8 to 10px inside a section, 8px between tiles (`--tap-gap`). Cards pad 14px.
-- **Grids:** tile grids are 2 columns on a phone and 3 from 640px. An odd last tile on a phone spans the full row. Tiles inside a dropdown stay 2 across at every width. Utility buttons are always half a row, however many there are.
-- **Tap targets:** tiles 64px, row tiles 60px, utility buttons 56px, inputs and the go button 48px, chips and small controls 44px.
-- **Images:** space is always reserved (16:7 or 16:9 slots, 4:3 carousel slides, 4:5 district tiles becoming 4:3 from 640px), so pages don't jump.
-- **Breakpoint:** one, at 640px. Below 360px, chip icons in the location row drop to save space.
+- **Column:** 560px at most, with a 16px gutter that respects notches. The menu bar and place photos go to 960px; hero bands run the full width.
+- **Spacing:** 8px between tiles, 20px between blocks, 32px between section cards.
+- **Tap sizes:** action tiles 64px, rows 60px, buttons 56px, inputs 48px, pills and small controls 44px.
+- **Grids:** two across on a phone. District tiles are always two per row, and an odd last tile fills its row. Directions, Call and similar buttons are always half a row, however many there are.
+- **Breakpoint:** one main one, at 640px. Small fixes at 374px, 359px and 345px keep cards from running off narrow phones. Check new work at 320px.
 
-## Elevation & Depth
+## Depth and shape
 
-Flat for now. There are no shadows anywhere. Depth comes from three things: the Card colour sitting on Paper, 1px Fence borders on tappable blocks, and a light Eucalypt tint (12%) on an open dropdown, so the plain Card tiles inside stand out from it. Pressed tiles darken to Dust instead of lifting.
+- `--shadow-1` on cards, buttons and pills. `--shadow-2` on things that sit over others (the search bar, the place name card), and on hover.
+- **White on ground, ground on white.** A card on the page is white with a shadow. Anything inside a card sits on the page ground colour with no shadow of its own.
+- Corners: `--radius` (14px) on rows, buttons and fields; `--radius-lg` (22px) on section cards, place cards and photo tiles; full pills for breadcrumbs, the search bar, the menu, switches and small tags.
+- No outlines on cards. Outlines are for form fields and coloured notes. A dashed outline means "nothing here yet".
+- The only gradients are dark shades over photos, so text stays readable.
 
-The one gradient is a dark scrim over photos on district tiles, so white text stays readable. It isn't decoration.
+## Motion
 
-### Named Rules
-**The Paper and Card Rule.** If something needs to stand out, give it a Card background and a Fence border before reaching for anything else. Shadows aren't banned for good, but add one only with a clear reason, and record it here.
-
-## Shapes
-
-Every block (tile, button, card, input, chip, notice) has gently squared corners (4px). Round pills (999px) are kept for small labels: status tags, live-open tags, count badges, "valid as of" and photo credits. Carousel arrows and dots are circles.
-
-Borders do the shaping: 1px Fence on tiles and chips, 2px Eucalypt on inputs and utility buttons. Suburb description boxes, information groups and the Loaded caution line use a full 1px border in their colour over a light tint of it, never a bar down one side. A border says "you can tap this": information laid out like a tile but not a link (fact tiles, advertising prices) has no border. Dashed borders mean "empty" or "sample": a slot waiting for a photo or logo.
-
-The one signature silhouette is the **street blade**: a pointed sign (`clip-path` with a 20px point) used for the suburb name, echoing the logo's marker.
+- Cards lift 2px on hover, on devices with a mouse. Chevrons turn. The bottom action bar slides in. Text and photo settle in once at the top of a page.
+- Everything else is 200ms or less. All of it is off for people who turn motion down.
 
 ## Components
 
-### Buttons
-Sturdy and thumb-sized. Plain, solid tap targets that never float or glow.
-- **Shape:** gently squared (4px).
-- **Action tile:** full-width Eucalypt block, 64px tall. Action in Familjen 19px, provider below in 14px, and an arrow when it leaves the site. The whole tile is tappable. Book, Order, Reserve, Buy, Enquire, and Link (any other page worth a button, such as a timetable).
-- **Utility button:** outlined in 2px Eucalypt with Eucalypt text, icon above a short label, in equal half-width columns, 56px tall. Directions, Call, Website and socials. Always below action tiles.
-- **Go button:** a 48px solid Eucalypt square for search and form submit.
-- **Pressed:** tiles drop to 90% opacity; outlined and light controls fill with Dust.
-- **Focus:** a 3px Eucalypt outline with a 2px offset on everything.
+### Top of a page
+- **Menu bar:** sticky and frosted. Logo, then Discover, Businesses and Search in a pill track; the current page is a white pill. The menu has its own row on a phone and sits beside the logo from 640px.
+- **Breadcrumbs** (`Crumbs.astro`): white pills with "›" between, showing the last two levels. They float over the top of the photo or green band, frosted over a photo.
+- **Hero** (`PageHero.astro`): home, district, suburb and centre pages. The name and one short line, such as "Weston · 35 places", over the photo or band. The search bar rides over its bottom edge.
+- **Place top:** photos at full width with count and arrows on them, or the green band. A white card over the bottom edge holds the logo, name, confidence, short description and Our take. A second card holds the address, map and opening times.
 
-### Chips
-- **Style:** 44px, 1px Fence border, transparent fill, Ink text at 600, optional 18px icon.
-- **State:** pressed or selected chips fill solid Eucalypt with Paper text.
+Category lists, lists of centres by type, and plain pages (About, forms) use a simple h1 instead of a hero.
 
-### Cards / Containers
-- **Corner Style:** 4px.
-- **Background:** Card.
-- **Shadow Strategy:** none; see Elevation & Depth.
-- **Border:** 1px Dust on place cards; 1px Fence on tiles; 2px Fence on notices.
-- **Internal Padding:** 14px on cards and notices, 12px on stacked tiles.
-- **Place card:** one tappable head: an 88px logo box, then the name (Familjen 19px), a sub line and the status tag, then a right chevron. The short description and any places inside sit below.
+### Section card (`PageSection.astro`)
+A white card with a 28px green icon, the h2, an optional count line and a chevron. The whole heading row folds the card. Cards start open, except the class sections on a district page, where the first is open and opening one closes the others. `FactSet.astro` is a section card of fact tiles.
 
-### Inputs / Fields
-- **Style:** 48px, 2px Eucalypt border, Card fill, 4px corners, 16px text (so phones don't zoom). Labels sit above in 600.
-- **Focus:** the shared 3px Eucalypt focus ring.
-- **Error:** a 15px 600 message in Error colour.
+### Category rows (`CategoryRows.astro`)
+A row per category: icon in a green circle, name, chevron. Tapping it opens the listings underneath. With `flat`, each category group is a heading with its rows below. No counts on the rows.
 
-### Navigation
-- **Header:** sticky. The logo (24px tall) above an always-open 3-across row of 56px icon buttons (Discover, Businesses, Search), over a 2px Eucalypt rule. The current page is solid Eucalypt. There is no Menu button.
-- **Breadcrumbs:** a full-width Dust band right under the header, showing only the last two links (on a place page: suburb › category). Plain underlined text links in Ink, 600, 44px tall, with "›" between. One of the two places with underlined links.
-- **Footer:** underlined text links (Eucalypt, 600), the Light, Auto, Dark colour switch at the top, and a Mono copyright line.
+**Centre pages:** up to 15 listings show as place cards straight away. Above that, the directory uses category rows.
 
-### Grid and Row Tiles
-The main way around the site.
-- **Grid tile:** Card with a 1px Fence border, a 24px Eucalypt icon beside a 600 label, 64px tall, 2 across on a phone. The **stacked** version puts the icon above and is 96px; the **big** version is 112px with a Familjen label.
-- **Row tile:** a full-width Card row, 60px, with a right chevron at the end. A subtitle sentence sits under the label in Atkinson 14px Stone (not Mono). For lists that need more words or one next step.
-- **Page section** (district and suburb pages): a 28px Eucalypt icon beside the h2 and a Mono count line ("6 categories · 13 places"), over a 2px rule. Both page types use the same sections in the same order: Essential Services, Services, Businesses, Community, then centres, then suburbs.
-- **Category list:** inside a section, each category group (h3, Familjen 19px, Ink) shows its categories as open rows, not dropdowns. A link to `#category` scrolls to its row and opens it.
-- **Chevrons:** right means "goes to another page"; down (turning 180° when open) means "opens here". Hours, information groups and "Show N more" all use down.
+### Place card (`PlaceCard.astro`)
+The whole head links to the place: logo box on the left, then the name, category and suburb, confidence, open line and short description in one column. Nothing wraps under the logo. The logo box is 88px, 80px on compact cards and 64px inside a section card.
 
-### Status Tag (signature)
-Four pips and the words, under a place's name, showing how confident we are in its details: Low confidence (one pip, Warning), Medium confidence (two, Info), High confidence (three, Confirmed) and Full confidence (four, Confirmed). Filled pips are solid; the rest are outlined at 45%. The words sit beside the pips (14px, 700, never wrapping), so colour is never the only cue. How We Check shows all four. These come off the site at beta.
+### Buttons and tiles
+- **Action tile:** a solid green, full-width block for Book, Order, Reserve, Buy, Enquire and Link, with the provider underneath.
+- **Utility button** (`.place-btns`): a white half-row card with the icon in a green circle and the label beside it. Directions, Call, Website, Menu, Share and social links. Always below action tiles.
+- **Bottom action bar:** place pages only. Frosted, with Call, Directions and Website. Appears once the page's own buttons have scrolled away.
+- **Row tile:** a full-width row with a right chevron, for going to another page.
+- **District tile and suburb card:** the name over a photo with a dark shade, or on white with a green circle icon. Suburb cards swipe sideways (`SuburbRail.astro`).
+- **Switches:** pill tracks with the chosen option as a white pill (List or Tiles, and Colours).
+- **Focus:** a 3px green outline on everything you can tab to.
 
-On a place page the tag leads the **status line**: the tag, then how and when it was checked in Mono Stone ("Checked online 24 Nov 2026"; no date for Loaded), then the tag's meaning in plain 15px Stone with a bold Eucalypt "How we check ›". The status line is the one place a check date appears on a place page.
+A right chevron goes to another page. A down chevron opens something here, and turns when open.
 
-### Live Tiles and Fact Tiles
-- **Live open status:** a dropdown whose pill reads Open now, Closing soon, Opening soon or Closed, in the matching status colour. It opens to show the week's hours with today in bold.
-- **Limited open times:** in place of the live status, a plain row with an Info pill "Limited Open Times" and "See website for class/session details". Not a link.
-- **Live tile:** a 96px Card tile with an icon, a big Familjen value (fuel prices) and a Mono footnote.
-- **Fact tile:** a full-width Card row with a 22px Eucalypt icon and "Label · detail" on one line.
-- **Stat tile:** 120px, a 28px Familjen figure with a Mono source line pinned to the bottom.
+### Confidence tag (`StatusTag.astro`)
+One to four pips with the words: Low, Medium, High or Full confidence. Empty pips are outlines, so the count reads without colour. The tags come off the site at beta.
 
-## Do's and Don'ts
+### Facts and live information
+- **Fact tile:** one row with an icon and "Label · detail". It isn't a link. Sets of more than six show the first four, then "Show N more".
+- **Open status:** Open now, Closing soon, Opening soon or Closed, opening into the week's hours with today in bold.
+- **Live and statistic tiles:** one big figure with its source underneath.
+- **Information, Take note and Warning:** a full outline and light tint in the status colour.
 
-### Do:
-- **Do** take every size from the tap tokens: 64 / 60 / 56 / 48 / 44px, 8px apart.
-- **Do** make actions full-width Eucalypt tiles, and links buttons or tiles. Keep underlined text links to the footer, the breadcrumb band and long articles.
-- **Do** put every colour in both theme blocks in `tokens.css` (device dark and forced dark), and keep them identical.
-- **Do** pair each status colour with words.
-- **Do** reserve image space with a fixed aspect ratio and use a dashed Dust placeholder when there's no photo.
-- **Do** use Mono for dates, counts and checked facts, so evidence is easy to spot.
+## Do
 
-### Don't:
-- **Don't** put a small label above a heading ("District", a suburb name). The heading stands alone; put context in the breadcrumb or a line under it.
-- **Don't** show a row of empty boxes for sections with nothing in them. Name them in one line instead.
-- **Don't** add a second brand or accent colour, or put status colours on buttons.
-- **Don't** use Wattle for anything except the Sponsored label.
-- **Don't** use Familjen below 19px (except the short labels named under Typography) or for paragraphs.
-- **Don't** use all-caps labels.
-- **Don't** add shadows, glows or decorative gradients without recording the reason here.
-- **Don't** use Fence or Dust for text, or Dust as the only cue. No grey text at all: every text colour is Ink.
-- **Don't** make it look official: no government crests, Brand CBR marks or copies of real road-sign colours.
-- **Don't** animate the logo or add motion that slides cards around. Fades of 200ms or less, all off for reduced motion.
+- Use the shared components above before writing new styles.
+- Take every size and colour from `tokens.css`.
+- Make links into buttons or tiles. Underlined text links are only for the footer and references inside text.
+- Reserve space for images, so pages don't jump.
+- Check light, dark, 320px and 375px.
+
+## Don't
+
+- Don't use grey text.
+- Don't put a coloured bar down one side of a box. Use a full outline or a tint.
+- Don't put a small label above a heading. Use the breadcrumb or a line under it.
+- Don't show empty boxes for things we don't have. Leave them out, or name them in one line.
+- Don't put a white card inside a white card.
+- Don't make it look official: no government crests, Brand CBR marks or copied road signs.

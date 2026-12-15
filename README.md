@@ -10,13 +10,13 @@ How listings work in Strapi is explained in `content-model.md` in the project's 
 
 | Page | Address |
 |---|---|
-| Home (district tiles) | `/` |
+| Home (search bar and district tiles) | `/` |
 | District | `/districts/<district>/`, with Essential services, Services and Businesses sections by place class |
 | District category list | `/districts/<district>/<essential-services or services or businesses>/<category>/` |
 | Centres by type | `/districts/<district>/<local-shops or shopping-centres or town-centres>/` |
 | Suburb | `/suburbs/<slug>/`, with statistics, centres and category tabs |
 | Suburb category list | `/suburbs/<slug>/<category>/` |
-| Centre directory | `/centres/<slug>/`, every place in it, grouped by category |
+| Centre directory | `/centres/<slug>/`, every place in it: cards straight away for up to 15 listings, or a row per category for bigger centres |
 | Place | `/places/<slug>/` (published places only) |
 | Menu images | `/places/<slug>/menu/` |
 | Search, Discover, Services | `/search/`, `/discover/`, `/services/` |
@@ -25,18 +25,14 @@ How listings work in Strapi is explained in `content-model.md` in the project's 
 
 ## What a place page shows
 
-1. **Header:** name, post status tag, photos, and a live open status. The status says "Open now", "Closing in X mins", "Opening in X mins" or "Closed", in Canberra time, and opens into the week's hours. A day switched to Closed in Strapi reads "Closed". A day with no hours reads "Hours not confirmed".
-2. **Links and buttons:** "Inside [parent]" and "In [centre]" buttons, action tiles, then Directions, Call, Website and Menu, then Social media. All buttons are half the row wide.
-3. **Tiles:**
-   - Our take
-   - Good for (occasion tiles)
-   - one section for each of the place's tile sets
-   - What we know (other tiles)
-   - At [centre or parent]: tiles inherited from where the place is, one section per source
-   - Places inside, for a parent place
-4. **Footer:** where it is, about, the checked date, and report and claim buttons.
+1. **Top:** breadcrumb pills over the full-width photos, or over a soft green band when there are none. A white card over the bottom edge holds the logo, name, confidence tag, short description and Our take.
+2. **Where and when, in one card:** the address and map, then a live open status that opens into the week's hours. The status says "Open now", "Closing in X mins", "Opening in X mins" or "Closed", in Canberra time. A day switched to Closed in Strapi reads "Closed". Days with no entry are left out, and a place with no hours at all says "Hours not confirmed yet".
+3. **Notes and buttons:** Take notes and warnings, action tiles, then Directions, Call, Website, Menu and Share (half a row each), then "Inside [parent]" or "In [centre]".
+4. **Sections,** each a white card that folds and starts open: social media, live information such as fuel prices, Information, Good For, Places Inside, other branches, one for each tile set, What We Know, tiles inherited from where the place is ("At [centre or parent]"), About, and similar places nearby. Only the ones with something in them show. The report and claim buttons come last.
 
-**Tiles** are full-width rows with no border: icon, name (with any subtitle after a middot), and a status circle (✓ Verified, i Info from online, ? Unconfirmed). A one-line key sits under each group.
+**Tiles** are full-width rows with an icon and the name, with any detail after a middot. They carry no status, so only true ones are added in Strapi.
+
+The look of the site is described in `DESIGN.md`.
 
 **List cards** (search, suburb, district, centre directory and Places inside) show no buttons and no checked date.
 
