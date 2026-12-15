@@ -6,7 +6,7 @@
 import Icon from './Icon.astro';
 import PlaceCard from './PlaceCard.astro';
 
-const { category: c, open = false } = Astro.props;
+const { category: c, open = false, showCentre = true } = Astro.props;
 ---
 <details class="cat-row" id={c.rowId ?? c.slug} open={open}>
   <summary>
@@ -16,6 +16,6 @@ const { category: c, open = false } = Astro.props;
   </summary>
   <div class="cat-row-body">
     {c.note && <p class="muted">{c.note}</p>}
-    {c.places.map((p) => <PlaceCard place={p} />)}
+    {c.places.map((p) => <PlaceCard place={p} showCentre={showCentre} />)}
   </div>
 </details>

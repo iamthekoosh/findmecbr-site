@@ -6,27 +6,28 @@
 // which must be unique on the page; it defaults to the category slug), and `flat`. With `flat`
 // (district pages), each group is a heading with its rows straight underneath, in larger rows, and
 // nothing is hidden in a dropdown: easier for people who find dropdowns hard.
+// A centre's own page passes showCentre={false}, so its cards don't repeat the centre's name.
 import CatGroupSummary from './CatGroupSummary.astro';
 import CatRow from './CatRow.astro';
 import { groupCategories } from '../lib/strapi.js';
 import { titleCase } from '../lib/format.js';
 
-const { list, flat = false } = Astro.props;
+const { list, flat = false, showCentre = true } = Astro.props;
 const groups = groupCategories(list);
 ---
 <div class:list={['stack', { 'cat-flat': flat }]} data-cat-rows>
   {groups && flat ? groups.map((g) => (
     <div class="cat-flat-group">
       <h3>{titleCase(g.name)}</h3>
-      <div class="cat-rows">{g.list.map((c) => <CatRow category={c} open={false} />)}</div>
+      <div class="cat-rows">{g.list.map((c) => <CatRow category={c} open={false} showCentre={showCentre} />)}</div>
     </div>
   )) : groups ? groups.map((g) => (
     <details class="cat-group">
       <CatGroupSummary group={g} />
-      <div class="cat-rows">{g.list.map((c) => <CatRow category={c} open={g.list.length === 1} />)}</div>
+      <div class="cat-rows">{g.list.map((c) => <CatRow category={c} open={g.list.length === 1} showCentre={showCentre} />)}</div>
     </details>
   )) : (
-    <div class="cat-rows">{list.map((c) => <CatRow category={c} open={list.length === 1} />)}</div>
+    <div class="cat-rows">{list.map((c) => <CatRow category={c} open={list.length === 1} showCentre={showCentre} />)}</div>
   )}
 </div>
 

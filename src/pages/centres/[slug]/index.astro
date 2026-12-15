@@ -3,9 +3,12 @@
 import Base from '../../../layouts/Base.astro';
 import Icon from '../../../components/Icon.astro';
 import PlaceCard from '../../../components/PlaceCard.astro';
+import PageHero from '../../../components/PageHero.astro';
+import PageSection from '../../../components/PageSection.astro';
+import CategoryRows from '../../../components/CategoryRows.astro';
 import { loadSite, byCategory } from '../../../lib/strapi.js';
 import Crumbs from '../../../components/Crumbs.astro';
-import FactTile from '../../../components/FactTile.astro';
+import FactSet from '../../../components/FactSet.astro';
 import { typeOf, directionsUrl, hideListedChildren, orderFacts, titleCase } from '../../../lib/format.js';
 
 export async function getStaticPaths() {
@@ -17,7 +20,14 @@ const { centre } = Astro.props;
 const site = await loadSite();
 const inside = site.places.filter((p) => p.centre?.slug === centre.slug);
 // A place inside another place here shows on its parent's card, not on its own.
-const groups = byCategory(hideListedChildren(inside));
+// A place's own category has no group, so the full category is looked up for the group headings.
+const list = byCategory(hideListedChildren(inside)).map((g) => ({ ...g.category, ...site.categories.find((c) => c.slug === g.category.slug), places: g.places, count: g.places.length }));
+// Local shops show every place straight away. A big centre shows a row per category instead.
+const cards = list.flatMap((c) => c.places);
+const useRows = cards.length > 15;
+const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
+const placeCount = plural(inside.length, 'place', 'places');
+const heroSub = [centre.suburb?.name, inside.length > 0 && placeCount].filter(Boolean).join(' · ');
 const type = typeOf(centre.kind);
 const crumbs = centre.district
   ? [{ label: centre.district.name, href: `/districts/${centre.district.slug}/` }, { label: type.label, href: `/districts/${centre.district.slug}/${type.slug}/` }]
@@ -31,39 +41,24 @@ const directions = directionsUrl({ address: centre.address || centre.name, subur
 ---
 <Base title={centre.name} description={desc} noindex={!centre.live || inside.length === 0}>
   <Crumbs items={crumbs} />
-  <h1>{centre.name}</h1>
-  {centre.suburb && <p class="where-line"><Icon name="map-pin" /><span>{centre.suburb.name}</span></p>}
-  {centre.image && <img class="photo tall" src={centre.image.src} alt={centre.image.alt} />}
+  <PageHero title={centre.name} sub={heroSub} image={centre.image} placeholder="Find a café, GP, fuel…" />
   {centre.intro && <p class="lede">{centre.intro}</p>}
-  <div class="utils">
+  <div class="utils place-btns">
     <a class="btn" href={directions} rel="noopener"><Icon name="navigation" />Directions</a>
   </div>
 
-  {tileSets.map((set) => (
-    <section class="section">
-      <h2>{titleCase(set.heading)}</h2>
-      <ul class="fact-tiles">{set.tiles.map((f) => <FactTile fact={f} />)}</ul>
-    </section>
-  ))}
+  <div class="page-secs">
+    {tileSets.map((set) => <FactSet icon="list-checks" heading={titleCase(set.heading)} facts={set.tiles} />)}
+    {features.length > 0 && <FactSet icon="list-checks" heading="What We Know" facts={orderFacts(features)} />}
 
-  {features.length > 0 && (
-    <section class="section">
-      <h2>What We Know</h2>
-      <ul class="fact-tiles">{orderFacts(features).map((f) => <FactTile fact={f} />)}</ul>
-    </section>
-  )}
-
-  <section class="section">
-    <h2>Directory</h2>
     {inside.length === 0
       ? <p class="empty">We haven't checked any places in {centre.name} yet. They'll appear here, grouped by type, once they have been.</p>
-      : <p class="muted">{inside.length} {inside.length === 1 ? 'place' : 'places'} in {centre.name}.</p>}
-  </section>
-
-  {groups.map((g) => (
-    <section class="section">
-      <h2 class="h2row"><Icon name={g.category.icon || 'store'} />{titleCase(g.category.plural)}</h2>
-      <div class="stack">{g.places.map((p) => <PlaceCard place={p} showCentre={false} />)}</div>
-    </section>
-  ))}
+      : (
+        <PageSection icon="store" title="Directory" count={`${plural(list.length, 'category', 'categories')} · ${placeCount}`}>
+          {useRows
+            ? <CategoryRows list={list} flat showCentre={false} />
+            : <div class="stack">{cards.map((p) => <PlaceCard place={p} showCentre={false} />)}</div>}
+        </PageSection>
+      )}
+  </div>
 </Base>
