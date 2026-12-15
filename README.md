@@ -72,7 +72,7 @@ Coolify app `findmecbr-site`, using the Dockerfile, with the domain `https://alp
 - **Rebuilds:**
   - Strapi asks for a rebuild on internal port 4322, with a shared secret.
   - Requests are collected for 30 seconds.
-  - New pages only replace the old ones if the build succeeds.
+  - New pages only replace the old ones if the build succeeds. If there are no pages yet, a failed build is tried again every 30 seconds.
 - **Runtime environment:** `STRAPI_URL=http://findmecbr-strapi:1337`, `STRAPI_TOKEN`, `FORMS_TOKEN`, `REBUILD_SECRET` and `SITE_STAGE=alpha`.
 
 ## Rules the site keeps
@@ -93,6 +93,6 @@ The server fetches ACT fuel prices every 4 hours from 12am Canberra time (`fuel.
 
 - `FUELCHECK_KEY`, `FUELCHECK_SECRET`: turn the fetch on.
 - `FUEL_FILE`: where to save prices (default `data/fuel-prices.json`). Mount a storage volume on `/app/data` so prices survive redeploys.
-- `RESEND_API_KEY`, `ALERT_EMAIL` (and optional `ALERT_FROM`): email when a fetch fails.
+- `RESEND_API_KEY`, `ALERT_EMAIL` (and optional `ALERT_FROM`): email when a fetch or a site build fails.
 
 Data: FuelCheck, NSW Government, CC BY 4.0. The credit line is in `src/components/FuelCredit.astro`.

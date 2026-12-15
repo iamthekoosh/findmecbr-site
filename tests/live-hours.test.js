@@ -60,3 +60,11 @@ test('start-only sessions (church services) give no open or closed status', () =
   // Alongside timed hours, only the timed ones count.
   assert.equal(liveStatus([{ day: 0, opens: '09:30', closes: '' }, { day: 0, opens: '09:00', closes: '17:00' }], [], now).text, 'Open now');
 });
+
+test('a special day can run past midnight', () => {
+  const hours = [{ day: 4, opens: '11:00', closes: '22:00' }, { day: 5, opens: '11:00', closes: '22:00' }];
+  const nye = [{ date: '2026-12-31', opens: '17:00', closes: '01:00' }];
+  assert.equal(liveStatus(hours, nye, at('2026-12-31', 4, '23:30')).state, 'open');
+  assert.equal(liveStatus(hours, nye, at('2027-01-01', 5, '00:30')).state, 'closing');
+  assert.equal(liveStatus(hours, nye, at('2027-01-01', 5, '01:30')).state, 'closed');
+});

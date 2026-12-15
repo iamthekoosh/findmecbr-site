@@ -60,7 +60,7 @@ export function parseQuery(raw, site) {
     else if (t.tag === FILTER_TAGS.dogs) { out.dogs = true; take(t.term); }
     else if (t.tag && site.tags.some((x) => x.slug === t.tag && x.group === 'occasion') && !out.occ && !out.cat) { out.occ = t.tag; take(t.term); }
     // A synonym for a tile, such as "beer" for Liquor: places that have that tile.
-    else if (t.tag && !site.tags.some((x) => x.slug === t.tag && x.group === 'occasion') && !out.has) { out.has = t.tag; take(t.term); }
+    else if (t.tag && !site.tags.some((x) => x.slug === t.tag && x.group === 'occasion') && !out.has) { out.has = t.tag; out.hasTerm = t.term; take(t.term); }
   }
   if (/(^|\s)dogs?($|\s)/.test(text)) { out.dogs = true; text = text.replace(/dogs?/, ' '); }
   if (/wheelchair|step[- ]free/.test(text)) { out.step = true; text = text.replace(/wheelchair( access(ible)?)?|step[- ]free/, ' '); }
@@ -118,7 +118,9 @@ export function search(params, site, opts = {}) {
     if (cond.dogs && !p.facts[FILTER_TAGS.dogs]) return false;
     if (cond.free && !p.facts[FILTER_TAGS.free]) return false;
     // A tile asked for by name. A child place doesn't match on a tile it only gets from its parent place.
-    if (cond.has && (!p.facts[cond.has] || p.parentFacts?.includes(cond.has))) return false;
+    // The typed word in the place's own name or description counts too, since many places don't have their tiles yet.
+    if (cond.has && (!p.facts[cond.has] || p.parentFacts?.includes(cond.has))
+      && !(cond.has === parsed.has && hasWord(`${p.name} ${p.short}`.toLowerCase(), parsed.hasTerm))) return false;
     return true;
   });
 

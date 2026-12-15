@@ -225,7 +225,8 @@ export function shapePlace(p) {
     hoursSeeWebsite: limitedHours(p),
     // The heading on the hours, such as "Service Times". Shown until the live status (Open now) replaces it.
     hoursTitle: p.hours_title?.trim() || 'Opening Times',
-    exceptions: (limitedHours(p) ? [] : p.hours_exceptions ?? []).map((x) => ({ date: x.on_date, closed: x.closed, opens: x.opens_at?.slice(0, 5), closes: x.closes_at?.slice(0, 5), note: x.note ?? '' })),
+    // Special days still to come. By the UTC date, so yesterday's stays until late morning in Canberra, for a night that ran past midnight.
+    exceptions: (limitedHours(p) ? [] : p.hours_exceptions ?? []).filter((x) => x.on_date >= new Date().toISOString().slice(0, 10)).map((x) => ({ date: x.on_date, closed: x.closed, opens: x.opens_at?.slice(0, 5), closes: x.closes_at?.slice(0, 5), note: x.note ?? '' })),
     actions: (p.action_tiles ?? []).filter((t) => t.active && t.checked_at && /^https:\/\//.test(t.url ?? ''))
       .map((t) => ({ action: t.action, label: t.label, provider: t.provider, url: t.url })),
     // The logo is a plain image: no alt text or permission to fill in.
@@ -372,8 +373,8 @@ export function publicData(site) {
       ...(p.otherCategories.length ? { cats: p.otherCategories.map((c) => c.slug) } : {}), type: p.locationType, sub: p.suburb?.slug ?? null, subName: p.suburb?.name ?? '',
       centre: p.centre?.name ?? null, lat: p.lat, lng: p.lng, areas: p.serviceAreas.map((a) => a.slug), short: p.short, phone: p.phone, website: p.website,
       checked: p.checkedAt, hours: days(p.hours), logo: p.logo?.src ?? null,
-      // Hours exceptions still to come, for the open line on result cards.
-      ...(() => { const today = new Date().toISOString().slice(0, 10); const ex = p.exceptions.filter((x) => x.date >= today).map(({ date, closed, opens, closes }) => ({ date, closed, opens, closes })); return ex.length ? { ex } : {}; })(),
+      // Hours exceptions, for the open line on result cards.
+      ...(p.exceptions.length ? { ex: p.exceptions.map(({ date, closed, opens, closes }) => ({ date, closed, opens, closes })) } : {}),
       facts: Object.fromEntries(p.facts.filter((f) => f.group === 'feature').map((f) => [f.slug, 1])),
       // Tiles a child place only has because its parent place has them. Tile searches leave these out.
       ...(() => { const pf = p.facts.filter((f) => f.fromParent && f.group === 'feature').map((f) => f.slug); return pf.length ? { parentFacts: pf } : {}; })(),

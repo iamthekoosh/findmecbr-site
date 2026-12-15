@@ -27,6 +27,7 @@ const DELAY = Number(process.env.REBUILD_DELAY_MS || 30000);
 let live = null;           // folder being served
 let building = false;
 let again = false;         // another rebuild was asked for during a build
+let failing = false;       // the last build failed, and the owner has been told
 let timer = null;
 let slot = 0;
 
@@ -48,11 +49,17 @@ function build() {
     building = false;
     if (code === 0 && fs.existsSync(path.join(out, 'index.html'))) {
       live = out;
+      failing = false;
       log(`Build finished in ${Math.round((Date.now() - started) / 1000)}s. Now serving ${path.basename(out)}.`);
     } else {
-      log(`Build failed (exit ${code}). Still serving the previous version.`);
+      log(`Build failed (exit ${code}). ${live ? 'Still serving the previous version.' : 'No pages to serve yet.'}`);
+      // One email per run of failures, not one per try.
+      if (!failing) alert('site not updated', `A site build failed (exit ${code}), so recent changes in Strapi aren't showing. ${live ? 'The site is still serving the previous version.' : 'The site has no pages to show and is trying again.'} The reason is in the site's log in Coolify.`);
+      failing = true;
     }
     if (again) { again = false; build(); }
+    // With nothing to serve, every page is a 503. Keep trying, as Strapi may still be starting.
+    else if (!live) scheduleBuild('no pages yet');
   });
 }
 
@@ -119,17 +126,19 @@ http.createServer((req, res) => {
   res.writeHead(404); res.end();
 }).listen(REBUILD_PORT, '0.0.0.0', () => log(`Rebuild trigger on ${REBUILD_PORT}${SECRET ? '' : ' (off: no REBUILD_SECRET set)'}`));
 
-// ---------- Fuel prices: fetch, save, rebuild. A failed fetch keeps the last saved prices,
-// so the pages keep their old "checked" time rather than claiming to be newer.
-const FUEL_ON = Boolean(process.env.FUELCHECK_KEY && process.env.FUELCHECK_SECRET);
-async function alert(message) {
-  // An email to the owner when RESEND_API_KEY and ALERT_EMAIL are set. Otherwise only the log.
+// ---------- Alerts: an email to the owner when RESEND_API_KEY and ALERT_EMAIL are set. Otherwise only the log.
+async function alert(subject, message) {
   const { RESEND_API_KEY: key, ALERT_EMAIL: to, ALERT_FROM: from = 'alerts@findmecbr.com.au' } = process.env;
   if (!key || !to) return;
   try {
-    await fetch('https://api.resend.com/emails', { method: 'POST', headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ from, to, subject: 'Find Me CBR: fuel prices not updated', text: message }) });
+    const r = await fetch('https://api.resend.com/emails', { method: 'POST', headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ from, to, subject: `Find Me CBR: ${subject}`, text: message }) });
+    if (!r.ok) log(`Alert email failed: ${r.status}`);
   } catch (e) { log(`Alert email failed: ${e.message}`); }
 }
+
+// ---------- Fuel prices: fetch, save, rebuild. A failed fetch keeps the last saved prices,
+// so the pages keep their old "checked" time rather than claiming to be newer.
+const FUEL_ON = Boolean(process.env.FUELCHECK_KEY && process.env.FUELCHECK_SECRET);
 async function updateFuel(reason) {
   try {
     const shaped = await fetchFuelPrices();
@@ -138,7 +147,7 @@ async function updateFuel(reason) {
     scheduleBuild('fuel prices');
   } catch (e) {
     log(`Fuel prices not updated (${reason}): ${e.message}. Keeping the last saved prices.`);
-    alert(`The ${reason} fuel price fetch failed: ${e.message}. The site is still showing the last saved prices.`);
+    alert('fuel prices not updated', `The ${reason} fuel price fetch failed: ${e.message}. The site is still showing the last saved prices.`);
   }
 }
 

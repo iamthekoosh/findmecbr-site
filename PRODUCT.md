@@ -44,7 +44,6 @@ The core claim: **Canberra, suburb by suburb, and checked.** (The idea is confir
 
 ## Capabilities and Constraints
 
-- **Feature freeze:** no new sections (Attractions, Events and so on) until every listing in the three districts is Complete. Improving existing pages, search and tiles is fine.
 - **Mobile first.** Links are buttons. Actions (Book, Order, Reserve, Buy, Enquire) are clickable tiles. Underlined text links only in the footer and inside long articles.
 - **Tiles must be true.** Only add tiles for facts that are true; tiles carry no status of their own.
 - **Opening hours:** when a place has some hours, days left out show as Closed.

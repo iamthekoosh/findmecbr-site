@@ -75,6 +75,16 @@ test('a tile title finds places that have that tile', () => {
   assert.deepEqual(search({ q: 'liquor rivett' }, site).results.map((r) => r.slug), ['b-cafe']);
 });
 
+test('a tile title also finds places with that word in their name or description', () => {
+  const place = (slug, name, short) => ({ ...site.places[1], slug, name, short, facts: {} });
+  const s = { ...site, tags: [...site.tags, { slug: 'cuisine-thai', label: 'Thai', group: 'feature' }, { slug: 'deli', label: 'Deli', group: 'feature' }],
+    places: [...site.places, place('thai-house', 'Thai House', ''), place('noodles', 'Noodle Bar', 'Thai and Lao food.'), place('pizza', 'Pizza Top', 'Pickup and delivery.')] };
+  assert.deepEqual(search({ q: 'thai' }, s).results.map((r) => r.slug).sort(), ['noodles', 'thai-house']);
+  assert.deepEqual(search({ q: 'thai cafe in rivett' }, s).results.map((r) => r.slug).sort(), ['noodles', 'thai-house']);
+  assert.deepEqual(search({ q: 'deli' }, s).results, [], 'delivery is not deli');
+  assert.deepEqual(search({ has: 'cuisine-thai' }, s).results, [], 'a link to a tile needs the tile');
+});
+
 test('a tile search leaves out child places that only get the tile from their parent', () => {
   const child = { ...site.places[1], slug: 'b-kiosk', name: 'B Kiosk', facts: { liquor: 1 }, parentFacts: ['liquor'] };
   const own = { ...site.places[1], slug: 'b-bar', name: 'B Bar', facts: { liquor: 1 } };

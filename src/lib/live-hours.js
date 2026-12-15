@@ -16,8 +16,8 @@ export const clockText = (min) => timeText(Math.floor(min / 60), min % 60);
 // A day's sessions as [open, close] minutes. A close at or before the open runs past midnight.
 function sessionsOn(date, day, hours, exceptions) {
   const x = exceptions.find((e) => e.date === date);
-  if (x) return x.closed || !x.opens || !x.closes ? [] : [[toMin(x.opens), toMin(x.closes)]];
-  return hours.filter((h) => h.day === day).map((h) => {
+  const sessions = x ? (x.closed || !x.opens || !x.closes ? [] : [x]) : hours.filter((h) => h.day === day);
+  return sessions.map((h) => {
     const o = toMin(h.opens), c = toMin(h.closes);
     return [o, c <= o ? c + 1440 : c];
   }).sort((a, b) => a[0] - b[0]);

@@ -335,3 +335,8 @@ test('the hours title is the place\'s own, or Opening Times', () => {
 test('each week row carries its day number, since missing days are left out', () => {
   assert.deepEqual(weekHours([{ day: 0, opens: '09:30', closes: '' }], [3]).map((d) => [d.day, d.num]), [['Wednesday', 3], ['Sunday', 0]]);
 });
+
+test('past special days are dropped', () => {
+  const p = shapePlace({ ...raw, hours_exceptions: [{ on_date: '2020-12-25', closed: true }, { on_date: '2999-12-25', closed: true }] });
+  assert.deepEqual(p.exceptions.map((x) => x.date), ['2999-12-25']);
+});
