@@ -86,7 +86,7 @@ const hasFacts = goodFor.length + otherSets.length + features.length + inherited
   {/* The photos run the full width, with the name card riding up over their bottom edge, as the search
       bar does on suburb pages. With no photo, a plain green band instead. */}
   <div class:list={['place-top', { 'has-photo': place.photos.length > 0 }]}>
-    <PhotoCarousel photos={place.photos} name={place.name} short={place.actions.length > 0} sizes="(min-width: 960px) 960px, 100vw" />
+    <PhotoCarousel photos={place.photos} name={place.name} short={place.actions.length > 0} sizes="(min-width: 1440px) 1200px, (min-width: 960px) 960px, 100vw" />
   </div>
   <div class="place-id">
     <div class="place-head">
@@ -102,6 +102,9 @@ const hasFacts = goodFor.length + otherSets.length + features.length + inherited
     )}
   </div>
 
+  {/* On wide screens, place-side is a column on the right and place-rest fills the left. */}
+  <div class="place-cols">
+  <div class="place-side">
   {(hasWhere || showHours) && (
   <div class="place-panel">
   {/* Where comes before the opening times (owner, 14 Dec 2026). */}
@@ -180,6 +183,8 @@ const hasFacts = goodFor.length + otherSets.length + features.length + inherited
   {place.menu?.kind === 'link' && place.menu.validAsOf && <p class="valid-as-of"><Icon name="calendar" />Menu valid as of: <b>{shortDate(place.menu.validAsOf)}</b></p>}
   {place.isHealth && <p class="muted health">We don't give opinions on health services. Check with the practice about your needs.</p>}
 
+  </div>
+  <div class="place-rest">
   {place.parent && (
     <a class="rowtile" href={`/places/${place.parent.slug}/`}>
       <span><Icon name="building" class="lead" /><span>Inside {place.parent.name}<small>See {place.parent.name} and every place in it</small></span></span>
@@ -272,6 +277,8 @@ const hasFacts = goodFor.length + otherSets.length + features.length + inherited
   <div class="stack">
     <a class="rowtile" href={`/report/?place=${place.slug}`}><span><Icon name="flag" class="lead" /><span>Something wrong?<small>Tell us and we'll check it</small></span></span><Icon name="chevron-right" /></a>
     <a class="rowtile" href={`/claim/?place=${place.slug}`}><span><Icon name="badge-check" class="lead" /><span>Is this your business?<small>Claim it to send us updates</small></span></span><Icon name="chevron-right" /></a>
+  </div>
+  </div>
   </div>
 </Base>
 

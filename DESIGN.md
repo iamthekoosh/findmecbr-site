@@ -157,7 +157,7 @@ components:
 
 Find Me CBR feels like a calm, modern phone app for finding places near you. White cards with soft shadows sit on a pale, cool ground. One green does the work: it fills the main actions, and a soft tint of it sits behind icons and at the top of pages. Photos lead wherever we have them.
 
-Everything is built for a thumb first, in one narrow column. Every page opens the same way: breadcrumb pills, a full-width photo or soft green band, then white cards.
+Everything is built for a thumb first, in one narrow column that widens from 1024px. Every page opens the same way: breadcrumb pills, a full-width photo or soft green band, then white cards.
 
 Light and dark follow the device, and readers can choose either in the footer.
 
@@ -217,11 +217,12 @@ Headings, category names, tile titles and tile set headings are in Title Case. B
 
 ## Layout
 
-- **Column:** 560px at most, with a 16px gutter that respects notches. The menu bar and place photos go to 960px; hero bands run the full width.
+- **Column:** 560px at most on phones and tablets, 960px from 1024px and 1200px from 1440px (`--page`), with a 16px gutter that respects notches. The menu bar and place photos go to 960px, then 1200px (`--page-top`); hero bands run the full width.
+- **Wide screens:** cards and rows sit in columns at least 340px wide, never stretched into strips. Text stays at 68 characters, search and forms at 640px. Place pages put the address, hours and buttons in a 340px column on the right. Suburb cards wrap instead of scrolling sideways.
 - **Spacing:** 8px between tiles, 20px between blocks, 32px between section cards.
 - **Tap sizes:** action tiles 64px, rows 60px, buttons 56px, inputs 48px, pills and small controls 44px.
 - **Grids:** two across on a phone. District tiles are always two per row, and an odd last tile fills its row. Directions, Call and similar buttons are always half a row, however many there are.
-- **Breakpoint:** one main one, at 640px. Small fixes at 374px, 359px and 345px keep cards from running off narrow phones. Check new work at 320px.
+- **Breakpoints:** 640px, then 1024px and 1440px for wide screens. Write phone styles first and add wide ones in the Wide screens block at the end of `global.css`. Small fixes at 374px, 359px and 345px keep cards from running off narrow phones. Check new work at 320px.
 
 ## Depth and shape
 
