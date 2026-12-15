@@ -73,8 +73,9 @@ label{display:grid;gap:4px;font-weight:600}
 .cat-group summary::-webkit-details-marker{display:none}
 /* The name wraps, but its icons stay beside it, so a long group name never leaves an icon on a line of its own. */
 .cat-group-main{display:flex;flex-direction:row;flex-wrap:nowrap;align-items:center;gap:4px 10px;min-width:0;flex:1}
-.cat-group-name{min-width:0;font:700 19px/24px var(--font-display)}
-.cat-group-icons{flex:none}
+.cat-group-name{min-width:min-content;font:700 19px/24px var(--font-display)}
+/* Icons that don't fit beside the name drop out of sight, so they never cover it. */
+.cat-group-icons{flex:0 1 auto;flex-wrap:wrap;height:20px;overflow:hidden}
 .cat-group-icons{display:flex;align-items:center;gap:6px;color:var(--color-brand)}
 .cat-group-icons .ic{width:20px;height:20px}
 .cat-group-more{font:700 14px/20px var(--font-mono);color:var(--color-text)}

@@ -425,6 +425,10 @@ export function groupCategories(list) {
     g.list.push(c);
     g.count += c.count ?? 0;
   }
+  // A place in two of a group's categories is counted once.
+  for (const g of groups.values()) {
+    if (g.list.every((c) => c.places)) g.count = new Set(g.list.flatMap((c) => c.places.map((p) => p.slug))).size;
+  }
   if (groups.size < 2) return null;
   return [...groups.values()].sort((x, y) => (x.name === 'Other') - (y.name === 'Other') || x.name.localeCompare(y.name));
 }

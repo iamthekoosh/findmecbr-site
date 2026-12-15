@@ -227,7 +227,7 @@ Headings, category names, tile titles and tile set headings are in Title Case. B
 
 - `--shadow-1` on cards, buttons and pills. `--shadow-2` on things that sit over others (the search bar, the place name card), and on hover.
 - **White on ground, ground on white.** A card on the page is white with a shadow. Anything inside a card sits on the page ground colour with no shadow of its own.
-- Corners: `--radius` (14px) on rows, buttons and fields; `--radius-lg` (22px) on section cards, place cards and photo tiles; full pills for breadcrumbs, the search bar, the menu, switches and small tags.
+- Corners: `--radius` (14px) on rows, buttons and fields; `--radius-lg` (22px) on section cards, place cards and photo tiles; full pills for breadcrumbs, the search bar, the menu, switches and small tags. Place counts on Discover and Businesses have square corners.
 - No outlines on cards. Outlines are for form fields and coloured notes. A dashed outline means "nothing here yet".
 - The only gradients are dark shades over photos, so text stays readable.
 

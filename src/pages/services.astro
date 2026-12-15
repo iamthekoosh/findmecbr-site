@@ -7,8 +7,8 @@ import CategoryTiles from '../components/CategoryTiles.astro';
 import { loadSite, inCategory } from '../lib/strapi.js';
 
 const site = await loadSite();
-const count = (slug) => site.places.filter((p) => inCategory(p, slug)).length;
-const shown = site.categories.filter((c) => c.active).map((c) => ({ ...c, count: count(c.slug) })).filter((c) => c.count > 0)
+const shown = site.categories.filter((c) => c.active).map((c) => ({ ...c, places: site.places.filter((p) => inCategory(p, c.slug)) }))
+  .map((c) => ({ ...c, count: c.places.length })).filter((c) => c.count > 0)
   .sort((x, y) => x.plural.localeCompare(y.plural));
 const href = (c) => `/search/?cat=${c.slug}`;
 ---

@@ -298,6 +298,14 @@ test('groupCategories sorts categories into named groups, Other last, or none wh
     ['Other', ['gym'], 3],
   ]);
   assert.equal(groupCategories([{ slug: 'cafe', group: '', count: 1 }]), null);
+  // A place in two of a group's categories is counted once.
+  const tcm = { slug: 'tcm' };
+  const [well] = groupCategories([
+    { slug: 'acupuncture', group: 'Well-being', count: 1, places: [tcm] },
+    { slug: 'pilates', group: 'Well-being', count: 2, places: [tcm, { slug: 'studio' }] },
+    { slug: 'florist', group: '', count: 1, places: [{ slug: 'f' }] },
+  ]);
+  assert.equal(well.count, 2);
 });
 
 test('a logo is a plain image, with alt text from the place name', () => {
