@@ -1,6 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import Icon from '../components/Icon.astro';
+import PageHero from '../components/PageHero.astro';
 import { loadSite } from '../lib/strapi.js';
 
 const site = await loadSite();
@@ -12,19 +13,19 @@ const districts = site.districts
     centres: site.centres.filter((c) => c.district?.slug === d.slug).length,
   }))
   .filter((d) => d.suburbs);
+const placeCount = site.places.filter((p) => districts.some((d) => site.suburbs.some((s) => s.slug === p.suburb?.slug && s.district?.slug === d.slug))).length;
 const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
 ---
 <Base>
-  <h1 class="blade">Canberra, Suburb by Suburb</h1>
-  <p class="lede">Local places, each marked with how confident we are in its details. Starting with Weston Creek and Molonglo Valley.</p>
+  <PageHero title="Canberra, Suburb by Suburb" sub={`${plural(districts.length, "district")} · ${plural(placeCount, "place")}`} placeholder="Find a café, GP, fuel…" />
+  <p class="lede">Local places, each marked with how confident we are in its details. Starting with Weston Creek, Molonglo Valley and Stromlo.</p>
 
   <section class="section">
     <h2>Choose a District</h2>
     <div class="district-grid">
       {districts.map((d) => (
         <a class={`district-tile${d.image ? ' has-img' : ''}`} href={`/districts/${d.slug}/`}>
-          {d.image && <img src={d.image.src} alt="" loading="lazy" decoding="async" />}
-          <Icon name="compass" />
+          {d.image ? <img src={d.image.src} srcset={d.image.srcset} sizes="(min-width: 560px) 528px, 100vw" alt="" loading="lazy" decoding="async" /> : <Icon name="compass" />}
           <span>{d.name}<small>{plural(d.suburbs, "suburb")}{d.centres > 0 && <><br />{plural(d.centres, "shopping area")}</>}</small></span>
         </a>
       ))}
