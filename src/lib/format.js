@@ -62,8 +62,8 @@ export function factTile(fact, knownIcons = {}) {
   return { icon, label: fact.label, subtitle };
 }
 
-// A listing shows its facts as one set of tiles, no headings, in this order: what it offers first, since a long list
-// folds after four, and occasions ("good for") last.
+// A listing shows its facts as one set of tiles, no headings, in this order: what it offers first,
+// and occasions ("good for") last.
 const FACT_ORDER = ["live_information", "food_drink", "services", "facilities", "access", "getting_there", "nearby"];
 
 // Live Information tiles (fuel prices) show together at the top of a listing, as full-size tiles. Returns [live, other].

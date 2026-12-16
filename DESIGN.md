@@ -273,7 +273,7 @@ A right chevron goes to another page. A down chevron opens something here, and t
 One to four pips with the words: Low, Medium, High or Full confidence. Empty pips are outlines, so the count reads without colour. The tags come off the site at beta.
 
 ### Facts and live information
-- **Fact tile:** one row with an icon and "Label · detail". It isn't a link. Sets of more than six show the first four, then "Show N more".
+- **Fact tile:** one row with an icon and "Label · detail". It isn't a link. Every tile in a set shows, however many there are.
 - **Open status:** Open now, Closing soon, Opening soon or Closed, opening into the week's hours with today in bold.
 - **Live and statistic tiles:** one big figure with its source underneath.
 - **Information, Take note and Warning:** a full outline and light tint in the status colour.

@@ -1,23 +1,11 @@
 ---
-// A section card (PageSection) of fact tiles. A long set shows its first four tiles, and the rest open from a
-// full-width "Show N more" row, so a page with many facts stays easy to scan on a phone.
+// A section card (PageSection) of fact tiles. Every tile shows: the owner doesn't want any hidden behind a button.
 // Anything passed in (such as the fuel credit) shows under the tiles.
 import FactTile from './FactTile.astro';
 import PageSection from './PageSection.astro';
-import Icon from './Icon.astro';
 const { heading, icon, facts = [] } = Astro.props;
-const FOLD_AFTER = 4;
-const fold = facts.length > FOLD_AFTER + 2;
-const first = fold ? facts.slice(0, FOLD_AFTER) : facts;
-const rest = fold ? facts.slice(FOLD_AFTER) : [];
 ---
 <PageSection icon={icon} title={heading}>
-  <ul class="fact-tiles">{first.map((f) => <FactTile fact={f} />)}</ul>
-  {fold && (
-    <details class="more">
-      <summary><span class="more-open">Show {rest.length} more</span><span class="more-shut">Show fewer</span><Icon name="chevron-down" class="more-chev" /></summary>
-      <ul class="fact-tiles">{rest.map((f) => <FactTile fact={f} />)}</ul>
-    </details>
-  )}
+  <ul class="fact-tiles">{facts.map((f) => <FactTile fact={f} />)}</ul>
   <slot />
 </PageSection>

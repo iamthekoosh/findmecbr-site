@@ -438,16 +438,6 @@ html:not(.js) .theme{display:none}
 .caution{display:flex;align-items:flex-start;gap:10px;padding:12px 14px;border:1px solid var(--color-warning);border-radius:var(--radius);background:color-mix(in srgb,var(--color-warning) 9%,var(--color-surface));font-size:16px;line-height:22px}
 .caution .ic{margin-top:1px;color:var(--color-warning)}
 
-/* Long fact sets: the first tiles, then a full-width row that opens the rest. */
-.more{display:grid;gap:6px}
-.more summary{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:var(--tap-chip);padding:8px 12px;border:1px solid var(--color-border);border-radius:var(--radius);font-weight:600;line-height:20px;cursor:pointer;list-style:none}
-.more summary::-webkit-details-marker{display:none}
-.more summary:active{background:var(--color-line)}
-.more-shut,.more[open] .more-open{display:none}
-.more[open] .more-shut{display:inline}
-.more-chev{flex:none;transition:transform var(--motion-base) var(--motion-ease)}
-.more[open] .more-chev{transform:rotate(180deg)}
-
 /* A single photo: a plain figure. With action tiles, the frame is 16:9 on a phone so Book stays near the top. */
 .car-single{position:relative;margin:0}
 .car-single img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;border-radius:var(--radius);background:var(--color-line)}
@@ -520,7 +510,7 @@ input,select,textarea{border:1px solid var(--color-border);caret-color:var(--col
 input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid color-mix(in srgb,var(--color-brand) 55%,transparent);outline-offset:1px}
 
 /* Surfaces: no outlines, a soft shadow instead. */
-.card,.gt,.rowtile,.cat-group,.stat-tile,.live,.more summary,.notice,.live-tile,.district-tile,.kid{border-color:transparent;box-shadow:var(--shadow-1)}
+.card,.gt,.rowtile,.cat-group,.stat-tile,.live,.notice,.live-tile,.district-tile,.kid{border-color:transparent;box-shadow:var(--shadow-1)}
 .card{border-radius:var(--radius-lg)}
 .cat-flat .cat-row>summary,.cat-row>summary{border:0;box-shadow:var(--shadow-1);border-radius:var(--radius)}
 .cat-row[open]>summary{box-shadow:var(--shadow-2)}
@@ -628,7 +618,7 @@ main:has(>.crumbs+:is(.hero,.place-top)){position:relative}
 /* Where and when, in one card. Anything inside a card sits on the page ground, with no shadow of its own. */
 .place-panel .live{margin:0;border:0;background:var(--color-bg);box-shadow:none}
 .place-panel .chip{background:var(--color-bg)}
-.page-sec .fact-tile,.page-sec .live-tile,.page-sec .more summary{background:var(--color-bg);box-shadow:none}
+.page-sec .fact-tile,.page-sec .live-tile{background:var(--color-bg);box-shadow:none}
 /* Directions, Call, Website and social buttons: soft cards, the icon in a green circle with the label (and number or handle) beside it. */
 .place-btns .btn{border:0;background:var(--color-surface);box-shadow:var(--shadow-1);color:var(--color-text);display:grid;grid-template-columns:auto minmax(0,1fr);justify-items:start;gap:0 10px;padding:8px 10px;text-align:left}
 .place-btns .btn .handle{grid-column:2}
