@@ -115,3 +115,31 @@ test('a place is found under its other categories too', () => {
   const withClub = { ...site, places: [...site.places, club] };
   assert.ok(search({ cat: 'cafe' }, withClub).results.some((p) => p.slug === 'club'));
 });
+
+test('tile subtitles are searchable', () => {
+  const place = (slug, cat, facts, sub = 'weston') => ({ ...site.places[0], slug, name: slug, cat, sub, short: '', facts, occ: [] });
+  const s = { ...site, categories: [...site.categories, { slug: 'massage', label: 'Massage', plural: 'Massage', kind: 'venue' }, { slug: 'chiro', label: 'Chiropractor', plural: 'Chiropractors', kind: 'venue' }],
+    places: [
+      place('plain', 'massage', {}), place('tree', 'massage', { massage: ['Massage', 'Remedial, hot stone and Thai'] }),
+      place('spine', 'chiro', { massage: ['Massage', 'Remedial and sports'] }, 'rivett'),
+      place('teeth', 'chiro', { fitted: ['Custom-Fitted Devices', 'Clear aligners'], liquor: 1 }),
+      place('bar', 'cafe', { licensed: ['Licensed', 'Beer and wine'] }),
+    ] };
+  const find = (q) => search({ q }, s).results.map((r) => r.slug);
+  assert.deepEqual(find('aligners'), ['teeth']);
+  assert.deepEqual(find('ear'), [], '"ear" is not in "clear"');
+  assert.deepEqual(find('devices'), [], 'a tile name on its own is not searched');
+  assert.deepEqual(find('remedial massage').sort(), ['plain', 'spine', 'tree'], 'the category, and other places with the phrase in a tile');
+  assert.equal(find('remedial massage').at(-1), 'plain', 'places whose tiles say so come first');
+  assert.deepEqual(find('remedial massage in rivett'), ['spine']);
+  assert.deepEqual(search({ q: 'remedial', cat: 'massage' }, s).results.map((r) => r.slug), ['tree', 'plain'], 'a picked category stays strict');
+  assert.ok(find('beer').includes('bar'), 'a search word for a tile also looks in subtitles');
+});
+
+test('the public data leaves out subtitles that are prices or come from a centre', async () => {
+  const { publicData, shapePlace } = await import('../src/lib/strapi.js');
+  const f = (slug, extra) => ({ slug, label: slug, group: 'feature', subtitle: 'x', ...extra });
+  const p = { ...shapePlace({ slug: 'a', name: 'A' }), facts: [f('own'), f('bare', { subtitle: '' }), f('centre', { from: 'CC' }), f('fuel-u91', { fuel: 'U91' })] };
+  const out = publicData({ suburbs: [], pagedSuburbs: new Set(), categories: [], tags: [], synonyms: [], places: [p] });
+  assert.deepEqual(out.places[0].facts, { own: ['own', 'x'], bare: 1, centre: 1, 'fuel-u91': 1 });
+});

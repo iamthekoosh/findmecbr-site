@@ -31,6 +31,14 @@ export function isOpenNow(place, now = new Date()) {
 const escapeRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const hasWord = (text, word) => new RegExp('(^|[^a-z0-9é])' + escapeRe(word) + '($|[^a-z0-9é])').test(text);
 
+// Whether a place's tile subtitles have every one of these words, in one tile: "remedial massage" finds
+// Massage · Remedial and sports. The tile's name counts towards the phrase, but not on its own, since a tile
+// that's off for search shouldn't be found by its name. A word matches from its start, so "ear" doesn't find "clear".
+const startsWord = (text, word) => new RegExp('(^|[^a-z0-9é])' + escapeRe(word)).test(text.toLowerCase());
+const subtitles = (p) => Object.values(p.facts).filter(Array.isArray);
+const inSubtitle = (p, words) => words.length > 0 && subtitles(p).some(([label, sub]) =>
+  words.some((w) => startsWord(sub, w)) && words.every((w) => startsWord(`${label} ${sub}`, w)));
+
 // Turns typed words into structured conditions.
 export function parseQuery(raw, site) {
   let text = (raw || '').toLowerCase().replace(/\s+/g, ' ').trim();
@@ -54,7 +62,7 @@ export function parseQuery(raw, site) {
   for (const t of terms) {
     if (!t.term || !hasWord(text, t.term)) continue;
     if (t.suburb && !out.suburb) { out.suburb = t.suburb; take(t.term); }
-    else if (t.cat && !out.cat && !out.occ) { out.cat = t.cat; take(t.term); }
+    else if (t.cat && !out.cat && !out.occ) { out.cat = t.cat; out.catTerm = t.term; take(t.term); }
     else if (t.occ && !out.occ && !out.cat) { out.occ = t.occ; take(t.term); }
     else if (t.tag === FILTER_TAGS.step) { out.step = true; take(t.term); }
     else if (t.tag === FILTER_TAGS.dogs) { out.dogs = true; take(t.term); }
@@ -95,13 +103,18 @@ export function search(params, site, opts = {}) {
   const origin = cond.near ? opts.origin : cond.suburb ? { lat: suburbs[cond.suburb].lat, lng: suburbs[cond.suburb].lng, suburb: cond.suburb } : null;
   const isService = cond.cat && cats[cond.cat].kind === 'service';
 
+  // Everything typed apart from the suburb and filters, for the tile subtitles.
+  const typedCat = !!cond.cat && cond.cat === parsed.cat && !params.cat;
+  const phrase = [...cond.words, ...(typedCat ? parsed.catTerm.split(' ') : [])];
+
   const eligible = site.places.filter((p) => {
-    if (cond.cat && p.cat !== cond.cat && !(p.cats ?? []).includes(cond.cat)) return false;
+    // A typed category also finds places with the whole phrase in a tile, such as a chiropractor for "remedial massage".
+    if (cond.cat && p.cat !== cond.cat && !(p.cats ?? []).includes(cond.cat) && !(typedCat && inSubtitle(p, phrase))) return false;
     // Several ideas can be combined, e.g. with-kids,outdoors. A place must fit all of them.
     if (cond.occ && !cond.occ.split(',').every((o) => p.occ.includes(o))) return false;
     if (cond.words.length && !cond.cat && !cond.occ) {
       const hay = `${p.name} ${p.short} ${cats[p.cat]?.label ?? ''} ${p.centre ?? ''}`.toLowerCase();
-      if (!cond.words.every((w) => hay.includes(w))) return false;
+      if (!cond.words.every((w) => hay.includes(w) || inSubtitle(p, [w])) && !inSubtitle(p, cond.words)) return false;
     }
     if (p.type === 'mobile') {
       // A service must confirm it covers the suburb. Its base is not enough.
@@ -118,9 +131,9 @@ export function search(params, site, opts = {}) {
     if (cond.dogs && !p.facts[FILTER_TAGS.dogs]) return false;
     if (cond.free && !p.facts[FILTER_TAGS.free]) return false;
     // A tile asked for by name. A child place doesn't match on a tile it only gets from its parent place.
-    // The typed word in the place's own name or description counts too, since many places don't have their tiles yet.
+    // The typed word in the place's own name, description or tile subtitles counts too, since many places don't have their tiles yet.
     if (cond.has && (!p.facts[cond.has] || p.parentFacts?.includes(cond.has))
-      && !(cond.has === parsed.has && hasWord(`${p.name} ${p.short}`.toLowerCase(), parsed.hasTerm))) return false;
+      && !(cond.has === parsed.has && hasWord([p.name, p.short, ...subtitles(p).map(([, sub]) => sub)].join(' ').toLowerCase(), parsed.hasTerm))) return false;
     return true;
   });
 
@@ -129,7 +142,8 @@ export function search(params, site, opts = {}) {
     // Fuller listings rank a little higher: up to six tiles count.
     const features = Math.min(1, Object.keys(p.facts).length / 6);
     const filled = [p.short, p.phone, p.website, p.hours.length].filter(Boolean).length / 4;
-    const match = cond.cat || cond.occ || cond.has ? 1 : cond.words.length ? 0.5 : 0.25;
+    // In a category, places whose tiles have the other typed words come first: "remedial" in "remedial massage".
+    const match = cond.cat && cond.words.length && !inSubtitle(p, phrase) ? 0.5 : cond.cat || cond.occ || cond.has ? 1 : cond.words.length ? 0.5 : 0.25;
     const d = isService ? null : distanceTo(p);
     const proximity = d == null ? 0 : Math.max(0, 1 - d / PROXIMITY_KM);
     return WEIGHTS.match * match + WEIGHTS.proximity * proximity + WEIGHTS.features * features + WEIGHTS.quality * filled;

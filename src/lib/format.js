@@ -62,14 +62,14 @@ export function factTile(fact, knownIcons = {}) {
   return { icon, label: fact.label, subtitle };
 }
 
-// A listing shows its facts as one set of tiles, no headings, in this order: getting there first, occasions ("good for") last.
-const FACT_ORDER = ["live_information", "getting_there", "access", "facilities", "food_drink", "services", "nearby"];
+// A listing shows its facts as one set of tiles, no headings, in this order: what it offers first, since a long list
+// folds after four, and occasions ("good for") last.
+const FACT_ORDER = ["live_information", "food_drink", "services", "facilities", "access", "getting_there", "nearby"];
 
-// Tile sets whose tiles are all in the Live Information section (such as Fuel prices) show together
-// at the top of a listing under "Live Information", as full-size tiles. Returns [live, other].
-export function splitLive(tileSets = []) {
-  const isLive = (s) => s.tiles.length > 0 && s.tiles.every((t) => t.section === 'live_information');
-  return [tileSets.filter(isLive), tileSets.filter((s) => !isLive(s))];
+// Live Information tiles (fuel prices) show together at the top of a listing, as full-size tiles. Returns [live, other].
+export function splitLive(facts = []) {
+  const isLive = (f) => f.section === 'live_information';
+  return [facts.filter(isLive), facts.filter((f) => !isLive(f))];
 }
 export function orderFacts(facts) {
   const rank = (f) => (f.group === "occasion" ? 99 : FACT_ORDER.includes(f.section) ? FACT_ORDER.indexOf(f.section) : 50);
@@ -121,38 +121,10 @@ export const CENTRE_TYPES = {
 export const CENTRE_KINDS = Object.fromEntries(Object.entries(CENTRE_TYPES).map(([k, v]) => [k, v.label]));
 export const typeOf = (kind) => CENTRE_TYPES[kind] ?? CENTRE_TYPES.local_shops;
 
-// Tile sets come from Strapi. A place's tiles are its facts; the sets picked on the place group them
-// under the sets' headings, in the sets' order. Tiles not in any of its sets show under "What we know".
-// Only sets that are on are used, lowest position first, and a set with none of its tiles on the place is dropped.
-export function shapeTileSet(s) {
-  return {
-    name: s.name, heading: s.heading, position: s.position ?? 10, active: !!s.active,
-    tags: (s.tags ?? []).map((t) => ({ slug: t.slug, label: t.label, icon: t.icon ?? null, section: t.section ?? null })),
-  };
-}
-
-export function tileSetsFor(place, sets = []) {
-  const chosen = place.tileSetChoice ?? [];
-  const used = new Set();
-  return sets
-    .filter((s) => s.active && chosen.includes(s.name))
-    .sort((a, b) => a.position - b.position || a.heading.localeCompare(b.heading))
-    .map((s) => ({
-      heading: s.heading,
-      tiles: s.tags.map((tag) => {
-        const fact = place.facts.find((f) => f.slug === tag.slug);
-        if (!fact || used.has(tag.slug)) return null;
-        used.add(tag.slug);
-        return { ...fact, icon: fact.icon || tag.icon };
-      }).filter(Boolean),
-    }))
-    .filter((s) => s.tiles.length);
-}
-
 // Splits a place's tiles into its own and the inherited ones. Inherited tiles get a section for each place
 // they came from, headed "At Cooleman Court", in the order they were inherited (parent place first, then centre).
 // They lose `from`, so the tile doesn't also say "From Cooleman Court". Occasions ("Good for") stay as they are.
-export function splitInherited(facts = [], tileSets = []) {
+export function splitInherited(facts = []) {
   const isInherited = (f) => f.from && f.group !== 'occasion';
   const at = new Map();
   for (const f of facts.filter(isInherited)) {
@@ -162,12 +134,11 @@ export function splitInherited(facts = [], tileSets = []) {
   }
   return {
     facts: facts.filter((f) => !isInherited(f)),
-    tileSets: tileSets.map((s) => ({ ...s, tiles: s.tiles.filter((t) => !isInherited(t)) })).filter((s) => s.tiles.length),
     inherited: [...at].map(([from, tiles]) => ({ heading: `At ${from}`, tiles: orderFacts(tiles) })),
   };
 }
 
-// A place inside another place, or in a centre, inherits that place's tiles (facts) and tile sets.
+// A place inside another place, or in a centre, inherits that place's tiles (facts).
 // Its own tile wins.
 // Order: the parent place (and its own parents, groups and centre, all the way up), then the place's group, then its centre.
 // Inherited tiles carry `from` (the name of the place they came from). Safe to run twice.
@@ -179,31 +150,28 @@ export function inheritFacts(places, centres = [], groups = []) {
   const resolve = (p, seen) => {
     if (done.has(p.slug)) return done.get(p.slug);
     const facts = [...(p.facts ?? [])];
-    const sets = [...(p.tileSetChoice ?? [])];
     // fromParent marks tiles that came down from a parent place, so search can leave them out.
-    const take = (from, fromFacts, fromSets, fromParent = false) => {
+    const take = (from, fromFacts, fromParent = false) => {
       for (const f of fromFacts) {
         const i = facts.findIndex((x) => x.slug === f.slug);
         const inherited = { ...f, from: f.from ?? from, fromParent: !!f.fromParent || fromParent };
         if (i === -1) facts.push(inherited);
       }
-      for (const s of fromSets) if (!sets.includes(s)) sets.push(s);
     };
     const parent = p.parent && bySlug.get(p.parent.slug);
     if (parent && !seen.has(parent.slug)) {
       const up = resolve(parent, new Set([...seen, parent.slug]));
-      take(parent.name, up.facts, up.tileSetChoice, true);
+      take(parent.name, up, true);
     }
     const group = p.group && groupById.get(p.group.id);
-    if (group) take(group.name, group.facts ?? [], group.tileSetChoice ?? []);
+    if (group) take(group.name, group.facts ?? []);
     const centre = p.centre && centreBySlug.get(p.centre.slug);
-    if (centre) take(centre.name, centre.facts ?? [], centre.tileSetChoice ?? []);
-    const out = { facts, tileSetChoice: sets };
-    done.set(p.slug, out);
-    return out;
+    if (centre) take(centre.name, centre.facts ?? []);
+    done.set(p.slug, facts);
+    return facts;
   };
   const result = places.map((p) => resolve(p, new Set([p.slug])));
-  places.forEach((p, i) => { p.facts = result[i].facts; p.tileSetChoice = result[i].tileSetChoice; });
+  places.forEach((p, i) => { p.facts = result[i]; });
   return places;
 }
 

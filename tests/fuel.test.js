@@ -47,11 +47,9 @@ test('no saved file: tiles say there is no current price', () => {
   assert.equal(station.fuel.checked, '');
 });
 
-test('tile sets with only Live Information tiles go to the top', async () => {
+test('Live Information tiles go to the top', async () => {
   const { splitLive } = await import('../src/lib/format.js');
-  const fuel = { heading: 'Fuel prices', tiles: [{ slug: 'fuel-u91', section: 'live_information' }] };
-  const extras = { heading: 'Extra services', tiles: [{ slug: 'ice', section: 'services' }] };
-  const [live, other] = splitLive([extras, fuel]);
-  assert.deepEqual(live.map((s) => s.heading), ['Fuel prices']);
-  assert.deepEqual(other.map((s) => s.heading), ['Extra services']);
+  const [live, other] = splitLive([{ slug: 'ice', section: 'services' }, { slug: 'fuel-u91', section: 'live_information' }]);
+  assert.deepEqual(live.map((f) => f.slug), ['fuel-u91']);
+  assert.deepEqual(other.map((f) => f.slug), ['ice']);
 });

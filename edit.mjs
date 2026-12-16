@@ -46,7 +46,7 @@ export const FIELDS = [
   ] },
   { name: 'facts', label: 'Tiles', one: 'Tile', rows: [
     { name: 'tag', label: 'Tile', type: 'select', options: 'tags' },
-    { name: 'subtitle', label: 'Subtitle (optional)', type: 'text', max: 60 },
+    { name: 'subtitle', label: 'Subtitle (optional)', type: 'text', max: 128 },
   ] },
   { name: 'action_tiles', label: 'Action Tiles', one: 'Action tile', dated: true, rows: [
     { name: 'action', label: 'Action', type: 'select', options: options('book', 'order', 'reserve', 'buy', 'enquire', 'link') },

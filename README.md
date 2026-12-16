@@ -29,7 +29,7 @@ How listings work in Strapi is explained in `content-model.md` in the project's 
 1. **Top:** breadcrumb pills over the full-width photos, or over a soft green band when there are none. A white card over the bottom edge holds the logo, name, confidence tag, short description and Our take.
 2. **Where and when, in one card:** the address and map, then a live open status that opens into the week's hours. The status says "Open now", "Closing in X mins", "Opening in X mins" or "Closed", in Canberra time. A day switched to Closed in Strapi reads "Closed". Days with no entry are left out, and a place with no hours at all says "Hours not confirmed yet".
 3. **Notes and buttons:** Take notes and warnings, action tiles, then Directions, Call, Website, Menu and Share (half a row each), then "Inside [parent]" or "In [centre]".
-4. **Sections,** each a white card that folds and starts open: social media, live information such as fuel prices, Information, Good For, Places Inside, other branches, one for each tile set, What We Know, tiles inherited from where the place is ("At [centre or parent]"), About, and similar places nearby. Only the ones with something in them show. The report and claim buttons come last.
+4. **Sections,** each a white card that folds and starts open: social media, live information such as fuel prices, Information, Good For, Places Inside, other branches, What We Know, tiles inherited from where the place is ("At [centre or parent]"), About, and similar places nearby. Only the ones with something in them show. The report and claim buttons come last.
 
 **Tiles** are full-width rows with an icon and the name, with any detail after a middot. They carry no status, so only true ones are added in Strapi.
 
@@ -43,7 +43,7 @@ A **parent** place (one with places inside) is a container: no website, photos o
 
 ## Build
 
-Needs a **read-only** Strapi token with find and findOne on Category, Centre, District, Place, Suburb, Tag, Tile set, Search synonym and Upload, and nothing else. Locally it's read from `~/.findmecbr/site-token.txt`, or set `STRAPI_TOKEN`. `STRAPI_URL` defaults to `http://localhost:1337`, through the SSH tunnel.
+Needs a **read-only** Strapi token with find and findOne on Category, Centre, District, Place, Suburb, Tag, Search synonym and Upload, and nothing else. Locally it's read from `~/.findmecbr/site-token.txt`, or set `STRAPI_TOKEN`. `STRAPI_URL` defaults to `http://localhost:1337`, through the SSH tunnel.
 
 ```bash
 npm install
@@ -56,9 +56,9 @@ npm run build
 | File | What it does |
 |---|---|
 | `src/lib/strapi.js` | Loads and shapes everything from Strapi. `LAUNCH_DISTRICTS` sets which districts get every suburb page. |
-| `src/lib/format.js` | Display helpers: hours (`weekHours`, with Closed days), evidence circles, tile sets (`tileSetsFor`), inherited tiles (`inheritFacts`, `splitInherited`), hiding children (`hideListedChildren`) |
+| `src/lib/format.js` | Display helpers: hours (`weekHours`, with Closed days), evidence circles, inherited tiles (`inheritFacts`, `splitInherited`), hiding children (`hideListedChildren`) |
 | `src/lib/live-hours.js` | The live open status, worked out in the browser |
-| `src/lib/search.js` | Rules-based search: synonyms (including tile synonyms such as "beer"), hard filters, ranking, and Near me (`NEAR_KM`, sorted by distance) |
+| `src/lib/search.js` | Rules-based search: synonyms (including tile synonyms such as "beer"), tile subtitles, hard filters, ranking, and Near me (`NEAR_KM`, sorted by distance) |
 | `src/lib/icon-set.js` | Draws any Lucide icon (lucide-static 1.70.0) at build time, including old names Lucide still answers to, so any icon name Strapi accepts shows. Strapi checks names against the same version: after upgrading Lucide here, run `node scripts/lucide-icons.mjs ../findmecbr-site/node_modules/lucide-static` in the CMS. |
 | `src/lib/icons.json` | The few icons the browser needs for the search page, copied from lucide-static 1.70.0. |
 | `src/lib/brand-icons.json` | The Facebook, Instagram, LinkedIn and YouTube logos, which Lucide removed in 1.0. Copied from lucide-static 0.460.0. |

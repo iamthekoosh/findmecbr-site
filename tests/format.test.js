@@ -136,28 +136,6 @@ test('post status defaults to loaded and keeps known values', () => {
   assert.equal(shapePlace({ slug: 'a', name: 'A', post_status: 'info_online' }).postStatus, 'loaded');
 });
 
-test('tile sets group the tiles a place has, in set order; other tiles are left for What we know', async () => {
-  const { shapeTileSet, tileSetsFor } = await import('../src/lib/format.js');
-  const extras = shapeTileSet({ name: 'Extras', heading: 'Extra services', position: 10, active: true, tags: [{ slug: 'ice', label: 'Ice', icon: 'snowflake' }, { slug: 'liquor', label: 'Liquor', icon: 'wine' }, { slug: 'lotto', label: 'Lotto' }] });
-  const deli = shapeTileSet({ name: 'Deli', heading: 'At the deli', position: 5, active: true, tags: [{ slug: 'sliced-meats', label: 'Sliced meats' }, { slug: 'liquor', label: 'Liquor' }] });
-  const off = shapeTileSet({ name: 'Off', heading: 'Draft', active: false, tags: [{ slug: 'ice', label: 'Ice' }] });
-  const place = {
-    tileSetChoice: ['Extras', 'Deli', 'Off'],
-    facts: [
-      { slug: 'liquor', label: 'Liquor', icon: null },
-      { slug: 'ice', label: 'Ice', icon: null },
-      { slug: 'sliced-meats', label: 'Sliced meats', icon: null },
-    ],
-  };
-  const sets = tileSetsFor(place, [extras, deli, off]);
-  assert.deepEqual(sets.map((s) => s.heading), ['At the deli', 'Extra services'], 'lower position first; sets that are off left out');
-  assert.deepEqual(sets[0].tiles.map((t) => t.slug), ['sliced-meats', 'liquor']);
-  assert.deepEqual(sets[1].tiles.map((t) => t.label), ['Ice'], 'a tile shows once, and removed tiles (Lotto) do not show');
-  assert.equal(sets[0].tiles[1].icon, null, 'no icon on the fact or the deli tag');
-  assert.equal(sets[1].tiles[0].icon, 'snowflake', "a fact without its own icon uses the tag's");
-  assert.equal(tileSetsFor({ ...place, tileSetChoice: [] }, [extras]).length, 0, 'no sets picked: no set sections');
-});
-
 test('a place keeps the place it is inside', () => {
   assert.deepEqual(shapePlace({ slug: 'a', name: 'A', parent_place: { slug: 'suite', name: 'Holder Consulting Suite', id: 3 } }).parent, { slug: 'suite', name: 'Holder Consulting Suite' });
   assert.equal(shapePlace({ slug: 'a', name: 'A' }).parent, null);
@@ -192,16 +170,15 @@ test('social media links: https only, in platform order', async () => {
 test('a place inside another place, or in a centre, inherits its tiles', async () => {
   const { inheritFacts, factTile } = await import('../src/lib/format.js');
   const f = (slug, extra = {}) => ({ slug, label: slug, group: 'feature', ...extra });
-  const centre = { slug: 'cc', name: 'Cooleman Court', facts: [f('parking'), f('toilets')], tileSetChoice: ['Centre'] };
-  const suite = { slug: 'suite', name: 'Consulting Suite', parent: null, centre: { slug: 'cc' }, facts: [f('lift')], tileSetChoice: [] };
-  const clinic = { slug: 'clinic', name: 'Clinic', parent: { slug: 'suite' }, centre: null, facts: [f('toilets', { subtitle: 'Ours' })], tileSetChoice: ['Clinic'] };
-  const loner = { slug: 'loner', name: 'Loner', parent: null, centre: null, facts: [f('wifi')], tileSetChoice: [] };
+  const centre = { slug: 'cc', name: 'Cooleman Court', facts: [f('parking'), f('toilets')] };
+  const suite = { slug: 'suite', name: 'Consulting Suite', parent: null, centre: { slug: 'cc' }, facts: [f('lift')] };
+  const clinic = { slug: 'clinic', name: 'Clinic', parent: { slug: 'suite' }, centre: null, facts: [f('toilets', { subtitle: 'Ours' })] };
+  const loner = { slug: 'loner', name: 'Loner', parent: null, centre: null, facts: [f('wifi')] };
   inheritFacts([clinic, suite, loner], [centre]);
   const by = (p) => Object.fromEntries(p.facts.map((x) => [x.slug, x.from ?? null]));
   assert.deepEqual(by(suite), { lift: null, parking: 'Cooleman Court', toilets: 'Cooleman Court' });
   assert.deepEqual(by(clinic), { toilets: null, lift: 'Consulting Suite', parking: 'Cooleman Court' },
     'own tile wins; inherits through the parent up to its centre');
-  assert.deepEqual(clinic.tileSetChoice, ['Clinic', 'Centre'], 'tile sets come along too');
   assert.deepEqual(by(loner), { wifi: null }, 'a place on its own is unchanged');
   assert.equal(factTile(clinic.facts.find((x) => x.slug === 'lift')).subtitle, 'From Consulting Suite');
   assert.equal(factTile(clinic.facts.find((x) => x.slug === 'toilets')).subtitle, 'Ours');
@@ -216,15 +193,14 @@ test('a place inside another place, or in a centre, inherits its tiles', async (
 test('a place in a place group shows the group tiles, after its parent and before its centre', async () => {
   const { inheritFacts } = await import('../src/lib/format.js');
   const f = (slug, extra = {}) => ({ slug, label: slug, group: 'feature', ...extra });
-  const group = { id: 'g1', name: 'Weston Arcade', facts: [f('lift'), f('parking')], tileSetChoice: ['Parking'] };
-  const centre = { slug: 'cc', name: 'Cooleman Court', facts: [f('parking'), f('toilets')], tileSetChoice: [] };
-  const shop = { slug: 'shop', name: 'Shop', parent: null, group: { id: 'g1' }, centre: { slug: 'cc' }, facts: [f('lift', { subtitle: 'Ours' })], tileSetChoice: [] };
-  const kid = { slug: 'kid', name: 'Kid', parent: { slug: 'shop' }, group: null, centre: null, facts: [], tileSetChoice: [] };
-  const other = { slug: 'other', name: 'Other', parent: null, group: { id: 'gone' }, centre: null, facts: [], tileSetChoice: [] };
+  const group = { id: 'g1', name: 'Weston Arcade', facts: [f('lift'), f('parking')] };
+  const centre = { slug: 'cc', name: 'Cooleman Court', facts: [f('parking'), f('toilets')] };
+  const shop = { slug: 'shop', name: 'Shop', parent: null, group: { id: 'g1' }, centre: { slug: 'cc' }, facts: [f('lift', { subtitle: 'Ours' })] };
+  const kid = { slug: 'kid', name: 'Kid', parent: { slug: 'shop' }, group: null, centre: null, facts: [] };
+  const other = { slug: 'other', name: 'Other', parent: null, group: { id: 'gone' }, centre: null, facts: [] };
   inheritFacts([shop, kid, other], [centre], [group]);
   const by = (p) => Object.fromEntries(p.facts.map((x) => [x.slug, x.from ?? null]));
   assert.deepEqual(by(shop), { lift: null, parking: 'Weston Arcade', toilets: 'Cooleman Court' }, 'own tile wins; group before centre');
-  assert.deepEqual(shop.tileSetChoice, ['Parking']);
   assert.deepEqual(by(kid), { lift: 'Shop', parking: 'Weston Arcade', toilets: 'Cooleman Court' }, 'passes down through a parent');
   assert.deepEqual(by(other), {}, 'a missing group adds nothing');
 });
@@ -238,10 +214,8 @@ test('inherited tiles get their own "At <place>" section and lose the "From" sub
     { slug: 'lift', label: 'Lift', group: 'feature', section: 'access', from: 'Holder Consulting Suite' },
     { slug: 'with-kids', label: 'With kids', group: 'occasion', from: 'Cooleman Court' },
   ];
-  const sets = [{ heading: 'Extra services', tiles: [facts[0], facts[2]] }, { heading: 'Only inherited', tiles: [facts[1]] }];
-  const out = splitInherited(facts, sets);
+  const out = splitInherited(facts);
   assert.deepEqual(out.facts.map((f) => f.slug), ['takeaway', 'with-kids']);
-  assert.deepEqual(out.tileSets.map((s) => [s.heading, s.tiles.map((t) => t.slug)]), [['Extra services', ['takeaway']]]);
   assert.deepEqual(out.inherited.map((s) => [s.heading, s.tiles.map((t) => t.slug)]), [['At Cooleman Court', ['toilets', 'post-box']], ['At Holder Consulting Suite', ['lift']]]);
   assert.equal(factTile(out.inherited[0].tiles[0]).subtitle, '');
 });

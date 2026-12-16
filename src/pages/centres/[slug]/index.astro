@@ -9,7 +9,7 @@ import CategoryRows from '../../../components/CategoryRows.astro';
 import { loadSite, byCategory } from '../../../lib/strapi.js';
 import Crumbs from '../../../components/Crumbs.astro';
 import FactSet from '../../../components/FactSet.astro';
-import { typeOf, directionsUrl, hideListedChildren, orderFacts, titleCase } from '../../../lib/format.js';
+import { typeOf, directionsUrl, hideListedChildren, orderFacts } from '../../../lib/format.js';
 
 export async function getStaticPaths() {
   const site = await loadSite();
@@ -33,10 +33,7 @@ const crumbs = centre.district
   ? [{ label: centre.district.name, href: `/districts/${centre.district.slug}/` }, { label: type.label, href: `/districts/${centre.district.slug}/${type.slug}/` }]
   : [];
 const desc = centre.intro || `Every checked place in ${centre.name}${centre.suburb ? `, ${centre.suburb.name}` : ''}.`;
-// Tiles: those in a tile set show under its heading; the rest under "What we know".
-const tileSets = centre.tileSets ?? [];
-const inSets = new Set(tileSets.flatMap((s) => s.tiles.map((t) => t.slug)));
-const features = (centre.facts ?? []).filter((f) => !inSets.has(f.slug));
+const features = centre.facts ?? [];
 const directions = directionsUrl({ address: centre.address || centre.name, suburb: centre.suburb });
 ---
 <Base title={centre.name} description={desc} noindex={!centre.live || inside.length === 0}>
@@ -48,7 +45,6 @@ const directions = directionsUrl({ address: centre.address || centre.name, subur
   </div>
 
   <div class="page-secs">
-    {tileSets.map((set) => <FactSet icon="list-checks" heading={titleCase(set.heading)} facts={set.tiles} />)}
     {features.length > 0 && <FactSet icon="list-checks" heading="What We Know" facts={orderFacts(features)} />}
 
     {inside.length === 0

@@ -219,8 +219,7 @@
           "active": true,
           "checkedAt": "2026-11-19"
         }
-      ],
-      "tileSetChoice": []
+      ]
     },
     {
       "slug": "coombs-shops",
@@ -668,11 +667,6 @@
         },
         "in_centre": false
       },
-      "tile_sets": [
-        {
-          "name": "Fuel prices"
-        }
-      ],
       "facts": [
         {
           "tag": {
@@ -822,46 +816,6 @@
       "category": null,
       "suburb": "weston",
       "tag": null
-    }
-  ],
-  "tileSets": [
-    {
-      "name": "Fuel prices",
-      "heading": "Fuel prices",
-      "position": 5,
-      "active": true,
-      "tags": [
-        {
-          "slug": "fuel-e10",
-          "label": "E10",
-          "icon": "fuel",
-          "section": "live_information"
-        },
-        {
-          "slug": "fuel-u91",
-          "label": "Unleaded 91",
-          "icon": "fuel",
-          "section": "live_information"
-        },
-        {
-          "slug": "fuel-p95",
-          "label": "Premium 95",
-          "icon": "fuel",
-          "section": "live_information"
-        },
-        {
-          "slug": "fuel-p98",
-          "label": "Premium 98",
-          "icon": "fuel",
-          "section": "live_information"
-        },
-        {
-          "slug": "fuel-pdl",
-          "label": "Premium Diesel",
-          "icon": "fuel",
-          "section": "live_information"
-        }
-      ]
     }
   ]
 }

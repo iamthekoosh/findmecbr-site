@@ -4,7 +4,7 @@
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { shapeTileSet, tileSetsFor, inheritFacts } from './format.js';
+import { inheritFacts } from './format.js';
 import { loadFuel, applyFuel } from './fuel.js';
 import { loadAbs, addAbsStats } from './abs.js';
 import { kmBetween } from './search.js';
@@ -172,8 +172,6 @@ export function shapePlace(p) {
     name: p.name,
     // The station's code on FuelCheck. Its fuel tiles get prices at build time (see fuel.js).
     fuelcheckCode: p.fuelcheck_code ? String(p.fuelcheck_code) : null,
-    // Tile sets picked on the place (by name). They group its tiles on the page.
-    tileSetChoice: (p.tile_sets ?? []).map((s) => s.name),
     otherCategories: (p.other_categories ?? []).map((c) => ({ slug: c.slug })),
     category: p.primary_category ? { slug: p.primary_category.slug, label: p.primary_category.label, plural: p.primary_category.plural, icon: p.primary_category.icon } : null,
     locationType: p.location_type,
@@ -250,14 +248,14 @@ export async function loadSite() {
   // Sample data for checking pages locally, without touching Strapi. Never used for a real build.
   if (process.env.SITE_SAMPLE === '1') {
     const sample = JSON.parse(fs.readFileSync(path.join(process.cwd(), 'src', 'lib', 'sample-site.json'), 'utf8'));
-    cached = { ...sample, places: sample.places.map(shapePlace), tileSets: (sample.tileSets ?? []).map(shapeTileSet), fuelData: loadFuel(true) };
+    cached = { ...sample, places: sample.places.map(shapePlace), fuelData: loadFuel(true) };
     addAbsStats(cached.suburbs, await loadAbs());
     return finish(cached);
   }
-  const [districts, suburbs, centres, categories, places, tags, synonyms, tileSets, groups] = await Promise.all([
+  const [districts, suburbs, centres, categories, places, tags, synonyms, groups] = await Promise.all([
     getAll('districts', { sort: 'name', populate: { hero_image: { populate: ['file'] }, photos: { populate: ['file'] } } }),
     getAll('suburbs', { sort: 'name', populate: { district: true, neighbours: true, stats: true, hero_image: { populate: ['file'] } } }),
-    getAll('centres', { sort: 'name', populate: { suburb: true, hero_image: { populate: ['file'] }, facts: { populate: ['tag'] }, tile_sets: true } }),
+    getAll('centres', { sort: 'name', populate: { suburb: true, hero_image: { populate: ['file'] }, facts: { populate: ['tag'] } } }),
     getAll('categories', { sort: 'label' }),
     getAll('places', {
       status: 'published',
@@ -268,7 +266,6 @@ export async function loadSite() {
         location: { populate: ['suburb', 'centre'] },
         service_areas: { populate: ['suburb'] },
         facts: { populate: ['tag'] },
-        tile_sets: true,
         parent_place: true,
         place_group: true,
         brand: { fields: ['name', 'website_url'] },
@@ -284,8 +281,7 @@ export async function loadSite() {
     }),
     getOptional('tags', { sort: 'label' }),
     getOptional('search-synonyms', { populate: ['category', 'suburb', 'tag'] }),
-    getOptional('tile-sets', { populate: ['categories', 'tags'] }),
-    getOptional('place-groups', { populate: { facts: { populate: ['tag'] }, tile_sets: true } }),
+    getOptional('place-groups', { populate: { facts: { populate: ['tag'] } } }),
   ]);
 
   const shaped = places.map(shapePlace);
@@ -303,13 +299,12 @@ export async function loadSite() {
     centres: centres.map((c) => ({
       slug: c.slug, name: c.name, kind: c.kind, suburb: c.suburb ? { slug: c.suburb.slug, name: c.suburb.name } : null,
       address: c.public_address ?? '', intro: c.intro ?? '', body: c.body ?? '', live: !!c.page_live, image: image(c.hero_image),
-      facts: shapeFacts(c.facts), tileSetChoice: (c.tile_sets ?? []).map((s) => s.name),
+      facts: shapeFacts(c.facts),
     })),
-    groups: groups.map((g) => ({ id: g.documentId, name: g.name, facts: shapeFacts(g.facts), tileSetChoice: (g.tile_sets ?? []).map((s) => s.name) })),
+    groups: groups.map((g) => ({ id: g.documentId, name: g.name, facts: shapeFacts(g.facts) })),
     categories: categories.map((c) => ({ slug: c.slug, label: c.label, plural: c.plural, kind: c.kind, icon: c.icon, group: (c.group ?? '').trim(), active: !!c.active })),
     places: shaped,
     tags: tags.map((t) => ({ id: t.documentId, slug: t.slug, label: t.label, group: t.group, question: t.question ?? null, icon: t.icon ?? null, active: !!t.active })),
-    tileSets: tileSets.map(shapeTileSet),
     synonyms: synonyms.map((x) => ({ term: x.term, category: x.category?.slug ?? null, suburb: x.suburb?.slug ?? null, tag: x.tag?.slug ?? null })),
     fuelData: loadFuel(),
   };
@@ -340,13 +335,10 @@ function finish(site) {
       .sort((a, b) => a.km - b.km)
       .slice(0, 3);
   }
-  // Prices into the fuel tiles of stations with a FuelCheck code, before tiles are inherited or grouped.
+  // Prices into the fuel tiles of stations with a FuelCheck code, before tiles are inherited.
   applyFuel(site.places, site.fuelData);
   // A place inside another place, a place group or a centre inherits its tiles (only published parents count).
   inheritFacts(site.places, site.centres, site.groups ?? []);
-  // Each place's tile sections, from the tile sets in Strapi.
-  for (const p of site.places) p.tileSets = tileSetsFor(p, site.tileSets ?? []);
-  for (const c of site.centres) c.tileSets = tileSetsFor({ facts: c.facts ?? [], tileSetChoice: c.tileSetChoice ?? [] }, site.tileSets ?? []);
   for (const s of site.suburbs) s.neighbours = s.neighbours.filter((n) => paged.has(n.slug));
   for (const p of site.places) p.serviceAreas = p.serviceAreas.map((a) => ({ ...a, hasPage: paged.has(a.slug) }));
   // A centre's district comes from its suburb.
@@ -375,7 +367,9 @@ export function publicData(site) {
       checked: p.checkedAt, hours: days(p.hours), logo: p.logo?.src ?? null,
       // Hours exceptions, for the open line on result cards.
       ...(p.exceptions.length ? { ex: p.exceptions.map(({ date, closed, opens, closes }) => ({ date, closed, opens, closes })) } : {}),
-      facts: Object.fromEntries(p.facts.filter((f) => f.group === 'feature').map((f) => [f.slug, 1])),
+      // Each tile's name and subtitle, for searching the subtitles. Only 1 when there's nothing to search: no subtitle,
+      // a fuel price, or a tile from its centre or parent (or every shop in a centre would match "bike loops").
+      facts: Object.fromEntries(p.facts.filter((f) => f.group === 'feature').map((f) => [f.slug, f.subtitle && !f.from && !f.fuel ? [f.label, f.subtitle] : 1])),
       // Tiles a child place only has because its parent place has them. Tile searches leave these out.
       ...(() => { const pf = p.facts.filter((f) => f.fromParent && f.group === 'feature').map((f) => f.slug); return pf.length ? { parentFacts: pf } : {}; })(),
       occ: p.facts.filter((f) => f.group === 'occasion' && f.active).map((f) => f.slug),

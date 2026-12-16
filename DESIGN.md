@@ -213,7 +213,7 @@ Light and dark follow the device, and readers can choose either in the footer.
 
 The small print at the foot of the page and photo credits on headers are 12px. No other sentences go below 14px.
 
-Headings, category names, tile titles and tile set headings are in Title Case. Buttons and body text are in sentence case. No all-caps, apart from "CBR" in the logo and the "ALPHA" banner.
+Headings, category names and tile titles are in Title Case. Buttons and body text are in sentence case. No all-caps, apart from "CBR" in the logo and the "ALPHA" banner.
 
 ## Layout
 

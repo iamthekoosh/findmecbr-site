@@ -56,7 +56,7 @@ The core claim: **Canberra, suburb by suburb, and checked.** (The idea is confir
 
 - Name: Find Me CBR. Logo, marker, wordmark and favicon are in the Drive folder under `identity/logo/`; don't make it look official or pair it with government or Brand CBR marks.
 - Voice (`identity/voice.md`): a neighbour who's lived here for years and actually checks before telling you. Checked not cocky, local not clubby, plain-spoken not bureaucratic, fair not fence-sitting, dry not smart-alecky. Plain, honest Australian English.
-- Headings, category names, tile titles and tile set headings in Title Case; buttons and body text in sentence case.
+- Headings, category names and tile titles in Title Case; buttons and body text in sentence case.
 - Sizes and colours come from `identity/tokens.css` and `identity/README.md`; the style guide is `identity/style-guide.md`.
 
 ## Evidence on Hand
