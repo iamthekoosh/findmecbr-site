@@ -236,11 +236,14 @@ export function shapePlace(p) {
   };
 }
 
+// Public schools and clinics stay under Essential Services in district and suburb lists, next to the private ones.
+const ESSENTIAL_ORGANISATIONS = ['school', 'community-health', 'walk-in-centre'];
+
 // An organisation (community group, club, charity, church and so on) as a place, so lists, search and its page treat
 // both alike. It needs no address: without one it shows for the suburbs it serves, or for all of Canberra when none are set.
 export function shapeOrganisation(o) {
   const suburbs = o.suburbs ?? [];
-  const p = shapePlace({ ...o, place_class: 'community', location_type: o.location ? 'physical' : 'mobile', service_areas: suburbs.map((suburb) => ({ suburb })) });
+  const p = shapePlace({ ...o, place_class: ESSENTIAL_ORGANISATIONS.includes(o.primary_category?.slug) ? 'essential_service' : 'community', location_type: o.location ? 'physical' : 'mobile', service_areas: suburbs.map((suburb) => ({ suburb })) });
   return { ...p, org: true, href: `/community/${o.slug}/`, meets: o.meets?.trim() ?? '', everywhere: !o.location && !suburbs.length && !p.parent };
 }
 

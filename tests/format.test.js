@@ -326,6 +326,8 @@ test('an organisation counts as community, wherever it serves', async () => {
   assert.deepEqual([runners.placeClass, runners.href, runners.meets], ['community', '/community/runners/', 'Tuesdays']);
   assert.deepEqual([runners, wide, hall, guests].map((p) => p.everywhere), [false, true, false, false]);
   assert.equal(guests.parent.slug, 'hall');
+  const school = shapeOrganisation({ slug: 's', name: 'S', primary_category: { slug: 'school' }, is_health: true, our_take: 'x' });
+  assert.deepEqual([school.placeClass, school.org, school.ourTake], ['essential_service', true, ''], 'public schools stay with the other schools');
   const site = { places: [runners, wide, hall, guests] };
   assert.deepEqual(placesFor(site, at('holder'), club).map((p) => p.slug), ['runners', 'wide']);
   assert.deepEqual(placesFor(site, at('weston'), club).map((p) => p.slug), ['wide', 'hall']);

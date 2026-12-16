@@ -13,9 +13,9 @@ const list = site.categories.map((c) => ({ ...c, places: hideListedChildren(orga
   .map((c) => ({ ...c, count: c.places.length })).filter((c) => c.count > 0)
   .sort((x, y) => x.plural.localeCompare(y.plural));
 ---
-<Base title="Community" description="Community groups, clubs, charities, places of worship and community centres in Weston Creek and Molonglo Valley, with checked details.">
+<Base title="Community" description="Community groups, clubs, charities, places of worship, community centres, public schools and clinics in Weston Creek and Molonglo Valley, with checked details.">
   <h1>Community</h1>
-  <p class="lede">Groups, clubs, charities, places of worship and community centres.</p>
+  <p class="lede">Groups, clubs, charities, places of worship, community centres, public schools and public health clinics.</p>
   <SearchBox />
   {list.length > 0 ? (
     <section class="section">
