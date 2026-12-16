@@ -84,7 +84,7 @@ const { tags } = await loadSite();
   }
 
   async function load() {
-    const { place, updatedAt: at, pending } = await call();
+    const { place, org, updatedAt: at, pending } = await call();
     updatedAt = at;
     for (const i of inputsIn(form)) if (!i.closest('[data-list]')) fill(i, place[i.name]);
     for (const list of lists) {
@@ -95,7 +95,7 @@ const { tags } = await loadSite();
     before = values();
     dirty = false;
     $('[data-title]').textContent = `Edit ${place.name}`;
-    $('[data-back]').href = `/places/${slug}/`;
+    $('[data-back]').href = `/${org ? 'community' : 'places'}/${slug}/`;
     note.hidden = !pending;
     note.textContent = 'This place already has changes in Strapi that aren\'t published. They\'re included below where this page can show them, and they\'ll all go live when you publish.';
     form.hidden = false;

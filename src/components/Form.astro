@@ -34,7 +34,7 @@ const { kind, fields, needsPlace = false } = Astro.props;
         if (place) { placeNote.textContent = `About: ${place.name}`; placeNote.hidden = false; }
       } catch {}
     } else if (f.dataset.needsPlace) {
-      placeNote.textContent = "Open this form from the business's own page, using the \"Is this your business?\" button.";
+      placeNote.textContent = "Open this form from the listing's own page, using the \"Is this your business?\" or \"Is this your organisation?\" button.";
       placeNote.hidden = false;
     }
 

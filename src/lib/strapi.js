@@ -169,6 +169,7 @@ export function shapePlace(p) {
   return {
     id: p.documentId ?? null,
     slug: p.slug,
+    href: `/places/${p.slug}/`,
     name: p.name,
     // The station's code on FuelCheck. Its fuel tiles get prices at build time (see fuel.js).
     fuelcheckCode: p.fuelcheck_code ? String(p.fuelcheck_code) : null,
@@ -190,8 +191,8 @@ export function shapePlace(p) {
     // When the listing was last changed in Strapi, as a Sydney date.
     updatedAt: sydneyDate(p.updatedAt) ?? p.checked_at ?? null,
     suburb: loc?.suburb ? { slug: loc.suburb.slug, name: loc.suburb.name } : null,
-    // The place this one is inside, such as a building. Its children are worked out from the other places.
-    parent: p.parent_place?.slug ? { slug: p.parent_place.slug, name: p.parent_place.name } : null,
+    // The place or organisation this one is inside, such as a building. Its children are worked out from the other places.
+    parent: [p.parent_place, p.parent_organisation].filter((x) => x?.slug).map((x) => ({ slug: x.slug, name: x.name }))[0] ?? null,
     // The place group it's in (a building, street or arcade). Groups have no page; the place shows their tiles.
     group: p.place_group?.documentId ? { id: p.place_group.documentId, name: p.place_group.name } : null,
     // The brand it's a branch of, such as ALDI. Brands have no page; the place lists the brand's other branches.
@@ -235,6 +236,14 @@ export function shapePlace(p) {
   };
 }
 
+// An organisation (community group, club, charity, church and so on) as a place, so lists, search and its page treat
+// both alike. It needs no address: without one it shows for the suburbs it serves, or for all of Canberra when none are set.
+export function shapeOrganisation(o) {
+  const suburbs = o.suburbs ?? [];
+  const p = shapePlace({ ...o, place_class: 'community', location_type: o.location ? 'physical' : 'mobile', service_areas: suburbs.map((suburb) => ({ suburb })) });
+  return { ...p, org: true, href: `/community/${o.slug}/`, meets: o.meets?.trim() ?? '', everywhere: !o.location && !suburbs.length && !p.parent };
+}
+
 let cached;
 
 // Suburbs that get a page: live ones, ones with listings, and every suburb in a launch district.
@@ -243,16 +252,35 @@ export function hasPage(suburb, places) {
   return suburb.live || LAUNCH_DISTRICTS.includes(suburb.district?.slug) || places.some((p) => p.suburb?.slug === suburb.slug);
 }
 
+const ORGANISATION_POPULATE = {
+  primary_category: true,
+  other_categories: true,
+  location: { populate: ['suburb', 'centre'] },
+  suburbs: true,
+  facts: { populate: ['tag'] },
+  parent_place: true,
+  parent_organisation: true,
+  place_group: true,
+  brand: { fields: ['name', 'website_url'] },
+  opening_hours: true,
+  hours_exceptions: true,
+  action_tiles: true,
+  information: true,
+  social_links: true,
+  logo: true,
+  photos: { populate: ['file'] },
+};
+
 export async function loadSite() {
   if (cached) return cached;
   // Sample data for checking pages locally, without touching Strapi. Never used for a real build.
   if (process.env.SITE_SAMPLE === '1') {
     const sample = JSON.parse(fs.readFileSync(path.join(process.cwd(), 'src', 'lib', 'sample-site.json'), 'utf8'));
-    cached = { ...sample, places: sample.places.map(shapePlace), fuelData: loadFuel(true) };
+    cached = { ...sample, places: [...sample.places.map(shapePlace), ...sample.organisations.map(shapeOrganisation)], fuelData: loadFuel(true) };
     addAbsStats(cached.suburbs, await loadAbs());
     return finish(cached);
   }
-  const [districts, suburbs, centres, categories, places, tags, synonyms, groups] = await Promise.all([
+  const [districts, suburbs, centres, categories, places, tags, synonyms, groups, organisations] = await Promise.all([
     getAll('districts', { sort: 'name', populate: { hero_image: { populate: ['file'] }, photos: { populate: ['file'] } } }),
     getAll('suburbs', { sort: 'name', populate: { district: true, neighbours: true, stats: true, hero_image: { populate: ['file'] } } }),
     getAll('centres', { sort: 'name', populate: { suburb: true, hero_image: { populate: ['file'] }, facts: { populate: ['tag'] } } }),
@@ -267,6 +295,7 @@ export async function loadSite() {
         service_areas: { populate: ['suburb'] },
         facts: { populate: ['tag'] },
         parent_place: true,
+        parent_organisation: true,
         place_group: true,
         brand: { fields: ['name', 'website_url'] },
         opening_hours: true,
@@ -282,9 +311,13 @@ export async function loadSite() {
     getOptional('tags', { sort: 'label' }),
     getOptional('search-synonyms', { populate: ['category', 'suburb', 'tag'] }),
     getOptional('place-groups', { populate: { facts: { populate: ['tag'] } } }),
+    getOptional('organisations', { status: 'published', sort: 'name', populate: ORGANISATION_POPULATE }),
   ]);
 
-  const shaped = places.map(shapePlace);
+  // Places and organisations are found by web address, so the two never share one. Strapi picks a free one for new entries.
+  const taken = new Set(organisations.map((o) => o.slug));
+  const shaped = [...places.filter((p) => !taken.has(p.slug)).map(shapePlace), ...organisations.map(shapeOrganisation)]
+    .sort((a, b) => a.name.localeCompare(b.name));
   cached = {
     districts: districts.map((d) => ({
       slug: d.slug, name: d.name, intro: d.intro ?? '', image: image(d.hero_image),
@@ -318,7 +351,14 @@ function finish(site) {
   site.pagedSuburbs = paged;
   // Parents and children: a parent only counts when it's published too.
   const bySlug = new Map(site.places.map((p) => [p.slug, p]));
-  for (const p of site.places) if (p.parent && !bySlug.has(p.parent.slug)) p.parent = null;
+  for (const p of site.places) {
+    if (!p.parent) continue;
+    const parent = bySlug.get(p.parent.slug);
+    if (!parent) { p.parent = null; continue; }
+    p.parent.href = parent.href;
+    // A group with no address or suburbs of its own is where it meets.
+    if (p.org && p.locationType !== 'physical' && !p.serviceAreas.length) Object.assign(p, { locationType: 'physical', suburb: parent.suburb, lat: parent.lat, lng: parent.lng });
+  }
   for (const p of site.places) p.children = site.places.filter((c) => c.parent?.slug === p.slug);
   // Other published branches of the same brand.
   for (const p of site.places) p.branches = p.brand ? site.places.filter((o) => o !== p && o.brand?.id === p.brand.id) : [];
@@ -360,7 +400,7 @@ export function publicData(site) {
     tags: site.tags.filter((t) => t.active).map(({ slug, label, group, question, icon }) => ({ slug, label, group, question, icon })),
     synonyms: site.synonyms,
     places: site.places.map((p) => ({
-      id: p.id, slug: p.slug, name: p.name, status: p.postStatus, cat: p.category?.slug ?? null,
+      id: p.id, slug: p.slug, name: p.name, ...(p.org ? { org: 1 } : {}), ...(p.everywhere ? { all: 1 } : {}), status: p.postStatus, cat: p.category?.slug ?? null,
       // Other categories it's listed under, when it has any.
       ...(p.otherCategories.length ? { cats: p.otherCategories.map((c) => c.slug) } : {}), type: p.locationType, sub: p.suburb?.slug ?? null, subName: p.suburb?.name ?? '',
       centre: p.centre?.name ?? null, lat: p.lat, lng: p.lng, areas: p.serviceAreas.map((a) => a.slug), short: p.short, phone: p.phone, website: p.website,
@@ -381,19 +421,20 @@ export function publicData(site) {
 // (such as a club that also counts as a restaurant). Cards still show the main category.
 export const inCategory = (p, slug) => p.category?.slug === slug || (p.otherCategories ?? []).some((c) => c.slug === slug);
 
-// Places in one category for one suburb. Services count when they confirmed they serve the suburb.
+// Whether a service or organisation covers any of these suburbs, beyond where it's based.
+const serves = (p, category, has) => (category.kind === 'service' || p.org) && (p.everywhere || p.serviceAreas.some((a) => has(a.slug)));
+
+// Places in one category for one suburb. Services and organisations count when they serve the suburb.
 export function placesFor(site, suburb, category) {
   return site.places.filter((p) => inCategory(p, category.slug) && (
-    category.kind === 'service'
-      ? p.serviceAreas.some((a) => a.slug === suburb.slug) || p.suburb?.slug === suburb.slug
-      : p.suburb?.slug === suburb.slug));
+    p.suburb?.slug === suburb.slug || serves(p, category, (slug) => slug === suburb.slug)));
 }
 
 // Places in one category across a district, optionally of one class. A service counts if it serves any suburb in the district.
 export function placesInDistrict(site, district, category, placeClass = null) {
   const subs = new Set(site.suburbs.filter((x) => x.district?.slug === district.slug).map((x) => x.slug));
   return site.places.filter((p) => inCategory(p, category.slug) && (!placeClass || p.placeClass === placeClass) && (
-    subs.has(p.suburb?.slug) || (category.kind === 'service' && p.serviceAreas.some((x) => subs.has(x.slug)))));
+    subs.has(p.suburb?.slug) || serves(p, category, (slug) => subs.has(slug))));
 }
 
 // The sections of a district page, one per class, each with its switched-on categories that have at least one place of that class.

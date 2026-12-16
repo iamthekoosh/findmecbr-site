@@ -143,3 +143,10 @@ test('the public data leaves out subtitles that are prices or come from a centre
   const out = publicData({ suburbs: [], pagedSuburbs: new Set(), categories: [], tags: [], synonyms: [], places: [p] });
   assert.deepEqual(out.places[0].facts, { own: ['own', 'x'], bare: 1, centre: 1, 'fuel-u91': 1 });
 });
+
+test('an organisation for all of Canberra shows in any suburb; one for set suburbs only there', () => {
+  const org = { cat: 'cafe', org: 1, type: 'mobile', sub: null, lat: null, lng: null, short: '', phone: '', website: '', hours: [], facts: {}, occ: [] };
+  const s = { ...site, places: [{ ...org, slug: 'wide', name: 'Helpers', areas: [], all: 1 }, { ...org, slug: 'local', name: 'Helpers Two', areas: ['rivett'] }] };
+  assert.deepEqual(search({ q: 'helpers', suburb: 'weston' }, s).results.map((p) => p.slug), ['wide']);
+  assert.deepEqual(search({ q: 'helpers', suburb: 'rivett' }, s).results.length, 2);
+});

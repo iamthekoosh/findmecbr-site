@@ -263,6 +263,15 @@
       "icon": "fuel",
       "active": true,
       "group": "Motoring"
+    },
+    {
+      "slug": "sports-club",
+      "label": "Sports Club",
+      "plural": "Sports Clubs",
+      "kind": "venue",
+      "icon": "trophy",
+      "group": "Community",
+      "active": true
     }
   ],
   "places": [
@@ -816,6 +825,35 @@
       "category": null,
       "suburb": "weston",
       "tag": null
+    }
+  ],
+  "organisations": [
+    {
+      "slug": "sample-runners",
+      "name": "Sample Runners",
+      "documentId": "sample-runners",
+      "primary_category": {
+        "slug": "sports-club",
+        "label": "Sports Club",
+        "plural": "Sports Clubs",
+        "kind": "venue",
+        "icon": "trophy"
+      },
+      "post_status": "online_capture",
+      "description_short": "SAMPLE: A made-up running club for all ages.",
+      "checked_at": "2026-12-16",
+      "email": "hello@example.org",
+      "meets": "Tuesdays 6:00 pm, Holder Oval",
+      "suburbs": [
+        {
+          "slug": "holder",
+          "name": "Holder"
+        },
+        {
+          "slug": "duffy",
+          "name": "Duffy"
+        }
+      ]
     }
   ]
 }

@@ -314,3 +314,19 @@ test('past special days are dropped', () => {
   const p = shapePlace({ ...raw, hours_exceptions: [{ on_date: '2020-12-25', closed: true }, { on_date: '2999-12-25', closed: true }] });
   assert.deepEqual(p.exceptions.map((x) => x.date), ['2999-12-25']);
 });
+
+test('an organisation counts as community, wherever it serves', async () => {
+  const { shapeOrganisation, placesFor } = await import('../src/lib/strapi.js');
+  const club = { slug: 'sports-club', label: 'Sports Club', plural: 'Sports Clubs', kind: 'venue' };
+  const at = (slug) => ({ slug, name: slug });
+  const runners = shapeOrganisation({ slug: 'runners', name: 'Runners', primary_category: club, suburbs: [at('holder')], meets: ' Tuesdays ' });
+  const wide = shapeOrganisation({ slug: 'wide', name: 'Wide', primary_category: club });
+  const hall = shapeOrganisation({ slug: 'hall', name: 'Hall', primary_category: club, location: { suburb: at('weston') } });
+  const guests = shapeOrganisation({ slug: 'guests', name: 'Guests', primary_category: club, parent_organisation: { slug: 'hall', name: 'Hall' } });
+  assert.deepEqual([runners.placeClass, runners.href, runners.meets], ['community', '/community/runners/', 'Tuesdays']);
+  assert.deepEqual([runners, wide, hall, guests].map((p) => p.everywhere), [false, true, false, false]);
+  assert.equal(guests.parent.slug, 'hall');
+  const site = { places: [runners, wide, hall, guests] };
+  assert.deepEqual(placesFor(site, at('holder'), club).map((p) => p.slug), ['runners', 'wide']);
+  assert.deepEqual(placesFor(site, at('weston'), club).map((p) => p.slug), ['wide', 'hall']);
+});

@@ -1,7 +1,7 @@
-// The owner's edit page: /edit/?place=<slug> loads a place's draft, saves changes to Strapi and publishes them.
+// The owner's edit page: /edit/?place=<slug> loads a place or organisation's draft, saves changes to Strapi and publishes them.
 // There is no sign-in here: Cloudflare Access, in front of the alpha, decides who gets in.
 // On only when EDIT_TOKEN is set and SITE_STAGE isn't live. To turn it off, remove EDIT_TOKEN and redeploy.
-import { placeIdFor, reply } from './forms.mjs';
+import { listingFor, reply } from './forms.mjs';
 
 const STRAPI = (process.env.STRAPI_URL || 'http://localhost:1337').replace(/\/$/, '');
 const TOKEN = process.env.EDIT_TOKEN || '';
@@ -107,11 +107,11 @@ export function fromStrapi(doc) {
 const plain = (doc) => JSON.stringify(doc, (k, v) => (['id', 'createdAt', 'updatedAt', 'publishedAt'].includes(k) ? undefined : v));
 export const differs = (a, b) => plain(a) !== plain(b);
 
-const POPULATE = ['location', 'service_areas', 'menu', 'photos', ...FIELDS.filter((f) => f.rows && f.name !== 'facts').map((f) => f.name)]
+const populate = (org) => ['location', 'photos', ...(org ? [] : ['service_areas', 'menu']), ...FIELDS.filter((f) => f.rows && f.name !== 'facts').map((f) => f.name)]
   .map((n) => `populate[${n}]=true`).join('&') + '&populate[facts][populate][tag]=true';
 
 async function strapi(method, path, data) {
-  const r = await fetch(`${STRAPI}/api/places/${path}`, {
+  const r = await fetch(`${STRAPI}/api/${path}`, {
     method,
     headers: { Authorization: `Bearer ${TOKEN}`, 'Content-Type': 'application/json' },
     body: data && JSON.stringify({ data }),
@@ -132,13 +132,14 @@ export async function handleEdit(req, res, liveDir) {
   let saved = false;
   let updatedAt;
   try {
-    const id = placeIdFor(liveDir, req.url.split('/').pop());
-    if (!id) return reply(res, 404, { error: 'That place isn\'t on the site.' });
-    const draft = () => strapi('GET', `${id}?status=draft&${POPULATE}`);
+    const listing = listingFor(liveDir, req.url.split('/').pop());
+    if (!listing) return reply(res, 404, { error: 'That place isn\'t on the site.' });
+    const at = `${listing.org ? 'organisations' : 'places'}/${listing.id}`;
+    const draft = () => strapi('GET', `${at}?status=draft&${populate(listing.org)}`);
 
     if (req.method === 'GET') {
-      const [doc, published] = await Promise.all([draft(), strapi('GET', `${id}?status=published&${POPULATE}`)]);
-      return reply(res, 200, { place: fromStrapi(doc), updatedAt: doc.updatedAt, pending: differs(doc, published) });
+      const [doc, published] = await Promise.all([draft(), strapi('GET', `${at}?status=published&${populate(listing.org)}`)]);
+      return reply(res, 200, { place: fromStrapi(doc), org: listing.org, updatedAt: doc.updatedAt, pending: differs(doc, published) });
     }
     // Only JSON: another website can't send that here without the browser asking first, and we never say yes.
     if (req.method !== 'POST' || !/^application\/json\b/.test(req.headers['content-type'] ?? '')) return reply(res, 405, { error: 'Not allowed.' });
@@ -151,9 +152,9 @@ export async function handleEdit(req, res, liveDir) {
     if (error) return reply(res, 422, { error });
     if ((await draft()).updatedAt !== body.updatedAt) return reply(res, 409, { error: 'This place was changed somewhere else since you opened it. Reload the page, then make your changes again.' });
 
-    ({ updatedAt } = await strapi('PUT', `${id}?status=draft`, data));
+    ({ updatedAt } = await strapi('PUT', `${at}?status=draft`, data));
     saved = true;
-    await strapi('POST', `${id}/publish`);
+    await strapi('POST', `${at}/publish`);
     return reply(res, 200, { ok: true });
   } catch (e) {
     console.error(new Date().toISOString(), `Edit failed: ${e.message}`);

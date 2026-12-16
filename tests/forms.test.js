@@ -6,7 +6,7 @@ import { prepare, rateLimited, visitorOf, handleForm } from '../forms.mjs';
 test('a report needs words, and a valid email if one is given', () => {
   assert.ok(prepare('report', { what: '' }).errors.what);
   assert.ok(prepare('report', { what: 'Closed now', contact: 'not-an-email' }).errors.contact);
-  const ok = prepare('report', { what: 'Closed now', place: 'a-cafe' }, 'doc123');
+  const ok = prepare('report', { what: 'Closed now', place: 'a-cafe' }, { id: 'doc123', org: false });
   assert.equal(ok.collection, 'correction-reports');
   assert.equal(ok.data.place, 'doc123');
   assert.equal(ok.data.contact, null);
@@ -19,8 +19,10 @@ test('a suggestion needs a name, suburbs and contact', () => {
 
 test('a claim must be about a published listing', () => {
   assert.ok(prepare('claim', { person: 'A', email: 'a@b.co', role: 'Owner' }, null).errors.form);
-  const ok = prepare('claim', { person: 'A', email: 'a@b.co', role: 'Owner' }, 'doc123');
+  const ok = prepare('claim', { person: 'A', email: 'a@b.co', role: 'Owner' }, { id: 'doc123', org: true });
   assert.equal(ok.collection, 'business-claims');
+  assert.equal(ok.data.organisation, 'doc123', 'an organisation is linked as one');
+  assert.equal('place' in ok.data, false);
 });
 
 test('long text is cut to size', () => {

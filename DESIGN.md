@@ -240,7 +240,7 @@ Headings, category names and tile titles are in Title Case. Buttons and body tex
 ## Components
 
 ### Top of a page
-- **Menu bar:** sticky and frosted. Logo, then Discover, Businesses and Search in a pill track; the current page is a white pill. The menu has its own row on a phone and sits beside the logo from 640px.
+- **Menu bar:** sticky and frosted. Logo, then Discover, Businesses, Community and Search in a pill track; the current page is a white pill. The menu has its own row on a phone, with each icon above its label so all four fit at 320px, and sits beside the logo from 640px with icon and label side by side.
 - **Breadcrumbs** (`Crumbs.astro`): white pills with "›" between, showing the last two levels. They float over the top of the photo or green band, frosted over a photo.
 - **Hero** (`PageHero.astro`): home, district, suburb and centre pages. The name and one short line, such as "Weston · 35 places", over the photo or band. The search bar rides over its bottom edge.
 - **Place top:** photos at full width with count and arrows on them, or the green band. A white card over the bottom edge holds the logo, name, confidence, short description and Our take. A second card holds the address, map and opening times.

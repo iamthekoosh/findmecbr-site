@@ -243,12 +243,13 @@ label{display:grid;gap:4px;font-weight:600}
 .proto-build{display:block;font-weight:400}
 .crumbs ol{display:flex;flex-wrap:wrap;align-items:center;gap:8px;list-style:none;margin:0;padding:0}.crumbs li{display:flex;align-items:center;gap:8px}.crumbs .sep{color:var(--color-text);font-size:19px}
 .prose ul{display:grid;gap:8px;padding-left:20px}.prose ul.facts{padding-left:0}
-.menu{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;flex:1 1 100%;padding:4px;margin:0 0 10px;border-radius:999px;background:var(--color-line)}
-.menu a{display:flex;align-items:center;justify-content:center;gap:6px;min-height:var(--tap-chip);padding:0 10px;border-radius:999px;color:var(--color-text);font:700 14px/20px var(--font-body);text-decoration:none;transition:background-color var(--motion-fast) var(--motion-ease)}
+/* Four buttons: on a phone the icon sits over the label and each column is as wide as its word, so they fit at 320px. */
+.menu{display:grid;grid-template-columns:repeat(4,auto);gap:2px;flex:1 1 100%;padding:4px;margin:0 0 10px;border-radius:999px;background:var(--color-line)}
+.menu a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;min-height:48px;padding:2px 0;border-radius:999px;color:var(--color-text);font:700 14px/20px var(--font-body);text-decoration:none;transition:background-color var(--motion-fast) var(--motion-ease)}
 .menu a .ic{width:18px;height:18px;color:var(--color-brand)}
 .menu a:hover{background:color-mix(in srgb,var(--color-surface) 60%,transparent)}
 .menu a[aria-current=page]{background:var(--color-surface);box-shadow:var(--shadow-1)}
-@media (min-width:640px){.menu{flex:0 1 auto;margin:0;grid-template-columns:repeat(3,auto)}.menu a{padding:0 16px}.top-in{min-height:68px}}
+@media (min-width:640px){.menu{flex:0 1 auto;margin:0;gap:4px}.menu a{flex-direction:row;gap:6px;min-height:var(--tap-chip);padding:0 10px}.top-in{min-height:68px}}
 .trap{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}[hidden]{display:none!important}
 /* Footer links: plain links by request, the one place text links are used for navigation */
 /* Two even columns on a phone, three from 640px, so the links never wrap raggedly. */

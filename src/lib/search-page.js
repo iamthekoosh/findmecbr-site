@@ -69,7 +69,7 @@ function card(p, site, km) {
   // The same tile as PlaceCard.astro: the logo in its own column, then one column of text beside it.
   // No action buttons or checked date in results, so the list stays short. Both are on the place page.
   return `<article class="card">
-    <a class="card-head card-side" href="/places/${esc(p.slug)}/"><span class="logo-slot">${p.logo ? `<img src="${esc(p.logo)}" alt="" loading="lazy">` : esc(initials)}</span>
+    <a class="card-head card-side" href="/${p.org ? 'community' : 'places'}/${esc(p.slug)}/"><span class="logo-slot">${p.logo ? `<img src="${esc(p.logo)}" alt="" loading="lazy">` : esc(initials)}</span>
       <span class="card-text"><span class="name">${esc(p.name)}</span>${sub ? `<span class="card-sub">${esc(sub)}</span>` : ''}<span class="card-meta">${statusTag(p.status)}</span>${open}${p.short ? `<span class="card-short">${esc(p.short)}</span>` : ''}</span>${ic('chevron-right')}</a>
   </article>`;
 }

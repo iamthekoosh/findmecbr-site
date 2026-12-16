@@ -1,0 +1,25 @@
+---
+// Community: every published organisation, by category. Categories show here even when they're switched off
+// for the rest of the site, so a new organisation is never hidden by its category.
+import Base from '../../layouts/Base.astro';
+import SearchBox from '../../components/SearchBox.astro';
+import CategoryRows from '../../components/CategoryRows.astro';
+import { loadSite, inCategory } from '../../lib/strapi.js';
+import { hideListedChildren } from '../../lib/format.js';
+
+const site = await loadSite();
+const organisations = site.places.filter((p) => p.org);
+const list = site.categories.map((c) => ({ ...c, places: hideListedChildren(organisations.filter((p) => inCategory(p, c.slug))) }))
+  .map((c) => ({ ...c, count: c.places.length })).filter((c) => c.count > 0)
+  .sort((x, y) => x.plural.localeCompare(y.plural));
+---
+<Base title="Community" description="Community groups, clubs, charities, places of worship and community centres in Weston Creek and Molonglo Valley, with checked details.">
+  <h1>Community</h1>
+  <p class="lede">Groups, clubs, charities, places of worship and community centres.</p>
+  <SearchBox />
+  {list.length > 0 ? (
+    <section class="section">
+      <CategoryRows list={list} flat />
+    </section>
+  ) : <p class="empty">Organisations appear here once we've checked them.</p>}
+</Base>

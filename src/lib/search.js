@@ -117,9 +117,9 @@ export function search(params, site, opts = {}) {
       if (!cond.words.every((w) => hay.includes(w) || inSubtitle(p, [w])) && !inSubtitle(p, cond.words)) return false;
     }
     if (p.type === 'mobile') {
-      // A service must confirm it covers the suburb. Its base is not enough.
-      if (cond.suburb && !p.areas.includes(cond.suburb)) return false;
-      if (cond.near && opts.origin?.suburb && !p.areas.includes(opts.origin.suburb)) return false;
+      // A service must confirm it covers the suburb. Its base is not enough. An organisation can cover all of Canberra (p.all).
+      if (cond.suburb && !p.all && !p.areas.includes(cond.suburb)) return false;
+      if (cond.near && !p.all && opts.origin?.suburb && !p.areas.includes(opts.origin.suburb)) return false;
     } else if (cond.suburb && !cond.radius && p.sub !== cond.suburb) {
       return false;
     } else if (origin && cond.radius) {

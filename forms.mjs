@@ -24,8 +24,10 @@ const text = (v, max) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
 const isEmail = (v) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v);
 
 // Checks a submission and builds the Strapi record. Returns { errors } or { collection, data }.
-export function prepare(kind, body, placeId) {
+export function prepare(kind, body, listing) {
   const errors = {};
+  // Reports and claims point at a place or an organisation, whichever the listing is.
+  const about = listing ? { [listing.org ? 'organisation' : 'place']: listing.id } : null;
   if (kind === 'report') {
     const what = text(body.what, 2000);
     const contact = text(body.contact, 200);
@@ -33,7 +35,7 @@ export function prepare(kind, body, placeId) {
     if (contact && !isEmail(contact)) errors.contact = "That email doesn't look right. Check it and try again.";
     return Object.keys(errors).length ? { errors } : {
       collection: 'correction-reports',
-      data: { issue_type: body.place ? 'Report about a listing' : 'General report', details: what, contact: contact || null, ...(placeId ? { place: placeId } : {}) },
+      data: { issue_type: body.place ? 'Report about a listing' : 'General report', details: what, contact: contact || null, ...about },
     };
   }
   if (kind === 'suggest') {
@@ -45,22 +47,23 @@ export function prepare(kind, body, placeId) {
   }
   if (kind === 'claim') {
     const person = text(body.person, 200); const email = text(body.email, 200); const role = text(body.role, 200);
-    if (!placeId) errors.form = 'Open this form from the business\'s own page, so we know which listing it\'s about.';
+    if (!about) errors.form = 'Open this form from the listing\'s own page, so we know which listing it\'s about.';
     if (!person) errors.person = 'Add this so we can check it.';
     if (!email) errors.email = 'Add this so we can check it.';
     else if (!isEmail(email)) errors.email = "That email doesn't look right. Check it and try again.";
     if (!role) errors.role = 'Add this so we can check it.';
-    return Object.keys(errors).length ? { errors } : { collection: 'business-claims', data: { place: placeId, claimant_name: person, claimant_email: email, claimant_role: role } };
+    return Object.keys(errors).length ? { errors } : { collection: 'business-claims', data: { ...about, claimant_name: person, claimant_email: email, claimant_role: role } };
   }
   return { errors: { form: 'Unknown form.' } };
 }
 
-// Looks up a place's Strapi id from the published site data, so visitors can't point at drafts.
-export function placeIdFor(liveDir, slug) {
+// Looks up a place or organisation's Strapi id from the published site data, so visitors can't point at drafts.
+export function listingFor(liveDir, slug) {
   if (!slug) return null;
   try {
     const data = JSON.parse(fs.readFileSync(path.join(liveDir, 'data', 'site.json'), 'utf8'));
-    return data.places.find((p) => p.slug === slug)?.id ?? null;
+    const p = data.places.find((x) => x.slug === slug);
+    return p?.id ? { id: p.id, org: !!p.org } : null;
   } catch { return null; }
 }
 
@@ -90,7 +93,7 @@ export function handleForm(req, res, liveDir) {
     // Quietly accept, and drop, anything that fills the hidden field or arrives too fast.
     if (body.website || !(Number(body.elapsed) >= MIN_SECONDS)) return reply(res, 200, { ok: true });
     if (rateLimited(visitor)) return reply(res, 429, { errors: { form: "You've sent a few of these already. Try again in 10 minutes." } });
-    const prepared = prepare(kind, body, placeIdFor(liveDir, text(body.place, 200)));
+    const prepared = prepare(kind, body, listingFor(liveDir, text(body.place, 200)));
     if (prepared.errors) return reply(res, 422, { errors: prepared.errors });
     if (!TOKEN) return reply(res, 503, { errors: { form: "This form isn't connected yet, so nothing was sent." } });
     try {

@@ -1,4 +1,5 @@
 ---
+// A place (/places/<slug>/) or an organisation (/community/<slug>/). Both use this one page.
 import Base from '../../../layouts/Base.astro';
 import Icon from '../../../components/Icon.astro';
 import Crumbs from '../../../components/Crumbs.astro';
@@ -25,11 +26,12 @@ export async function getStaticPaths() {
     const catPage = suburb && category && site.pagedSuburbs.has(suburb.slug) && hideListedChildren(placesFor(site, suburb, category)).length > 0;
     const crumbs = [
       { label: 'Home', href: '/' },
+      ...(place.org && !place.suburb ? [{ label: 'Community', href: '/community/' }] : []),
       ...(district ? [{ label: district.name, href: `/districts/${district.slug}/` }] : []),
       ...(place.suburb ? [{ label: place.suburb.name, href: `/suburbs/${place.suburb.slug}/` }] : []),
       ...(catPage ? [{ label: titleCase(category.plural || category.label), href: `/suburbs/${suburb.slug}/${category.slug}/` }] : []),
     ];
-    return { params: { slug: place.slug }, props: { place, crumbs } };
+    return { params: { kind: place.org ? 'community' : 'places', slug: place.slug }, props: { place, crumbs } };
   });
 }
 
@@ -42,16 +44,17 @@ const hours = weekHours(place.hours, place.closedDays);
 const website = place.website;
 const directions = place.locationType === 'physical' ? directionsUrl(place) : '';
 const where = [place.suburb?.name, place.state || 'ACT'].filter(Boolean).join(', ');
-const hasWhere = !!(place.address || place.serviceAreas.length > 0 || place.basedIn);
-const showHours = place.hoursSeeWebsite || !isContainer || hours.length > 0;
-const desc = place.short || `${place.name}, ${place.category?.label ?? 'local business'} in ${where}.`;
+const hasWhere = !!(place.address || place.serviceAreas.length > 0 || place.basedIn || place.everywhere);
+// A group that says when it meets, or has no address to open, gets no "hours not confirmed" note.
+const showHours = place.hoursSeeWebsite || hours.length > 0 || (!isContainer && !place.meets && !(place.org && !place.address));
+const desc = place.short || `${place.name}, ${place.category?.label ?? (place.org ? 'community organisation' : 'local business')} in ${where}.`;
 const stamp = checkStamp(place.postStatus, place.checkedAt);
 const loaded = place.postStatus === 'loaded';
 
 // Structured data for search engines. Only facts we show on the page.
 const ld = {
   '@context': 'https://schema.org',
-  '@type': 'LocalBusiness',
+  '@type': place.org ? 'Organization' : 'LocalBusiness',
   name: place.name,
   description: place.short || undefined,
   telephone: place.phone || undefined,
@@ -59,7 +62,7 @@ const ld = {
   address: place.address || place.suburb ? {
     '@type': 'PostalAddress', streetAddress: place.address || undefined, addressLocality: place.suburb?.name, addressRegion: place.state || 'ACT', postalCode: place.postcode || undefined, addressCountry: 'AU',
   } : undefined,
-  geo: place.lat != null ? { '@type': 'GeoCoordinates', latitude: place.lat, longitude: place.lng } : undefined,
+  geo: place.lat != null && !place.org ? { '@type': 'GeoCoordinates', latitude: place.lat, longitude: place.lng } : undefined,
   parentOrganization: place.brand ? { '@type': 'Organization', name: place.brand.name, url: place.brand.website || undefined } : undefined,
 };
 const goodFor = place.facts.filter((f) => f.group === "occasion");
@@ -103,15 +106,17 @@ const hasFacts = goodFor.length + features.length + inherited.length > 0;
   {/* On wide screens, place-side is a column on the right and place-rest fills the left. */}
   <div class="place-cols">
   <div class="place-side">
-  {(hasWhere || showHours) && (
+  {(hasWhere || showHours || place.meets) && (
   <div class="place-panel">
   {/* Where comes before the opening times (owner, 14 Dec 2026). */}
   {hasWhere && (
     <section class="where" aria-label="Where">
       <p class="where-line"><Icon name="map-pin" /><span>{
         place.address ? `${place.address}, ${[place.suburb?.name, place.state || 'ACT', place.postcode].filter(Boolean).join(' ')}`
+        : place.everywhere ? 'Serves all of Canberra.'
         : place.basedIn ? `Based in ${place.basedIn}.`
         : place.locationType === 'physical' && place.suburb ? `${place.suburb.name}. The street address isn't shown.`
+        : place.org ? 'Serves these suburbs:'
         : 'Serves the suburbs below.'
       }</span></p>
       {/* A small map with the pin, for places whose address and pin we've checked (not Low confidence). */}
@@ -121,12 +126,14 @@ const hasFacts = goodFor.length + features.length + inherited.length > 0;
       {place.address && place.basedIn && <p class="muted">Based in {place.basedIn}.</p>}
       {place.serviceAreas.length > 0 && (
         <>
-          <p class="muted">Confirmed to serve:</p>
+          {!(place.org && !place.address) && <p class="muted">Confirmed to serve:</p>}
           <div class="chips">{place.serviceAreas.map((a) => a.hasPage ? <a class="chip" href={`/suburbs/${a.slug}/`}>{a.name}</a> : <span class="badge">{a.name}</span>)}</div>
         </>
       )}
     </section>
   )}
+
+  {place.meets && <section class="where" aria-label="When it meets"><p class="where-line"><Icon name="calendar-clock" /><span><b>Meets:</b> {place.meets}</span></p></section>}
 
   {place.hoursSeeWebsite ? (
     // Limited open times: in place of the hours, a plain row (not a link) pointing people to the website.
@@ -136,7 +143,7 @@ const hasFacts = goodFor.length + features.length + inherited.length > 0;
   ) : showHours && (
     hours.length > 0
       ? <LiveStatus hours={place.hours} exceptions={place.exceptions} closedDays={place.closedDays} title={place.hoursTitle} />
-      : <p class="live live-unknown"><Icon name="clock" /><span>Hours not confirmed yet. Check with the business before you go.</span></p>
+      : <p class="live live-unknown"><Icon name="clock" /><span>Hours not confirmed yet. Check with {place.org ? 'them' : 'the business'} before you go.</span></p>
   )}
   </div>
   )}
@@ -184,7 +191,7 @@ const hasFacts = goodFor.length + features.length + inherited.length > 0;
   </div>
   <div class="place-rest">
   {place.parent && (
-    <a class="rowtile" href={`/places/${place.parent.slug}/`}>
+    <a class="rowtile" href={place.parent.href}>
       <span><Icon name="building" class="lead" /><span>Inside {place.parent.name}<small>See {place.parent.name} and every place in it</small></span></span>
       <Icon name="chevron-right" />
     </a>
@@ -226,7 +233,7 @@ const hasFacts = goodFor.length + features.length + inherited.length > 0;
   )}
 
   {loaded && hasFacts && (
-    <p class="caution"><Icon name="triangle-alert" /><span>These details come from a directory listing and haven't been checked yet. Check with the business before you go.</span></p>
+    <p class="caution"><Icon name="triangle-alert" /><span>These details come from a directory listing and haven't been checked yet. Check with {place.org ? 'them' : 'the business'} before you go.</span></p>
   )}
 
   {goodFor.length > 0 && <FactSet icon="heart" heading="Good For" facts={goodFor} />}
@@ -264,9 +271,9 @@ const hasFacts = goodFor.length + features.length + inherited.length > 0;
   )}
 
   <div class="stack">
-    {EDIT_ON && <a class="rowtile" href={`/edit/?place=${place.slug}`}><span><Icon name="pencil" class="lead" /><span>Edit this place<small>Change the details and publish them</small></span></span><Icon name="chevron-right" /></a>}
+    {EDIT_ON && <a class="rowtile" href={`/edit/?place=${place.slug}`}><span><Icon name="pencil" class="lead" /><span>Edit this {place.org ? 'organisation' : 'place'}<small>Change the details and publish them</small></span></span><Icon name="chevron-right" /></a>}
     <a class="rowtile" href={`/report/?place=${place.slug}`}><span><Icon name="flag" class="lead" /><span>Something wrong?<small>Tell us and we'll check it</small></span></span><Icon name="chevron-right" /></a>
-    <a class="rowtile" href={`/claim/?place=${place.slug}`}><span><Icon name="badge-check" class="lead" /><span>Is this your business?<small>Claim it to send us updates</small></span></span><Icon name="chevron-right" /></a>
+    <a class="rowtile" href={`/claim/?place=${place.slug}`}><span><Icon name="badge-check" class="lead" /><span>Is this your {place.org ? 'organisation' : 'business'}?<small>Claim it to send us updates</small></span></span><Icon name="chevron-right" /></a>
   </div>
   </div>
   </div>

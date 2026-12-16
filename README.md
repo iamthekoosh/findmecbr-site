@@ -18,6 +18,7 @@ How listings work in Strapi is explained in `content-model.md` in the project's 
 | Suburb category list | `/suburbs/<slug>/<category>/` |
 | Centre directory | `/centres/<slug>/`, every place in it: cards straight away for up to 15 listings, or a row per category for bigger centres |
 | Place | `/places/<slug>/` (published places only) |
+| Community, and one organisation | `/community/`, `/community/<slug>/`. Organisations are a Strapi type of their own, shaped like places (`shapeOrganisation` in `src/lib/strapi.js`), and share the place page. |
 | Menu images | `/places/<slug>/menu/` |
 | Search, Discover, Services | `/search/`, `/discover/`, `/services/` |
 | About, How we check, Privacy, Corrections, Advertise | `/about/` and so on |
@@ -43,7 +44,7 @@ A **parent** place (one with places inside) is a container: no website, photos o
 
 ## Build
 
-Needs a **read-only** Strapi token with find and findOne on Category, Centre, District, Place, Suburb, Tag, Search synonym and Upload, and nothing else. Locally it's read from `~/.findmecbr/site-token.txt`, or set `STRAPI_TOKEN`. `STRAPI_URL` defaults to `http://localhost:1337`, through the SSH tunnel.
+Needs a **read-only** Strapi token with find and findOne on Category, Centre, District, Organisation, Place, Suburb, Tag, Search synonym and Upload, and nothing else. Locally it's read from `~/.findmecbr/site-token.txt`, or set `STRAPI_TOKEN`. `STRAPI_URL` defaults to `http://localhost:1337`, through the SSH tunnel.
 
 ```bash
 npm install
@@ -67,7 +68,7 @@ npm run build
 
 ## The edit page
 
-Saves a place's draft and publishes it. **It has no sign-in of its own**, so it relies on Cloudflare Access. It's on only when `EDIT_TOKEN` is set and `SITE_STAGE` isn't `live`. To turn it off, remove `EDIT_TOKEN` and redeploy. The token is a custom Strapi API token with Place: find, findOne, update and publish, and Tag: find. Nothing else.
+Saves a place's draft and publishes it. **It has no sign-in of its own**, so it relies on Cloudflare Access. It's on only when `EDIT_TOKEN` is set and `SITE_STAGE` isn't `live`. To turn it off, remove `EDIT_TOKEN` and redeploy. The token is a custom Strapi API token with Place and Organisation: find, findOne, update and publish, and Tag: find. Nothing else.
 
 ## Running on the server
 
