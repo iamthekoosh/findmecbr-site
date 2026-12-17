@@ -18,9 +18,11 @@ How listings work in Strapi is explained in `content-model.md` in the project's 
 | Suburb category list | `/suburbs/<slug>/<category>/` |
 | Centre directory | `/centres/<slug>/`, every place in it: cards straight away for up to 15 listings, or a row per category for bigger centres |
 | Place | `/places/<slug>/` (published places only) |
-| Community, and one organisation | `/community/`, `/community/<slug>/`. Organisations are a Strapi type of their own, shaped like places (`shapeOrganisation` in `src/lib/strapi.js`), and share the place page. |
+| Community, and one organisation | `/community/`, `/community/<slug>/`. Organisations are a Strapi type of their own, shaped like places (`shapeOrganisation` in `src/lib/strapi.js`), and share the place page. |
 | Menu images | `/places/<slug>/menu/` |
-| Search, Discover, Services | `/search/`, `/discover/`, `/services/` |
+| Attractions, and one attraction place | `/attractions/`, `/attractions/<slug>/`. Attraction places are their own Strapi type, shaped like places (`shapeAttraction`), and share the place page. |
+| Events, and one event | `/events/`, `/events/<slug>/`. Dates come from `src/lib/events.js` (once-off, multi-day, weekly, fortnightly, monthly, skipped dates) against today's Canberra date; `SITE_TODAY=YYYY-MM-DD` pins it for checks. Finished events keep their page but leave lists. Venue, operator and participant pages list upcoming events. |
+| Search, Services | `/search/`, `/services/` |
 | About, How we check, Privacy, Corrections, Advertise | `/about/` and so on |
 | Report, Suggest, Claim forms | `/report/`, `/suggest/`, `/claim/` |
 | Edit a place (owner only, when on) | `/edit/?place=<slug>` |

@@ -1,5 +1,6 @@
 ---
-// Page frame: a menu bar (the lockup, then Discover, Businesses, Community and Search on one row), main content, footer. Mobile first.
+// Page frame: a menu bar (the lockup, then Businesses, Attractions, Events, Community and Search), main content, footer. Mobile first.
+// On a phone, Search is an icon button on the logo row and the other four have their own row: five don't fit at 320px.
 import '@fontsource/familjen-grotesk/700.css';
 import '@fontsource/atkinson-hyperlegible-next/400.css';
 import '@fontsource/atkinson-hyperlegible-next/700.css';
@@ -17,10 +18,11 @@ const fullTitle = title ? `${title} | Find Me CBR` : 'Find Me CBR: Canberra, sub
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const here = Astro.url.pathname;
 const menu = [
-  { href: '/discover/', icon: 'compass', label: 'Discover' },
   { href: '/services/', icon: 'store', label: 'Businesses' },
+  { href: '/attractions/', icon: 'landmark', label: 'Attractions' },
+  { href: '/events/', icon: 'calendar', label: 'Events' },
   { href: '/community/', icon: 'users', label: 'Community' },
-  { href: '/search/', icon: 'search', label: 'Search' },
+  { href: '/search/', icon: 'search', label: 'Search', wide: true },
 ];
 // Auto follows the phone or computer's own setting. Light and Dark are saved in this browser only.
 const themes = [
@@ -60,8 +62,9 @@ const themes = [
           <img class="logo-light" src="/lockup-horizontal-eucalypt.svg" alt="Find Me CBR" width="160" height="24" />
           <img class="logo-dark" src="/lockup-horizontal-paper.svg" alt="" width="160" height="24" />
         </a>
+        <a class="menu-search" href="/search/" aria-current={here.startsWith('/search/') ? 'page' : undefined}><Icon name="search" /><span class="sr-only">Search</span></a>
         <nav class="menu" aria-label="Main">
-          {menu.map((m) => <a href={m.href} aria-current={here.startsWith(m.href) ? 'page' : undefined}><Icon name={m.icon} />{m.label}</a>)}
+          {menu.map((m) => <a class:list={{ 'menu-wide': m.wide }} href={m.href} aria-current={here.startsWith(m.href) ? 'page' : undefined}><Icon name={m.icon} />{m.label}</a>)}
         </nav>
       </div>
     </header>

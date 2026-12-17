@@ -38,7 +38,7 @@ The core claim: **Canberra, suburb by suburb, and checked.** (The idea is confir
 
 - One owner, about 10 hours a week. No work from 21 December to 3 January.
 - Content is managed in Strapi; this site is a static Astro build from Strapi that rebuilds on publish.
-- Pages: home (districts), district, suburb, centre directory, place, category list, search, Discover, trust and legal pages (about, how we check, corrections, privacy), and forms (suggest, report, claim).
+- Pages: home (districts), district, suburb, centre directory, place, category list, search, Attractions, Events, trust and legal pages (about, how we check, corrections, privacy), and forms (suggest, report, claim).
 - Live data: fuel prices from FuelCheck (CC BY 4.0) on service station pages, refreshed every 4 hours.
 - Alpha at alpha.findmecbr.com.au, private and noindexed. SEO first: search is the main way people will arrive.
 

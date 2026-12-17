@@ -1,5 +1,5 @@
 ---
-// A place (/places/<slug>/) or an organisation (/community/<slug>/). Both use this one page.
+// A place (/places/<slug>/), an organisation (/community/<slug>/) or an attraction place (/attractions/<slug>/). All use this one page.
 import Base from '../../../layouts/Base.astro';
 import Icon from '../../../components/Icon.astro';
 import Crumbs from '../../../components/Crumbs.astro';
@@ -8,6 +8,7 @@ import InfoTile from '../../../components/InfoTile.astro';
 import PageSection from '../../../components/PageSection.astro';
 import FactSet from '../../../components/FactSet.astro';
 import PlaceCard from '../../../components/PlaceCard.astro';
+import EventCard from '../../../components/EventCard.astro';
 import PhotoCarousel from '../../../components/PhotoCarousel.astro';
 import LiveStatus from '../../../components/LiveStatus.astro';
 import FuelCredit from '../../../components/FuelCredit.astro';
@@ -27,11 +28,12 @@ export async function getStaticPaths() {
     const crumbs = [
       { label: 'Home', href: '/' },
       ...(place.org && !place.suburb ? [{ label: 'Community', href: '/community/' }] : []),
+      ...(place.attraction && !place.suburb ? [{ label: 'Attractions', href: '/attractions/' }] : []),
       ...(district ? [{ label: district.name, href: `/districts/${district.slug}/` }] : []),
       ...(place.suburb ? [{ label: place.suburb.name, href: `/suburbs/${place.suburb.slug}/` }] : []),
       ...(catPage ? [{ label: titleCase(category.plural || category.label), href: `/suburbs/${suburb.slug}/${category.slug}/` }] : []),
     ];
-    return { params: { kind: place.org ? 'community' : 'places', slug: place.slug }, props: { place, crumbs } };
+    return { params: { kind: place.org ? 'community' : place.attraction ? 'attractions' : 'places', slug: place.slug }, props: { place, crumbs } };
   });
 }
 
@@ -47,14 +49,14 @@ const where = [place.suburb?.name, place.state || 'ACT'].filter(Boolean).join(',
 const hasWhere = !!(place.address || place.serviceAreas.length > 0 || place.basedIn || place.everywhere);
 // A group that says when it meets, or has no address to open, gets no "hours not confirmed" note.
 const showHours = place.hoursSeeWebsite || hours.length > 0 || (!isContainer && !place.meets && !(place.org && !place.address));
-const desc = place.short || `${place.name}, ${place.category?.label ?? (place.org ? 'community organisation' : 'local business')} in ${where}.`;
+const desc = place.short || `${place.name}, ${place.category?.label ?? (place.org ? 'community organisation' : place.attraction ? 'place to visit' : 'local business')} in ${where}.`;
 const stamp = checkStamp(place.postStatus, place.checkedAt);
 const loaded = place.postStatus === 'loaded';
 
 // Structured data for search engines. Only facts we show on the page.
 const ld = {
   '@context': 'https://schema.org',
-  '@type': place.org ? 'Organization' : 'LocalBusiness',
+  '@type': place.org ? 'Organization' : place.attraction ? 'TouristAttraction' : 'LocalBusiness',
   name: place.name,
   description: place.short || undefined,
   telephone: place.phone || undefined,
@@ -252,6 +254,12 @@ const hasFacts = goodFor.length + features.length + inherited.length > 0;
     </PageSection>
   )}
 
+  {place.events.length > 0 && (
+    <PageSection icon="calendar" title="Events">
+      <div class="stack">{place.events.map(({ event, role }) => <EventCard event={event} role={role} />)}</div>
+    </PageSection>
+  )}
+
   {features.length > 0 && (
     <FactSet icon="list-checks" heading="What We Know" facts={orderFacts(features)} />
   )}
@@ -271,7 +279,7 @@ const hasFacts = goodFor.length + features.length + inherited.length > 0;
   )}
 
   <div class="stack">
-    {EDIT_ON && <a class="rowtile" href={`/edit/?place=${place.slug}`}><span><Icon name="pencil" class="lead" /><span>Edit this {place.org ? 'organisation' : 'place'}<small>Change the details and publish them</small></span></span><Icon name="chevron-right" /></a>}
+    {EDIT_ON && <a class="rowtile" href={`/edit/?place=${place.slug}`}><span><Icon name="pencil" class="lead" /><span>Edit this {place.org ? 'organisation' : place.attraction ? 'attraction' : 'place'}<small>Change the details and publish them</small></span></span><Icon name="chevron-right" /></a>}
     <a class="rowtile" href={`/report/?place=${place.slug}`}><span><Icon name="flag" class="lead" /><span>Something wrong?<small>Tell us and we'll check it</small></span></span><Icon name="chevron-right" /></a>
     <a class="rowtile" href={`/claim/?place=${place.slug}`}><span><Icon name="badge-check" class="lead" /><span>Is this your {place.org ? 'organisation' : 'business'}?<small>Claim it to send us updates</small></span></span><Icon name="chevron-right" /></a>
   </div>

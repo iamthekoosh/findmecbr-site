@@ -1,4 +1,4 @@
-// The owner's edit page: /edit/?place=<slug> loads a place or organisation's draft, saves changes to Strapi and publishes them.
+// The owner's edit page: /edit/?place=<slug> loads a place, organisation or attraction place's draft, saves changes to Strapi and publishes them.
 // There is no sign-in here: Cloudflare Access, in front of the alpha, decides who gets in.
 // On only when EDIT_TOKEN is set and SITE_STAGE isn't live. To turn it off, remove EDIT_TOKEN and redeploy.
 import { listingFor, reply } from './forms.mjs';
@@ -107,7 +107,7 @@ export function fromStrapi(doc) {
 const plain = (doc) => JSON.stringify(doc, (k, v) => (['id', 'createdAt', 'updatedAt', 'publishedAt'].includes(k) ? undefined : v));
 export const differs = (a, b) => plain(a) !== plain(b);
 
-const populate = (org) => ['location', 'photos', ...(org ? [] : ['service_areas', 'menu']), ...FIELDS.filter((f) => f.rows && f.name !== 'facts').map((f) => f.name)]
+const populate = (place) => ['location', 'photos', ...(place ? ['service_areas', 'menu'] : []), ...FIELDS.filter((f) => f.rows && f.name !== 'facts').map((f) => f.name)]
   .map((n) => `populate[${n}]=true`).join('&') + '&populate[facts][populate][tag]=true';
 
 async function strapi(method, path, data) {
@@ -134,12 +134,13 @@ export async function handleEdit(req, res, liveDir) {
   try {
     const listing = listingFor(liveDir, req.url.split('/').pop());
     if (!listing) return reply(res, 404, { error: 'That place isn\'t on the site.' });
-    const at = `${listing.org ? 'organisations' : 'places'}/${listing.id}`;
-    const draft = () => strapi('GET', `${at}?status=draft&${populate(listing.org)}`);
+    const at = `${listing.att ? 'attractions' : listing.org ? 'organisations' : 'places'}/${listing.id}`;
+    const isPlace = !listing.org && !listing.att;
+    const draft = () => strapi('GET', `${at}?status=draft&${populate(isPlace)}`);
 
     if (req.method === 'GET') {
-      const [doc, published] = await Promise.all([draft(), strapi('GET', `${at}?status=published&${populate(listing.org)}`)]);
-      return reply(res, 200, { place: fromStrapi(doc), org: listing.org, updatedAt: doc.updatedAt, pending: differs(doc, published) });
+      const [doc, published] = await Promise.all([draft(), strapi('GET', `${at}?status=published&${populate(isPlace)}`)]);
+      return reply(res, 200, { place: fromStrapi(doc), org: listing.org, att: listing.att, updatedAt: doc.updatedAt, pending: differs(doc, published) });
     }
     // Only JSON: another website can't send that here without the browser asking first, and we never say yes.
     if (req.method !== 'POST' || !/^application\/json\b/.test(req.headers['content-type'] ?? '')) return reply(res, 405, { error: 'Not allowed.' });

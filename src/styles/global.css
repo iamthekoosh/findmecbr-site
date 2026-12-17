@@ -10,12 +10,12 @@ main{display:grid;gap:20px;max-width:var(--page);margin:0 auto;padding:16px max(
 a,button,input,select,textarea{touch-action:manipulation}
 :focus-visible{outline:3px solid var(--color-brand);outline-offset:2px}
 
-/* Menu bar: stays at the top while the page scrolls. The lockup, then Discover, Businesses and Search.
-   On a phone the menu is its own row under the lockup; from 640px it sits beside the lockup on one row. */
+/* Menu bar: stays at the top while the page scrolls. The lockup, then Businesses, Attractions, Events, Community and Search.
+   On a phone the menu is its own row under the lockup, with Search as an icon button beside the lockup; from 800px it all sits on one row. */
 .top{position:sticky;top:0;z-index:20;background:var(--glass);-webkit-backdrop-filter:saturate(1.6) blur(14px);backdrop-filter:saturate(1.6) blur(14px);border-bottom:1px solid var(--color-line)}
 /* Anchored rows (#businesses-cafe) and Skip to content land below the sticky header, not under it. */
 html{scroll-padding-top:124px}
-@media (min-width:640px){html{scroll-padding-top:84px}}
+@media (min-width:800px){html{scroll-padding-top:84px}}
 .top-in{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 12px;width:100%;max-width:var(--page-top);margin:0 auto;padding:0 max(16px,env(safe-area-inset-left))}
 .logo{display:flex;align-items:center;min-height:52px}
 .logo img{display:block;height:22px;width:auto}
@@ -243,13 +243,26 @@ label{display:grid;gap:4px;font-weight:600}
 .proto-build{display:block;font-weight:400}
 .crumbs ol{display:flex;flex-wrap:wrap;align-items:center;gap:8px;list-style:none;margin:0;padding:0}.crumbs li{display:flex;align-items:center;gap:8px}.crumbs .sep{color:var(--color-text);font-size:19px}
 .prose ul{display:grid;gap:8px;padding-left:20px}.prose ul.facts{padding-left:0}
-/* Four buttons: on a phone the icon sits over the label and each column is as wide as its word, so they fit at 320px. */
+/* Four buttons on a phone: the icon sits over the label and each column is as wide as its word, so they fit at 320px.
+   Search is the round button on the logo row (.menu-search) there; from 800px (five buttons need the room) it joins the menu as a fifth button. */
+.menu-search{display:flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:999px;background:var(--color-line);color:var(--color-brand)}
+.menu-search[aria-current=page]{background:var(--color-surface);box-shadow:var(--shadow-1)}
+.menu-search .ic{width:20px;height:20px}
+.menu .menu-wide{display:none}
 .menu{display:grid;grid-template-columns:repeat(4,auto);gap:2px;flex:1 1 100%;padding:4px;margin:0 0 10px;border-radius:999px;background:var(--color-line)}
 .menu a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;min-height:48px;padding:2px 0;border-radius:999px;color:var(--color-text);font:700 14px/20px var(--font-body);text-decoration:none;transition:background-color var(--motion-fast) var(--motion-ease)}
 .menu a .ic{width:18px;height:18px;color:var(--color-brand)}
 .menu a:hover{background:color-mix(in srgb,var(--color-surface) 60%,transparent)}
 .menu a[aria-current=page]{background:var(--color-surface);box-shadow:var(--shadow-1)}
-@media (min-width:640px){.menu{flex:0 1 auto;margin:0;gap:4px}.menu a{flex-direction:row;gap:6px;min-height:var(--tap-chip);padding:0 10px}.top-in{min-height:68px}}
+@media (min-width:800px){.menu{flex:0 1 auto;margin:0;gap:4px;grid-template-columns:repeat(5,auto)}.menu a{flex-direction:row;gap:6px;min-height:var(--tap-chip);padding:0 10px}.menu .menu-wide{display:flex}.menu-search{display:none}.top-in{min-height:68px}}
+/* Events: the next date where a place card has its logo, and the list of dates on an event page. */
+.date-slot{flex-direction:column;gap:0;line-height:1}.date-slot b{font:700 28px/30px var(--font-display)}.date-slot small{font:700 14px/18px var(--font-body);text-transform:uppercase}
+.event-dates{display:grid;gap:6px;list-style:none;margin:0;padding:0}.event-dates li{display:flex;gap:8px;align-items:flex-start}.event-dates .ic{flex:none;width:20px;height:20px;margin-top:1px;color:var(--color-brand)}
+.rowtile.plain{margin:0}
+/* Run by: an inline link under an event's name (owner's choice, 18 Dec). Poster: shown whole, never cropped. */
+.run-by{margin:4px 0 0;font:400 16px/24px var(--font-body);color:var(--color-text)}.run-by a{color:var(--color-text);font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.event-poster{display:block;max-width:480px}.event-poster img{display:block;width:100%;height:auto;border-radius:var(--radius-lg)}
+.card-meta .badge{display:inline-flex;vertical-align:1px;padding:0 6px;font-size:14px}.card-meta .badge .ic{width:14px;height:14px}
 .trap{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}[hidden]{display:none!important}
 /* Footer links: plain links by request, the one place text links are used for navigation */
 /* Two even columns on a phone, three from 640px, so the links never wrap raggedly. */

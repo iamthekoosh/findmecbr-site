@@ -1,0 +1,28 @@
+---
+// An event in a list: a date box where a place card has its logo (day and month of the next date), then the name,
+// when and where, the confidence tag and the short description. The whole card is a tile to the event page.
+// role: how the listing on this page is involved ("venue", "operator", "participant"), shown on its own line.
+import Icon from './Icon.astro';
+import StatusTag from './StatusTag.astro';
+import { whenText } from '../lib/events.js';
+import { canberraToday } from '../lib/strapi.js';
+const { event, role = null } = Astro.props;
+const next = event.next;
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const where = [event.venue?.name, event.suburb?.name].filter((x, i, a) => x && a.indexOf(x) === i).join(', ');
+const ROLES = { venue: 'Held here', operator: 'Run by this listing', participant: 'Participant' };
+---
+<article class="card">
+  <a class="card-head card-side" href={event.href}>
+    <span class="logo-slot date-slot">{next ? <><b>{Number(next.start.slice(8))}</b><small>{MONTHS[Number(next.start.slice(5, 7)) - 1]}</small></> : <Icon name="calendar-x" />}</span>
+    <span class="card-text">
+      <span class="name">{event.name}</span>
+      <span class="card-sub">{next ? (event.on && next.start < next.end ? `On now, until ${whenText({ ...next, start: next.end, startsAt: '' }).split(',')[0]}` : whenText(next, canberraToday())) : 'Finished'}</span>
+      {where && <span class="card-sub">{where}</span>}
+      {role && <span class="card-sub"><b>{ROLES[role]}</b></span>}
+      <span class="card-meta"><StatusTag status={event.postStatus} />{event.ticketed && <span class="badge"><Icon name="ticket" />Ticketed</span>}</span>
+      {event.short && <span class="card-short">{event.short}</span>}
+    </span>
+    <Icon name="chevron-right" />
+  </a>
+</article>

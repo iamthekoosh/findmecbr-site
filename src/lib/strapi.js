@@ -8,6 +8,7 @@ import { inheritFacts } from './format.js';
 import { loadFuel, applyFuel } from './fuel.js';
 import { loadAbs, addAbsStats } from './abs.js';
 import { kmBetween } from './search.js';
+import { upcoming, repeatText } from './events.js';
 
 // How far "More [Cafes] Nearby" on a place page looks.
 const NEARBY_KM = 5;
@@ -247,6 +248,53 @@ export function shapeOrganisation(o) {
   return { ...p, org: true, href: `/community/${o.slug}/`, meets: o.meets?.trim() ?? '', everywhere: !o.location && !suburbs.length && !p.parent };
 }
 
+// An attraction place (gallery, museum, lookout) as a place, so lists, search and its page treat both alike.
+// It shows under Attractions on district and suburb pages, and on /attractions/.
+export function shapeAttraction(a) {
+  return { ...shapePlace({ ...a, place_class: 'attraction', location_type: 'physical' }), attraction: true, href: `/attractions/${a.slug}/` };
+}
+
+// Who an event is linked to: a listing's web address (found once listings are loaded) or a plain name.
+const linkTo = (x) => (x?.slug ? { slug: x.slug, name: x.name } : null);
+
+// An event, entered by hand in Strapi. Its dates are worked out against today's Canberra date in finish().
+export function shapeEvent(e) {
+  const loc = e.location ?? null;
+  return {
+    id: e.documentId ?? null,
+    slug: e.slug,
+    href: `/events/${e.slug}/`,
+    name: e.name,
+    postStatus: POST_STATUSES[e.post_status] ? e.post_status : 'loaded',
+    short: e.description_short ?? '',
+    full: e.description_full ?? '',
+    checkedAt: e.checked_at ?? null,
+    dates: (e.dates ?? []).filter((d) => d.start_date),
+    skips: (e.skip_dates ?? []).filter((d) => d.on_date).map((d) => d.on_date),
+    repeats: (e.dates ?? []).map(repeatText).filter(Boolean),
+    ticketed: !!e.ticketed,
+    cost: e.cost?.trim() ?? '',
+    ticketUrl: /^https:\/\//.test(e.ticket_url ?? '') ? e.ticket_url : '',
+    website: /^https:\/\//.test(e.website_url ?? '') ? e.website_url : '',
+    venue: linkTo(e.venue_place ?? e.venue_organisation ?? e.venue_attraction),
+    // An unlisted venue: its address and suburb.
+    address: loc ? [loc.level, loc.public_address].filter(Boolean).join(', ') : '',
+    suburb: loc?.suburb ? { slug: loc.suburb.slug, name: loc.suburb.name } : null,
+    postcode: loc?.postcode ?? '',
+    lat: loc?.lat != null ? Number(loc.lat) : null,
+    lng: loc?.lng != null ? Number(loc.lng) : null,
+    people: (e.people ?? []).map((w) => ({ role: w.role === 'operator' ? 'operator' : 'participant', listing: linkTo(w.place ?? w.organisation ?? w.attraction), name: (w.place ?? w.organisation ?? w.attraction)?.name ?? w.name?.trim() ?? '' }))
+      .filter((w) => w.name),
+    // The poster's words go in the file's alternative text, so screen readers get them.
+    poster: e.poster ? image({ file: e.poster, alt_text: e.poster.alternativeText || `Poster for ${e.name}` }) : null,
+    photos: (e.photos ?? []).map((ph) => ({ ...image(ph), primary: ph.is_primary })).filter((ph) => ph.src)
+      .sort((a, b) => Number(b.primary) - Number(a.primary)),
+  };
+}
+
+// Today's date in Canberra, for event dates. SITE_TODAY (YYYY-MM-DD) pins it for checks.
+export const canberraToday = () => process.env.SITE_TODAY || new Date().toLocaleDateString('en-CA', { timeZone: 'Australia/Sydney' });
+
 let cached;
 
 // Suburbs that get a page: live ones, ones with listings, and every suburb in a launch district.
@@ -254,6 +302,24 @@ export const LAUNCH_DISTRICTS = ['weston-creek', 'molonglo-valley'];
 export function hasPage(suburb, places) {
   return suburb.live || LAUNCH_DISTRICTS.includes(suburb.district?.slug) || places.some((p) => p.suburb?.slug === suburb.slug);
 }
+
+const ATTRACTION_POPULATE = {
+  primary_category: true,
+  other_categories: true,
+  location: { populate: ['suburb', 'centre'] },
+  facts: { populate: ['tag'] },
+  parent_place: true,
+  parent_organisation: true,
+  place_group: true,
+  brand: { fields: ['name', 'website_url'] },
+  opening_hours: true,
+  hours_exceptions: true,
+  action_tiles: true,
+  information: true,
+  social_links: true,
+  logo: true,
+  photos: { populate: ['file'] },
+};
 
 const ORGANISATION_POPULATE = {
   primary_category: true,
@@ -279,11 +345,11 @@ export async function loadSite() {
   // Sample data for checking pages locally, without touching Strapi. Never used for a real build.
   if (process.env.SITE_SAMPLE === '1') {
     const sample = JSON.parse(fs.readFileSync(path.join(process.cwd(), 'src', 'lib', 'sample-site.json'), 'utf8'));
-    cached = { ...sample, places: [...sample.places.map(shapePlace), ...sample.organisations.map(shapeOrganisation)], fuelData: loadFuel(true) };
+    cached = { ...sample, places: [...sample.places.map(shapePlace), ...sample.organisations.map(shapeOrganisation), ...(sample.attractions ?? []).map(shapeAttraction)], events: (sample.events ?? []).map(shapeEvent), fuelData: loadFuel(true) };
     addAbsStats(cached.suburbs, await loadAbs());
     return finish(cached);
   }
-  const [districts, suburbs, centres, categories, places, tags, synonyms, groups, organisations] = await Promise.all([
+  const [districts, suburbs, centres, categories, places, tags, synonyms, groups, organisations, attractions, events] = await Promise.all([
     getAll('districts', { sort: 'name', populate: { hero_image: { populate: ['file'] }, photos: { populate: ['file'] } } }),
     getAll('suburbs', { sort: 'name', populate: { district: true, neighbours: true, stats: true, hero_image: { populate: ['file'] } } }),
     getAll('centres', { sort: 'name', populate: { suburb: true, hero_image: { populate: ['file'] }, facts: { populate: ['tag'] } } }),
@@ -315,11 +381,17 @@ export async function loadSite() {
     getOptional('search-synonyms', { populate: ['category', 'suburb', 'tag'] }),
     getOptional('place-groups', { populate: { facts: { populate: ['tag'] } } }),
     getOptional('organisations', { status: 'published', sort: 'name', populate: ORGANISATION_POPULATE }),
+    getOptional('attractions', { status: 'published', sort: 'name', populate: ATTRACTION_POPULATE }),
+    getOptional('events', { status: 'published', sort: 'name', populate: {
+      dates: true, skip_dates: true, location: { populate: ['suburb'] }, poster: true, photos: { populate: ['file'] },
+      venue_place: { fields: ['slug', 'name'] }, venue_organisation: { fields: ['slug', 'name'] }, venue_attraction: { fields: ['slug', 'name'] },
+      people: { populate: { place: { fields: ['slug', 'name'] }, organisation: { fields: ['slug', 'name'] }, attraction: { fields: ['slug', 'name'] } } },
+    } }),
   ]);
 
-  // Places and organisations are found by web address, so the two never share one. Strapi picks a free one for new entries.
-  const taken = new Set(organisations.map((o) => o.slug));
-  const shaped = [...places.filter((p) => !taken.has(p.slug)).map(shapePlace), ...organisations.map(shapeOrganisation)]
+  // Places, organisations and attraction places are found by web address, so they never share one. Strapi picks a free one for new entries.
+  const taken = new Set([...organisations, ...attractions].map((o) => o.slug));
+  const shaped = [...places.filter((p) => !taken.has(p.slug)).map(shapePlace), ...organisations.filter((o) => !attractions.some((a) => a.slug === o.slug)).map(shapeOrganisation), ...attractions.map(shapeAttraction)]
     .sort((a, b) => a.name.localeCompare(b.name));
   cached = {
     districts: districts.map((d) => ({
@@ -340,6 +412,7 @@ export async function loadSite() {
     groups: groups.map((g) => ({ id: g.documentId, name: g.name, facts: shapeFacts(g.facts) })),
     categories: categories.map((c) => ({ slug: c.slug, label: c.label, plural: c.plural, kind: c.kind, icon: c.icon, group: (c.group ?? '').trim(), active: !!c.active })),
     places: shaped,
+    events: events.map(shapeEvent),
     tags: tags.map((t) => ({ id: t.documentId, slug: t.slug, label: t.label, group: t.group, question: t.question ?? null, icon: t.icon ?? null, active: !!t.active })),
     synonyms: synonyms.map((x) => ({ term: x.term, category: x.category?.slug ?? null, suburb: x.suburb?.slug ?? null, tag: x.tag?.slug ?? null })),
     fuelData: loadFuel(),
@@ -384,6 +457,7 @@ function finish(site) {
   inheritFacts(site.places, site.centres, site.groups ?? []);
   for (const s of site.suburbs) s.neighbours = s.neighbours.filter((n) => paged.has(n.slug));
   for (const p of site.places) p.serviceAreas = p.serviceAreas.map((a) => ({ ...a, hasPage: paged.has(a.slug) }));
+  linkEvents(site, bySlug);
   // A centre's district comes from its suburb.
   for (const c of site.centres) c.district = site.suburbs.find((s) => s.slug === c.suburb?.slug)?.district ?? null;
   // District pages exist for districts with a suburb page or a centre.
@@ -392,6 +466,29 @@ function finish(site) {
     ...site.centres.map((c) => c.district?.slug),
   ].filter(Boolean));
   return site;
+}
+
+// Events: their dates from today on, links only to published listings, and each listing's events (upcoming only),
+// so a venue, operator or participant page lists the events it's part of.
+function linkEvents(site, bySlug) {
+  const today = canberraToday();
+  site.events = site.events ?? [];
+  for (const e of site.events) {
+    e.upcoming = upcoming(e.dates, e.skips, today);
+    e.next = e.upcoming[0] ?? null;
+    e.finished = !e.next;
+    // Running now: started on or before today.
+    e.on = !!e.next && e.next.start <= today;
+    const href = (l) => (l && bySlug.get(l.slug)?.href) || null;
+    if (e.venue) e.venue = bySlug.has(e.venue.slug) ? { ...e.venue, href: href(e.venue), place: bySlug.get(e.venue.slug) } : null;
+    if (e.venue?.place && !e.address) Object.assign(e, { suburb: e.venue.place.suburb, lat: e.venue.place.lat, lng: e.venue.place.lng });
+    e.people = e.people.map((w) => ({ ...w, href: href(w.listing) }));
+  }
+  site.events.sort((a, b) => Number(a.finished) - Number(b.finished) || (a.next?.start ?? '').localeCompare(b.next?.start ?? '') || a.name.localeCompare(b.name));
+  for (const p of site.places) {
+    p.events = site.events.filter((e) => !e.finished && (e.venue?.slug === p.slug || e.people.some((w) => w.listing?.slug === p.slug)))
+      .map((e) => ({ event: e, role: e.venue?.slug === p.slug ? 'venue' : e.people.find((w) => w.listing?.slug === p.slug).role }));
+  }
 }
 
 // The data the browser uses for search: published, public fields only.
@@ -403,7 +500,7 @@ export function publicData(site) {
     tags: site.tags.filter((t) => t.active).map(({ slug, label, group, question, icon }) => ({ slug, label, group, question, icon })),
     synonyms: site.synonyms,
     places: site.places.map((p) => ({
-      id: p.id, slug: p.slug, name: p.name, ...(p.org ? { org: 1 } : {}), ...(p.everywhere ? { all: 1 } : {}), status: p.postStatus, cat: p.category?.slug ?? null,
+      id: p.id, slug: p.slug, name: p.name, ...(p.org ? { org: 1 } : {}), ...(p.attraction ? { att: 1 } : {}), ...(p.everywhere ? { all: 1 } : {}), status: p.postStatus, cat: p.category?.slug ?? null,
       // Other categories it's listed under, when it has any.
       ...(p.otherCategories.length ? { cats: p.otherCategories.map((c) => c.slug) } : {}), type: p.locationType, sub: p.suburb?.slug ?? null, subName: p.suburb?.name ?? '',
       centre: p.centre?.name ?? null, lat: p.lat, lng: p.lng, areas: p.serviceAreas.map((a) => a.slug), short: p.short, phone: p.phone, website: p.website,

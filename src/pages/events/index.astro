@@ -1,0 +1,17 @@
+---
+// Events: every published event that hasn't finished, soonest first. Entered by hand in Strapi.
+// Finished events keep their own page, but leave this list.
+import Base from '../../layouts/Base.astro';
+import EventCard from '../../components/EventCard.astro';
+import { loadSite } from '../../lib/strapi.js';
+
+const site = await loadSite();
+const shown = site.events.filter((e) => !e.finished);
+---
+<Base title="Events" description="Events in Weston Creek, Molonglo Valley and Stromlo: markets, fairs, festivals and more, with dates, venues and tickets.">
+  <h1>Events</h1>
+  <p class="lede">What's on, soonest first. Times are Canberra time.</p>
+  {shown.length > 0 ? (
+    <section class="section"><div class="stack">{shown.map((e) => <EventCard event={e} />)}</div></section>
+  ) : <p class="empty">Events appear here once we've checked them.</p>}
+</Base>

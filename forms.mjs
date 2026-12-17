@@ -26,8 +26,8 @@ const isEmail = (v) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v);
 // Checks a submission and builds the Strapi record. Returns { errors } or { collection, data }.
 export function prepare(kind, body, listing) {
   const errors = {};
-  // Reports and claims point at a place or an organisation, whichever the listing is.
-  const about = listing ? { [listing.org ? 'organisation' : 'place']: listing.id } : null;
+  // Reports and claims point at a place, an organisation or an attraction place, whichever the listing is.
+  const about = listing ? { [listing.att ? 'attraction' : listing.org ? 'organisation' : 'place']: listing.id } : null;
   if (kind === 'report') {
     const what = text(body.what, 2000);
     const contact = text(body.contact, 200);
@@ -57,13 +57,13 @@ export function prepare(kind, body, listing) {
   return { errors: { form: 'Unknown form.' } };
 }
 
-// Looks up a place or organisation's Strapi id from the published site data, so visitors can't point at drafts.
+// Looks up a place, organisation or attraction place's Strapi id from the published site data, so visitors can't point at drafts.
 export function listingFor(liveDir, slug) {
   if (!slug) return null;
   try {
     const data = JSON.parse(fs.readFileSync(path.join(liveDir, 'data', 'site.json'), 'utf8'));
     const p = data.places.find((x) => x.slug === slug);
-    return p?.id ? { id: p.id, org: !!p.org } : null;
+    return p?.id ? { id: p.id, org: !!p.org, att: !!p.att } : null;
   } catch { return null; }
 }
 

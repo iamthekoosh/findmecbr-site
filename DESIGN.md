@@ -228,7 +228,7 @@ Headings, category names and tile titles are in Title Case. Buttons and body tex
 
 - `--shadow-1` on cards, buttons and pills. `--shadow-2` on things that sit over others (the search bar, the place name card), and on hover.
 - **White on ground, ground on white.** A card on the page is white with a shadow. Anything inside a card sits on the page ground colour with no shadow of its own.
-- Corners: `--radius` (14px) on rows, buttons and fields; `--radius-lg` (22px) on section cards, place cards and photo tiles; full pills for breadcrumbs, the search bar, the menu, switches and small tags. Place counts on Discover and Businesses have square corners.
+- Corners: `--radius` (14px) on rows, buttons and fields; `--radius-lg` (22px) on section cards, place cards and photo tiles; full pills for breadcrumbs, the search bar, the menu, switches and small tags. Place counts on Businesses have square corners.
 - No outlines on cards. Outlines are for form fields and coloured notes. A dashed outline means "nothing here yet".
 - The only gradients are dark shades over photos, so text stays readable.
 
@@ -240,7 +240,7 @@ Headings, category names and tile titles are in Title Case. Buttons and body tex
 ## Components
 
 ### Top of a page
-- **Menu bar:** sticky and frosted. Logo, then Discover, Businesses, Community and Search in a pill track; the current page is a white pill. The menu has its own row on a phone, with each icon above its label so all four fit at 320px, and sits beside the logo from 640px with icon and label side by side.
+- **Menu bar:** sticky and frosted. Logo, then Businesses, Attractions, Events, Community and Search in a pill track; the current page is a white pill. On a phone the menu has its own row, with each icon above its label so four fit at 320px, and Search is a round icon button on the logo row; from 800px all five sit beside the logo with icon and label side by side.
 - **Breadcrumbs** (`Crumbs.astro`): white pills with "›" between, showing the last two levels. They float over the top of the photo or green band, frosted over a photo.
 - **Hero** (`PageHero.astro`): home, district, suburb and centre pages. The name and one short line, such as "Weston · 35 places", over the photo or band. The search bar rides over its bottom edge.
 - **Place top:** photos at full width with count and arrows on them, or the green band. A white card over the bottom edge holds the logo, name, confidence, short description and Our take. A second card holds the address, map and opening times.
@@ -282,7 +282,7 @@ One to four pips with the words: Low, Medium, High or Full confidence. Empty pip
 
 - Use the shared components above before writing new styles.
 - Take every size and colour from `tokens.css`.
-- Make links into buttons or tiles. Underlined text links are only for the footer and references inside text.
+- Make links into buttons or tiles. Underlined text links are only for the footer, references inside text, and "Run by" under an event's name.
 - Reserve space for images, so pages don't jump.
 - Check light, dark, 320px and 375px.
 

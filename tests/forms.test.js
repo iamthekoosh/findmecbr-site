@@ -22,6 +22,7 @@ test('a claim must be about a published listing', () => {
   const ok = prepare('claim', { person: 'A', email: 'a@b.co', role: 'Owner' }, { id: 'doc123', org: true });
   assert.equal(ok.collection, 'business-claims');
   assert.equal(ok.data.organisation, 'doc123', 'an organisation is linked as one');
+  assert.equal(prepare('report', { what: 'Moved', place: 'g' }, { id: 'att1', org: false, att: true }).data.attraction, 'att1', 'an attraction place is linked as one');
   assert.equal('place' in ok.data, false);
 });
 

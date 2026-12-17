@@ -1,0 +1,152 @@
+---
+// An event's own page. Its dates are worked out against today's Canberra date when the site builds (nightly at 3 am too),
+// so a finished event says so. The page stays, so links to it never break.
+import Base from '../../../layouts/Base.astro';
+import Icon from '../../../components/Icon.astro';
+import Crumbs from '../../../components/Crumbs.astro';
+import StatusTag from '../../../components/StatusTag.astro';
+import PageSection from '../../../components/PageSection.astro';
+import PhotoCarousel from '../../../components/PhotoCarousel.astro';
+import { loadSite } from '../../../lib/strapi.js';
+import { whenText } from '../../../lib/events.js';
+import { canberraToday } from '../../../lib/strapi.js';
+import { directionsUrl, checkStamp, paragraphs, displayDomain } from '../../../lib/format.js';
+
+export async function getStaticPaths() {
+  const site = await loadSite();
+  return site.events.map((event) => ({ params: { slug: event.slug }, props: { event } }));
+}
+
+const { event } = Astro.props;
+const SHOW = 6;
+const today = canberraToday();
+const dates = event.upcoming.slice(0, SHOW);
+const where = event.venue?.place
+  ? [event.venue.place.address, event.venue.place.suburb?.name].filter(Boolean).join(', ')
+  : [event.address, event.suburb?.name].filter(Boolean).join(', ');
+const directions = directionsUrl(event.venue?.place ?? { ...event, state: 'ACT' });
+const operators = event.people.filter((w) => w.role === 'operator');
+const participants = event.people.filter((w) => w.role === 'participant');
+const stamp = checkStamp(event.postStatus, event.checkedAt);
+// Times are Canberra wall-clock times with no offset, which schema.org reads as local time at the venue.
+const at = (date, time) => (time ? `${date}T${time}` : date);
+const ld = {
+  '@context': 'https://schema.org',
+  '@type': 'Event',
+  name: event.name,
+  description: event.short || undefined,
+  startDate: event.next ? at(event.next.start, event.next.startsAt) : undefined,
+  endDate: event.next ? at(event.next.end, event.next.endsAt) : undefined,
+  eventStatus: 'https://schema.org/EventScheduled',
+  location: where || event.venue ? { '@type': 'Place', name: event.venue?.name || where, address: where || undefined } : undefined,
+  organizer: operators[0] ? { '@type': 'Organization', name: operators[0].name } : undefined,
+  offers: event.ticketUrl ? { '@type': 'Offer', url: event.ticketUrl } : undefined,
+  isAccessibleForFree: /^free\b/i.test(event.cost) && !event.ticketed ? true : undefined,
+};
+---
+<Base title={event.name} description={event.short || `${event.name}${where ? `, ${where}` : ''}.`}>
+  {!event.finished && <script slot="head" type="application/ld+json" set:html={JSON.stringify(ld).replace(/</g, '\\u003c')} />}
+  <Crumbs items={[{ label: 'Home', href: '/' }, { label: 'Events', href: '/events/' }]} current={false} />
+
+  <div class:list={['place-top', { 'has-photo': event.photos.length > 0 }]}>
+    <PhotoCarousel photos={event.photos} name={event.name} short={!!event.ticketUrl} sizes="(min-width: 1440px) 1200px, (min-width: 960px) 960px, 100vw" />
+  </div>
+  <div class="place-id">
+    <div class="place-head"><h1>{event.name}</h1></div>
+    {operators.length > 0 && (
+      <p class="run-by">Run by {operators.map((w, i) => <>{i > 0 && (i === operators.length - 1 ? ' and ' : ', ')}{w.href ? <a href={w.href}>{w.name}</a> : w.name}</>)}</p>
+    )}
+    <div class="status-line">
+      <p class="status-row"><StatusTag status={event.postStatus} />{stamp && <span class="status-date">{stamp}</span>}</p>
+    </div>
+    {event.short && <p class="lede short-desc">{event.short}</p>}
+  </div>
+
+  <div class="place-cols">
+  <div class="place-side">
+  <div class="place-panel">
+    {event.finished ? (
+      <p class="live live-unknown"><Icon name="calendar-x" /><span>This event has finished.</span></p>
+    ) : (
+      <section class="where" aria-label="When">
+        {event.repeats.map((r) => <p class="where-line"><Icon name="repeat" /><span><b>{r}</b></span></p>)}
+        <ul class="event-dates">
+          {dates.map((d, i) => <li><Icon name="calendar" /><span>{i === 0 && event.on ? <b>On now: </b> : null}{whenText(d, today)}</span></li>)}
+        </ul>
+        {event.upcoming.length > SHOW && <p class="muted">And {event.upcoming.length - SHOW} more {event.upcoming.length - SHOW === 1 ? 'date' : 'dates'} in the next year.</p>}
+      </section>
+    )}
+    {(where || event.venue) && (
+      <section class="where" aria-label="Where">
+        <p class="where-line"><Icon name="map-pin" /><span>{event.venue && <b>{event.venue.name}</b>}{event.venue && where ? ', ' : ''}{where}</span></p>
+      </section>
+    )}
+    {(event.cost || event.ticketed) && (
+      <section class="where" aria-label="Cost">
+        <p class="where-line"><Icon name="ticket" /><span>{[event.ticketed ? 'Ticketed' : '', event.cost].filter(Boolean).join(' · ')}</span></p>
+      </section>
+    )}
+  </div>
+
+  {event.ticketUrl && !event.finished && (
+    <div class="stack">
+      <a class="tile" href={event.ticketUrl} rel="noopener"><span><b>Buy tickets</b><small>on {displayDomain(event.ticketUrl)}</small></span><Icon name="arrow-up-right" class="go-arrow" /></a>
+    </div>
+  )}
+
+  <div class="utils place-btns" data-utils>
+    {directions && <a class="btn" href={directions} rel="noopener"><Icon name="navigation" />Directions</a>}
+    {event.website && <a class="btn" href={event.website} rel="noopener"><Icon name="globe" />Website<small class="handle">{displayDomain(event.website)}</small></a>}
+    <button type="button" class="btn" data-share={event.name} hidden><Icon name="share-2" /><span data-share-label>Share</span></button>
+  </div>
+  </div>
+
+  <div class="place-rest">
+  {event.venue?.href && (
+    <a class="rowtile" href={event.venue.href}>
+      <span><Icon name="building" class="lead" /><span>At {event.venue.name}<small>See {event.venue.name}</small></span></span>
+      <Icon name="chevron-right" />
+    </a>
+  )}
+
+  {event.poster && (
+    <PageSection icon="image" title="Poster">
+      <a class="event-poster" href={event.poster.src} rel="noopener">
+        <img src={event.poster.src} srcset={event.poster.srcset} sizes="(min-width: 960px) 480px, 100vw" alt={event.poster.alt} width={event.poster.width} height={event.poster.height} loading="lazy" decoding="async" />
+      </a>
+    </PageSection>
+  )}
+
+  {participants.length > 0 && (
+    <PageSection icon="users" title="Participants">
+      <div class="stack">{participants.map((w) => w.href
+        ? <a class="rowtile" href={w.href}><span><Icon name={w.role === 'operator' ? 'badge-check' : 'users'} class="lead" /><span>{w.name}</span></span><Icon name="chevron-right" /></a>
+        : <p class="rowtile plain"><span><Icon name={w.role === 'operator' ? 'badge-check' : 'users'} class="lead" /><span>{w.name}<small>Not listed on Find Me CBR yet</small></span></span></p>)}</div>
+    </PageSection>
+  )}
+
+  {event.full && (
+    <PageSection icon="book-open" title="About">
+      <div class="prose" set:html={paragraphs(event.full)} />
+    </PageSection>
+  )}
+
+  <div class="stack">
+    <a class="rowtile" href="/report/"><span><Icon name="flag" class="lead" /><span>Something wrong?<small>Tell us and we'll check it</small></span></span><Icon name="chevron-right" /></a>
+  </div>
+  </div>
+  </div>
+</Base>
+
+<script>
+  // Share: the phone's own share sheet where there is one, otherwise copy the link.
+  for (const btn of document.querySelectorAll('[data-share]')) {
+    const label = btn.querySelector('[data-share-label]');
+    btn.hidden = !(navigator.share || navigator.clipboard);
+    btn.addEventListener('click', async () => {
+      const url = location.origin + location.pathname;
+      if (navigator.share) { try { await navigator.share({ title: btn.dataset.share, url }); } catch {} return; }
+      try { await navigator.clipboard.writeText(url); label.textContent = 'Link copied'; setTimeout(() => { label.textContent = 'Share'; }, 2500); } catch {}
+    });
+  }
+</script>
