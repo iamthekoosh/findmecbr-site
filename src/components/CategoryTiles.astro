@@ -20,7 +20,7 @@ const places = (n) => (n === 1 ? 'place' : 'places');
         <CatGroupSummary group={g} />
         <div class="grid">
           {g.list.map((c) => (
-            <a href={href(c)} class="gt counted">
+            <a href={href(c)} class="gt counted" data-cat={c.slug}>
               <Icon name={c.icon || 'store'} />
               <span class="gt-name">{c.plural}</span>
               <span class="count-badge">{c.count}<span class="sr-only"> {places(c.count)}</span></span>

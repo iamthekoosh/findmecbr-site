@@ -690,5 +690,18 @@ main,.page-secs,.section,.stack{grid-template-columns:minmax(0,1fr)}
   .place-side,.place-rest{display:grid;grid-template-columns:minmax(0,1fr);gap:20px}
   .place-side{grid-column:2;grid-row:1}
   .place-rest{grid-column:1;grid-row:1}
+  /* Businesses page: the tiles in a column on the left, the chosen category's places on the right (owner, 18 Dec 2026).
+     The tile column scrolls on its own and stays in view while the results scroll. */
+  .biz-cols{display:grid;grid-template-columns:360px minmax(0,1fr);gap:24px;align-items:start}
+  .biz-side{position:sticky;top:96px;max-height:calc(100vh - 112px);overflow-y:auto;overscroll-behavior:contain;padding-right:4px}
+  .biz-side .stack:has(>.cat-group){grid-template-columns:minmax(0,1fr)}
+  .biz-side .cat-group>.grid.grid{grid-template-columns:minmax(0,1fr)}
+  .biz-results{display:grid}
+  .biz-results h2{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 12px}
+  .biz-count{font:700 14px/20px var(--font-mono);color:var(--color-text)}
+  .biz-results .stack:has(>.card){grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}
+  .biz-side .gt[aria-current]{background:var(--color-brand-soft);border-color:var(--color-brand);box-shadow:inset 0 0 0 1px var(--color-brand)}
 }
+/* Below 1024px the Businesses page is one column of tiles, and a tile opens search. */
+@media (max-width:1023.98px){.biz-results{display:none}}
 @media (min-width:1440px){:root{--page:1200px;--page-top:1200px}}
