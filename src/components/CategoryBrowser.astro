@@ -1,0 +1,64 @@
+---
+// Category tiles and their places side by side, for wide screens (owner, 18 Dec 2026): the tiles in a
+// column on the left, and a tile shows that category's places on the right without leaving the page.
+// `#slug` in the address opens a category. Below 1024px the results are hidden and a tile follows its link.
+// Used on the Businesses and Community pages.
+// Props: list (categories, each with `count` and `places`), href (category → the tile's link),
+// noun (what the count counts: 'place' or 'organisation').
+import CategoryTiles from './CategoryTiles.astro';
+import PlaceCard from './PlaceCard.astro';
+import { groupCategories } from '../lib/strapi.js';
+
+const { list, href, noun = 'place' } = Astro.props;
+// The category shown first: the first tile in the first group (a list with one group has no groups).
+const first = (groupCategories(list)?.[0].list[0] ?? list[0])?.slug ?? null;
+---
+<div class="biz-cols" data-biz>
+  <section class="section biz-side">
+    <CategoryTiles list={list} href={href} grouped />
+  </section>
+  <div class="biz-results" aria-live="polite">
+    {list.map((c) => (
+      <section class="section" id={`cat-${c.slug}`} data-results={c.slug} hidden={c.slug !== first}>
+        <h2>{c.plural} <span class="biz-count">{c.count} {c.count === 1 ? noun : `${noun}s`}</span></h2>
+        <div class="stack">{[...c.places].sort((a, b) => a.name.localeCompare(b.name)).map((p) => <PlaceCard place={p} />)}</div>
+      </section>
+    ))}
+  </div>
+</div>
+
+<script>
+  // Wide screens only: a tile shows its places on the right instead of opening search. #slug picks one on load.
+  const wide = matchMedia('(min-width: 1024px)');
+  const root = document.querySelector('[data-biz]');
+  if (root) {
+    const show = (slug) => {
+      const panel = root.querySelector(`[data-results="${CSS.escape(slug)}"]`);
+      if (!panel) return false;
+      for (const p of root.querySelectorAll('[data-results]')) p.hidden = p !== panel;
+      for (const t of root.querySelectorAll('[data-cat]')) {
+        if (t.dataset.cat === slug) { t.setAttribute('aria-current', 'true'); t.closest('details')?.setAttribute('open', ''); }
+        else t.removeAttribute('aria-current');
+      }
+      return true;
+    };
+    root.addEventListener('click', (e) => {
+      const tile = e.target.closest('[data-cat]');
+      if (!tile || !wide.matches || e.metaKey || e.ctrlKey || e.shiftKey) return;
+      e.preventDefault();
+      show(tile.dataset.cat);
+      history.replaceState(null, '', `#${tile.dataset.cat}`);
+      // On a short window the results may sit below the fold of the tile column: bring their top into view.
+      const top = root.querySelector('.biz-results').getBoundingClientRect().top;
+      if (top < 0) root.querySelector('.biz-results').scrollIntoView({ block: 'start' });
+    });
+    // Pick the starting category only on a wide screen (or once a window widens): on a phone the groups start closed.
+    const init = () => {
+      if (!wide.matches || root.querySelector('[aria-current][data-cat]')) return;
+      const start = decodeURIComponent(location.hash.slice(1));
+      if (!(start && show(start))) show(root.querySelector('[data-results]:not([hidden])')?.dataset.results ?? '');
+    };
+    init();
+    wide.addEventListener('change', init);
+  }
+</script>

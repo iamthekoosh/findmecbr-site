@@ -1,9 +1,11 @@
 ---
 // Community: every published organisation, by category. Categories show here even when they're switched off
 // for the rest of the site, so a new organisation is never hidden by its category.
+// On a phone, rows that open in place; from 1024px, tiles on the left and results on the right, like Businesses.
 import Base from '../../layouts/Base.astro';
 import SearchBox from '../../components/SearchBox.astro';
 import CategoryRows from '../../components/CategoryRows.astro';
+import CategoryBrowser from '../../components/CategoryBrowser.astro';
 import { loadSite, inCategory } from '../../lib/strapi.js';
 import { hideListedChildren } from '../../lib/format.js';
 
@@ -18,8 +20,9 @@ const list = site.categories.map((c) => ({ ...c, places: hideListedChildren(orga
   <p class="lede">Groups, clubs, charities, places of worship, community centres, public schools and public health clinics.</p>
   <SearchBox />
   {list.length > 0 ? (
-    <section class="section">
+    <section class="section narrow-only">
       <CategoryRows list={list} flat />
     </section>
+    <div class="wide-only"><CategoryBrowser list={list} href={(c) => `/search/?cat=${c.slug}`} noun="organisation" /></div>
   ) : <p class="empty">Organisations appear here once we've checked them.</p>}
 </Base>

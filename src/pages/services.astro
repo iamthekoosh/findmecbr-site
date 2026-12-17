@@ -6,70 +6,19 @@
 // the page (owner, 18 Dec 2026). On a phone the right side is hidden and a tile opens search, as before.
 import Base from '../layouts/Base.astro';
 import SearchBox from '../components/SearchBox.astro';
-import CategoryTiles from '../components/CategoryTiles.astro';
-import PlaceCard from '../components/PlaceCard.astro';
-import { loadSite, inCategory, groupCategories } from '../lib/strapi.js';
+import CategoryBrowser from '../components/CategoryBrowser.astro';
+import { loadSite, inCategory } from '../lib/strapi.js';
 
 const site = await loadSite();
 const shown = site.categories.filter((c) => c.active).map((c) => ({ ...c, places: site.places.filter((p) => !p.org && !p.attraction && inCategory(p, c.slug)) }))
   .map((c) => ({ ...c, count: c.places.length })).filter((c) => c.count > 0)
   .sort((x, y) => x.plural.localeCompare(y.plural));
 const href = (c) => `/search/?cat=${c.slug}`;
-// The category shown first on wide screens: the first tile in the first group.
-const first = shown.length ? groupCategories(shown)[0].list[0].slug : null;
 ---
 <Base title="Businesses and services" description="Find GPs, tradies, cleaners and local shops in Weston Creek and Molonglo Valley, with checked details.">
   <h1>Businesses and Services</h1>
   <SearchBox />
   {shown.length > 0 ? (
-    <div class="biz-cols" data-biz>
-      <section class="section biz-side">
-        <CategoryTiles list={shown} href={href} grouped />
-      </section>
-      <div class="biz-results" aria-live="polite">
-        {shown.map((c) => (
-          <section class="section" id={`cat-${c.slug}`} data-results={c.slug} hidden={c.slug !== first}>
-            <h2>{c.plural} <span class="biz-count">{c.count} {c.count === 1 ? 'place' : 'places'}</span></h2>
-            <div class="stack">{[...c.places].sort((a, b) => a.name.localeCompare(b.name)).map((p) => <PlaceCard place={p} />)}</div>
-          </section>
-        ))}
-      </div>
-    </div>
+    <CategoryBrowser list={shown} href={href} />
   ) : <p class="empty">Businesses appear here once enough in a category have been checked.</p>}
 </Base>
-
-<script>
-  // Wide screens only: a tile shows its places on the right instead of opening search. #slug picks one on load.
-  const wide = matchMedia('(min-width: 1024px)');
-  const root = document.querySelector('[data-biz]');
-  if (root) {
-    const show = (slug) => {
-      const panel = root.querySelector(`[data-results="${CSS.escape(slug)}"]`);
-      if (!panel) return false;
-      for (const p of root.querySelectorAll('[data-results]')) p.hidden = p !== panel;
-      for (const t of root.querySelectorAll('[data-cat]')) {
-        if (t.dataset.cat === slug) { t.setAttribute('aria-current', 'true'); t.closest('details')?.setAttribute('open', ''); }
-        else t.removeAttribute('aria-current');
-      }
-      return true;
-    };
-    root.addEventListener('click', (e) => {
-      const tile = e.target.closest('[data-cat]');
-      if (!tile || !wide.matches || e.metaKey || e.ctrlKey || e.shiftKey) return;
-      e.preventDefault();
-      show(tile.dataset.cat);
-      history.replaceState(null, '', `#${tile.dataset.cat}`);
-      // On a short window the results may sit below the fold of the tile column: bring their top into view.
-      const top = root.querySelector('.biz-results').getBoundingClientRect().top;
-      if (top < 0) root.querySelector('.biz-results').scrollIntoView({ block: 'start' });
-    });
-    // Pick the starting category only on a wide screen (or once a window widens): on a phone the groups start closed.
-    const init = () => {
-      if (!wide.matches || root.querySelector('[aria-current][data-cat]')) return;
-      const start = decodeURIComponent(location.hash.slice(1));
-      if (!(start && show(start))) show(root.querySelector('[data-results]:not([hidden])')?.dataset.results ?? '');
-    };
-    init();
-    wide.addEventListener('change', init);
-  }
-</script>

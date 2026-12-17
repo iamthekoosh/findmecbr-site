@@ -33,7 +33,7 @@ const places = (n) => (n === 1 ? 'place' : 'places');
 ) : (
   <div class="grid">
     {list.map((c) => (
-      <a href={href(c)} class="gt">
+      <a href={href(c)} class="gt" data-cat={c.slug}>
         <Icon name={c.icon || 'store'} />
         <span class="gt-name">{c.plural}</span>
       </a>
