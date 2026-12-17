@@ -240,7 +240,7 @@ Headings, category names and tile titles are in Title Case. Buttons and body tex
 ## Components
 
 ### Top of a page
-- **Businesses and Community pages (from 1024px, `CategoryBrowser.astro`):** the category tiles sit in a 360px column on the left that stays in view and scrolls by itself; a tile shows that category's places on the right without leaving the page, and `#slug` in the address opens one. On a phone Businesses is one column where a tile opens search, and Community keeps its rows that open in place.
+- **Businesses and Community pages (from 1024px, `CategoryBrowser.astro`):** the category tiles sit in a 360px column on the left that stays in view and scrolls by itself; a tile shows that category's places on the right, one card per row, without leaving the page, and `#slug` in the address opens one. On a phone Businesses is one column where a tile opens search, and Community keeps its rows that open in place.
 - **Menu bar:** sticky and frosted. Logo, then Businesses, Attractions, Events, Community and Search in a pill track; the current page is a white pill. On a phone the menu has its own row, with each icon above its label so four fit at 320px, and Search is a round icon button on the logo row; from 800px all five sit beside the logo with icon and label side by side.
 - **Breadcrumbs** (`Crumbs.astro`): white pills with "›" between, showing the last two levels. They float over the top of the photo or green band, frosted over a photo.
 - **Hero** (`PageHero.astro`): home, district, suburb and centre pages. The name and one short line, such as "Weston · 35 places", over the photo or band. The search bar rides over its bottom edge.

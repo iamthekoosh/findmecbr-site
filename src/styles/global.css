@@ -699,7 +699,7 @@ main,.page-secs,.section,.stack{grid-template-columns:minmax(0,1fr)}
   .biz-results{display:grid}
   .biz-results h2{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 12px}
   .biz-count{font:700 14px/20px var(--font-mono);color:var(--color-text)}
-  .biz-results .stack:has(>.card){grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}
+  .biz-results .stack:has(>.card){grid-template-columns:minmax(0,1fr)}
   .biz-side .gt[aria-current]{background:var(--color-brand-soft);border-color:var(--color-brand);box-shadow:inset 0 0 0 1px var(--color-brand)}
 }
 /* Below 1024px the Businesses page is one column of tiles, and a tile opens search. A page with a phone
