@@ -1,6 +1,7 @@
 ---
 // Page frame: a menu bar (the lockup, then Businesses, Attractions, Events, Community and Search), main content, footer. Mobile first.
-// On a phone, Search is an icon button on the logo row and the other four have their own row: five don't fit at 320px.
+// Below 800px the logo row has a Search icon button and a menu (hamburger) button that opens the other four as a list
+// (owner, 18 Dec 2026). Without JavaScript the list just shows. From 800px all five sit beside the logo.
 import '@fontsource/familjen-grotesk/700.css';
 import '@fontsource/atkinson-hyperlegible-next/400.css';
 import '@fontsource/atkinson-hyperlegible-next/700.css';
@@ -63,7 +64,8 @@ const themes = [
           <img class="logo-dark" src="/lockup-horizontal-paper.svg" alt="" width="160" height="24" />
         </a>
         <a class="menu-search" href="/search/" aria-current={here.startsWith('/search/') ? 'page' : undefined}><Icon name="search" /><span class="sr-only">Search</span></a>
-        <nav class="menu" aria-label="Main">
+        <button type="button" class="menu-toggle" aria-expanded="false" aria-controls="main-menu" data-menu-toggle><Icon name="menu" class="i-open" /><Icon name="x" class="i-close" /><span class="sr-only">Menu</span></button>
+        <nav class="menu" id="main-menu" aria-label="Main">
           {menu.map((m) => <a class:list={{ 'menu-wide': m.wide }} href={m.href} aria-current={here.startsWith(m.href) ? 'page' : undefined}><Icon name={m.icon} />{m.label}</a>)}
         </nav>
       </div>
@@ -92,6 +94,15 @@ const themes = [
         <p class="copyright">© {new Date().getFullYear()} Find Me CBR. All rights reserved.</p>
       </div>
     </footer>
+    <script>
+      // Menu button (below 800px): opens and closes the menu list. Escape or a tap elsewhere closes it.
+      const toggle = document.querySelector('[data-menu-toggle]');
+      const nav = document.getElementById('main-menu');
+      const setMenu = (open) => { nav.classList.toggle('open', open); toggle.setAttribute('aria-expanded', String(open)); };
+      toggle.addEventListener('click', () => setMenu(!nav.classList.contains('open')));
+      document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && nav.classList.contains('open')) { setMenu(false); toggle.focus(); } });
+      document.addEventListener('click', (e) => { if (nav.classList.contains('open') && !e.target.closest('.top')) setMenu(false); });
+    </script>
     <script>
       // Colours: Auto, Light or Dark. The choice is kept in this browser (localStorage) and nowhere else.
       const root = document.documentElement;
