@@ -855,5 +855,61 @@
         }
       ]
     }
+  ],
+  "events": [
+    {
+      "documentId": "sample-saturday-run",
+      "slug": "sample-saturday-run",
+      "name": "Sample Saturday Morning Run",
+      "post_status": "online_capture",
+      "description_short": "SAMPLE: a free 5 km social run every Saturday morning, then coffee.",
+      "description_full": "SAMPLE: a made-up event for checking pages. Meet out the front of Sample Cafe at 6:50 am. The run is an easy 5 km loop at any pace, and most people stay for coffee after.",
+      "checked_at": "2026-12-18",
+      "dates": [
+        {
+          "start_date": "2026-12-05",
+          "starts_at": "07:00:00",
+          "ends_at": "08:00:00",
+          "repeats": "weekly"
+        }
+      ],
+      "skip_dates": [
+        {
+          "on_date": "2026-12-26"
+        }
+      ],
+      "ticketed": false,
+      "cost": "Free",
+      "venue_place": {
+        "slug": "sample-cafe",
+        "name": "Sample Cafe"
+      },
+      "people": [
+        {
+          "role": "operator",
+          "organisation": {
+            "slug": "sample-runners",
+            "name": "Sample Runners"
+          }
+        },
+        {
+          "role": "participant",
+          "place": {
+            "slug": "sample-cafe",
+            "name": "Sample Cafe"
+          }
+        },
+        {
+          "role": "participant",
+          "name": "Sample Physio Clinic"
+        }
+      ],
+      "poster": {
+        "url": "/sample/event-poster.svg",
+        "width": 800,
+        "height": 1100,
+        "alternativeText": "Sample poster: Saturday Morning Run. Every Saturday, 7 am, from Sample Cafe, Cooleman Court. Free. All paces welcome."
+      }
+    }
   ]
 }
