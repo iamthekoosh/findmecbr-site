@@ -77,9 +77,6 @@ label{display:grid;gap:4px;font-weight:600}
 .cat-group-main{display:flex;flex-direction:row;flex-wrap:nowrap;align-items:center;gap:4px 10px;min-width:0;flex:1}
 .cat-group-name{min-width:min-content;font:700 19px/24px var(--font-display)}
 /* Icons that don't fit beside the name drop out of sight, so they never cover it. */
-.cat-group-icons{flex:0 1 auto;flex-wrap:wrap;height:20px;overflow:hidden}
-.cat-group-icons{display:flex;align-items:center;gap:6px;color:var(--color-brand)}
-.cat-group-icons .ic{width:20px;height:20px}
 .cat-group-more{font:700 14px/20px var(--font-mono);color:var(--color-text)}
 /* Number of places: a pill on dropdown rows, a round badge on category tiles. */
 .count-pill{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;width:64px;padding:4px 0;border-radius:var(--radius);background:color-mix(in srgb,var(--color-brand) 16%,transparent);color:var(--color-text);line-height:1}
@@ -705,7 +702,6 @@ main,.page-secs,.section,.stack{grid-template-columns:minmax(0,1fr)}
   .biz-side .stack{gap:6px}
   .biz-side .cat-group summary{min-height:48px;padding:4px 10px;gap:8px}
   .biz-side .cat-group-name{font-size:16px;line-height:22px}
-  .biz-side .cat-group-icons{height:18px}.biz-side .cat-group-icons .ic{width:18px;height:18px}
   .biz-side .count-pill{flex-direction:row;align-items:baseline;gap:4px;width:auto;min-width:0;padding:2px 8px;border-radius:999px}
   .biz-side .count-pill b{font-size:15px;line-height:20px}
   .biz-side .cat-group>.grid.grid,.biz-side>.grid{gap:4px;padding:0 6px 6px}
